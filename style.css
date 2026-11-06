@@ -1,186 +1,102 @@
 /*
-Theme Name:  NSS Laptop Parts
-Theme URI:   https://www.nsslaptopparts.in
-Description: Custom child theme for NSS Laptop Parts — clean WooCommerce storefront with enhanced schema, SEO defaults, and lead capture integration. Parent: Astra.
-Author:      NSS Laptop Service Center
-Author URI:  https://www.nsslaptopservicecenter.com
-Template:    astra
-Version:     1.0.0
-License:     GNU General Public License v2 or later
-License URI: http://www.gnu.org/licenses/gpl-2.0.html
-Text Domain: nss-laptop-parts
-Tags:        woocommerce, ecommerce, schema, seo
+ Theme Name:   NSS Laptop Parts
+ Theme URI:    https://www.nsslaptopparts.in/
+ Description:  NSS Laptop Parts child theme — SEO, schema & UX enhancements
+ Author:       NSS Laptop Service Center
+ Template:     miniture
+ Version:      1.0.1
+ Text Domain:  nss-laptop-parts
 */
 
-/* =========================================================
-   NSS Laptop Parts — Theme Stylesheet
-   All custom CSS lives here.  Astra base styles load first
-   via functions.php wp_enqueue_style('astra-style').
-   ========================================================= */
-
-/* ----- Brand colours ----- */
+/* =====================================================
+   CSS VARIABLES
+   ===================================================== */
 :root {
-  --nss-primary:    #1a56db;   /* NSS blue */
-  --nss-primary-dk: #1240a8;
-  --nss-accent:     #f97316;   /* CTA orange */
-  --nss-text:       #1e293b;
-  --nss-muted:      #64748b;
-  --nss-bg:         #f8fafc;
-  --nss-white:      #ffffff;
-  --nss-border:     #e2e8f0;
-  --nss-radius:     6px;
+    --nss-primary: #1a56db;
+    --nss-accent:  #f97316;
+    --nss-dark:    #1e293b;
+    --nss-muted:   #64748b;
+    --nss-light:   #f8fafc;
+    --nss-border:  #e2e8f0;
+    --nss-radius:  6px;
 }
 
-/* ----- Base ----- */
-body {
-  color: var(--nss-text);
-  background: var(--nss-bg);
-}
-
-a { color: var(--nss-primary); }
-a:hover { color: var(--nss-primary-dk); }
-
-/* ----- Buttons ----- */
-.woocommerce a.button,
-.woocommerce button.button,
-.woocommerce input.button,
-.woocommerce #respond input#submit,
-.ast-button,
-.button {
-  background: var(--nss-primary) !important;
-  color: var(--nss-white) !important;
-  border-radius: var(--nss-radius) !important;
-  border: none !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.02em !important;
-  transition: background 0.2s ease !important;
-}
-
-.woocommerce a.button:hover,
-.woocommerce button.button:hover,
-.woocommerce input.button:hover,
-.woocommerce #respond input#submit:hover {
-  background: var(--nss-primary-dk) !important;
-}
-
-/* CTA / Add-to-cart gets accent colour */
-.woocommerce .single_add_to_cart_button,
-.woocommerce button.button.alt {
-  background: var(--nss-accent) !important;
-}
-.woocommerce .single_add_to_cart_button:hover,
-.woocommerce button.button.alt:hover {
-  background: #ea6a05 !important;
-}
-
-/* ----- Product card ----- */
-.woocommerce ul.products li.product .woocommerce-loop-product__title {
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--nss-text);
-}
-.woocommerce ul.products li.product {
-  border: 1px solid var(--nss-border);
-  border-radius: var(--nss-radius);
-  padding: 12px;
-  background: var(--nss-white);
-  transition: box-shadow 0.2s ease;
-}
-.woocommerce ul.products li.product:hover {
-  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
-}
-
-/* ----- Single product ----- */
-.woocommerce div.product .product_title {
-  font-size: 1.6rem;
-  font-weight: 700;
-  color: var(--nss-text);
-}
-
-/* ----- Breadcrumb ----- */
-.woocommerce .woocommerce-breadcrumb {
-  font-size: 0.82rem;
-  color: var(--nss-muted);
-  margin-bottom: 1rem;
-}
-
-/* ----- NSS schema badge (trust signal) ----- */
+/* =====================================================
+   TRUST BADGES
+   ===================================================== */
 .nss-trust-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 1rem 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0 16px;
 }
 .nss-trust-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  border-radius: 4px;
-  padding: 4px 10px;
-  font-size: 0.82rem;
-  color: #166534;
-  font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #f0fdf4;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+    border-radius: var(--nss-radius);
+    padding: 4px 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
 }
 
-/* ----- FAQ accordion (cost pages) ----- */
+/* =====================================================
+   FAQ ACCORDION
+   ===================================================== */
 .nss-faq { margin: 2rem 0; }
 .nss-faq__item {
-  border-bottom: 1px solid var(--nss-border);
+    border: 1px solid var(--nss-border);
+    border-radius: var(--nss-radius);
+    margin-bottom: 8px;
+    overflow: hidden;
 }
 .nss-faq__question {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 14px 0;
-  cursor: pointer;
-  font-weight: 600;
-  color: var(--nss-text);
-  list-style: none;
-  user-select: none;
+    padding: 14px 16px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+    background: var(--nss-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
-.nss-faq__question::after {
-  content: '+';
-  font-size: 1.2rem;
-  color: var(--nss-primary);
-  transition: transform 0.2s ease;
-}
-.nss-faq__item[open] .nss-faq__question::after {
-  transform: rotate(45deg);
-}
+.nss-faq__question::-webkit-details-marker { display: none; }
+.nss-faq__question::after { content: '+'; font-size: 1.2rem; color: var(--nss-primary); }
+details[open] .nss-faq__question::after { content: '−'; }
 .nss-faq__answer {
-  padding: 0 0 14px 0;
-  color: var(--nss-muted);
-  line-height: 1.7;
+    padding: 12px 16px;
+    color: var(--nss-muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    border-top: 1px solid var(--nss-border);
 }
 
-/* ----- Service booking CTA box (cost pages) ----- */
+/* =====================================================
+   BOOKING CTA
+   ===================================================== */
 .nss-booking-cta {
-  background: linear-gradient(135deg, #1a56db 0%, #1240a8 100%);
-  border-radius: 10px;
-  padding: 2rem;
-  color: #fff;
-  text-align: center;
-  margin: 2rem 0;
+    background: linear-gradient(135deg, #1e40af 0%, var(--nss-primary) 100%);
+    color: #fff;
+    border-radius: 10px;
+    padding: 28px 24px;
+    margin: 24px 0;
+    text-align: center;
 }
-.nss-booking-cta h3 { color: #fff; margin-bottom: 0.5rem; }
-.nss-booking-cta p  { color: rgba(255,255,255,0.85); margin-bottom: 1.2rem; }
-.nss-booking-cta .nss-cta-btn {
-  display: inline-block;
-  background: var(--nss-accent);
-  color: #fff !important;
-  padding: 12px 28px;
-  border-radius: 6px;
-  font-weight: 700;
-  text-decoration: none;
-  font-size: 1rem;
-  transition: background 0.2s;
+.nss-booking-cta h3 { color: #fff; margin: 0 0 8px; font-size: 1.2rem; }
+.nss-booking-cta p  { margin: 0 0 18px; opacity: 0.9; font-size: 0.95rem; }
+.nss-cta-btn {
+    display: inline-block;
+    background: var(--nss-accent);
+    color: #fff;
+    padding: 12px 28px;
+    border-radius: var(--nss-radius);
+    font-weight: 700;
+    text-decoration: none;
+    font-size: 1rem;
+    transition: opacity .2s;
 }
-.nss-booking-cta .nss-cta-btn:hover { background: #ea6a05; }
-
-/* ----- Responsive ----- */
-@media (max-width: 600px) {
-  .nss-trust-badges { flex-direction: column; }
-  .nss-booking-cta  { padding: 1.2rem; }
-}
+.nss-cta-btn:hover { opacity: .88; color: #fff; }

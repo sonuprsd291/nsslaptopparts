@@ -1,6 +1,6 @@
 <?php
 /**
- * NSS Laptop Parts — Child Theme Functions
+ * NSS Laptop Parts — Miniture Child Theme Functions
  *
  * @package nss-laptop-parts
  */
@@ -8,22 +8,20 @@
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 /* =====================================================
-   ENQUEUE PARENT (ASTRA) + CHILD STYLES
+   ENQUEUE PARENT (MINITURE) + CHILD STYLES
    ===================================================== */
 add_action( 'wp_enqueue_scripts', 'nss_enqueue_styles' );
 function nss_enqueue_styles() {
-    /* Astra parent stylesheet */
     wp_enqueue_style(
-        'astra-style',
+        'miniture-style',
         get_template_directory_uri() . '/style.css',
         array(),
-        wp_get_theme( 'astra' )->get( 'Version' )
+        wp_get_theme( 'miniture' )->get( 'Version' )
     );
-    /* Child theme stylesheet */
     wp_enqueue_style(
         'nss-child-style',
         get_stylesheet_uri(),
-        array( 'astra-style' ),
+        array( 'miniture-style' ),
         wp_get_theme()->get( 'Version' )
     );
 }
@@ -33,26 +31,6 @@ function nss_enqueue_styles() {
    ===================================================== */
 require_once get_stylesheet_directory() . '/inc/schema.php';
 require_once get_stylesheet_directory() . '/inc/seo.php';
-
-/* =====================================================
-   WOOCOMMERCE SUPPORT DECLARATIONS
-   ===================================================== */
-add_action( 'after_setup_theme', 'nss_woocommerce_support' );
-function nss_woocommerce_support() {
-    add_theme_support( 'woocommerce', array(
-        'thumbnail_image_width' => 480,
-        'single_image_width'    => 600,
-        'product_grid'          => array(
-            'default_columns' => 4,
-            'min_columns'     => 2,
-            'max_columns'     => 6,
-            'default_rows'    => 4,
-        ),
-    ) );
-    add_theme_support( 'wc-product-gallery-zoom' );
-    add_theme_support( 'wc-product-gallery-lightbox' );
-    add_theme_support( 'wc-product-gallery-slider' );
-}
 
 /* =====================================================
    TRUST BADGES ON PRODUCT PAGES
@@ -101,8 +79,6 @@ function nss_booking_cta_box() {
 
 /* =====================================================
    FAQ ACCORDION ON COST PAGES (visible HTML)
-   The JSON-LD schema is in inc/schema.php.
-   This renders the visible accordion for users.
    ===================================================== */
 add_action( 'woocommerce_after_single_product_summary', 'nss_faq_accordion', 15 );
 function nss_faq_accordion() {
@@ -149,24 +125,6 @@ function nss_faq_accordion() {
     </div>
     <?php
 }
-
-/* =====================================================
-   REMOVE NOVAWORKS / MINITURE BRANDING HOOKS
-   These contaminate og:image and og:description.
-   ===================================================== */
-add_action( 'init', 'nss_remove_miniture_hooks', 20 );
-function nss_remove_miniture_hooks() {
-    /* Remove any Miniture-specific wp_head hooks if they exist */
-    remove_action( 'wp_head', 'miniture_opengraph', 10 );
-    remove_action( 'wp_head', 'novaworks_opengraph', 10 );
-    /* Remove inline og tags the parent theme may add */
-    remove_action( 'wp_head', 'miniture_add_meta_tags', 10 );
-}
-
-/* =====================================================
-   WOOCOMMERCE: SHOW PRODUCTS PER PAGE
-   ===================================================== */
-add_filter( 'loop_shop_per_page', function() { return 24; }, 20 );
 
 /* =====================================================
    BODY CLASS — adds nss-cost-page for targeting
