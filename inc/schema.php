@@ -214,6 +214,21 @@ function nss_schema_faq() {
 }
 add_action( 'wp_head', 'nss_schema_faq', 7 );
 
+/* Cost listings describe a repair service. Keep plugins from also describing
+ * the same listing as a physical Product alongside the Service above. */
+add_filter( 'rank_math/json_ld', 'nss_service_schema_only', 99 );
+function nss_service_schema_only( $data ) {
+    if ( ! nss_is_product() || ! nss_is_cost_page( nss_get_current_product() ) ) return $data;
+    foreach ( $data as $key => $entity ) {
+        if ( is_array( $entity ) && in_array( 'Product', (array) ( $entity['@type'] ?? array() ), true ) ) unset( $data[ $key ] );
+    }
+    return $data;
+}
+add_filter( 'woocommerce_structured_data_product', 'nss_skip_service_product_schema' );
+function nss_skip_service_product_schema( $data ) {
+    return nss_is_product() && nss_is_cost_page( nss_get_current_product() ) ? array() : $data;
+}
+
 
 /* =====================================================
    4. BREADCRUMB SCHEMA (all pages)

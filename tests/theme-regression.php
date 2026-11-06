@@ -84,6 +84,8 @@ foreach ( $faq['mainEntity'] as $item ) {
     check( str_contains( $html, esc_html( $item['name'] ) ) && str_contains( $html, esc_html( $item['acceptedAnswer']['text'] ) ), 'FAQ markup matches visible question and answer' );
 }
 check( str_contains( output_of( 'nss_booking_cta_box' ), '/contact-us/?service=' ), 'Repair enquiry works without a cart button' );
+check( isset( nss_repair_product_tab( array() )['nss_repair'] ), 'Expose repair content through Miniture product tabs' );
+check( ! isset( nss_service_schema_only( array( 'product' => array( '@type' => 'Product' ), 'page' => array( '@type' => 'ItemPage' ) ) )['product'] ), 'Avoid conflicting physical Product schema on service listings' );
 $resolved_product = false;
 check( nss_body_classes( array( 'original' ) ) === array( 'original' ), 'Missing product preserves body classes' );
 check( output_of( 'nss_schema_faq' ) === '', 'Missing product does not crash the head' );
@@ -94,6 +96,7 @@ $clean = nss_homepage_content( $home );
 check( str_contains( $clean, '<h1 ' ) && str_contains( $clean, '</h1>' ) && ! str_contains( $clean, '</h2>' ), 'Homepage heading promotes to valid H1' );
 check( ! str_contains( $clean, 'http://@' ) && str_contains( $clean, 'post_type=product' ), 'Broken category card has working product search fallback' );
 check( nss_homepage_content( $clean ) === $clean, 'Homepage correction is idempotent' );
+check( ! str_contains( nss_homepage_content( '<a href="http://@" class="kitify-bannerlist__link"><div></div></a>' ), 'http://@' ), 'Unnamed brand cards link to the shop' );
 $head = '<!-- Novaworks Meta Tags --><meta property="og:image" content="furniture"/><!-- End Novaworks Meta Tags --><meta property="og:title" content="NSS"/>';
 $head = nss_clean_social_head( $head );
 check( ! str_contains( $head, 'furniture' ) && substr_count( $head, 'property="og:image"' ) === 1, 'Remove parent demo social block and add one real image' );

@@ -57,7 +57,6 @@ function nss_trust_badges() {
 /* =====================================================
    BOOKING CTA ON COST PAGES
    ===================================================== */
-add_action( 'woocommerce_after_single_product_summary', 'nss_booking_cta_box', 5 );
 function nss_booking_cta_box() {
     $product = nss_get_current_product();
     if ( ! $product ) return;
@@ -80,7 +79,6 @@ function nss_booking_cta_box() {
 /* =====================================================
    FAQ ACCORDION ON COST PAGES (visible HTML)
    ===================================================== */
-add_action( 'woocommerce_after_single_product_summary', 'nss_faq_accordion', 15 );
 function nss_faq_accordion() {
     $product = nss_get_current_product();
     if ( ! $product ) return;
@@ -99,6 +97,24 @@ function nss_faq_accordion() {
         <?php endforeach; ?>
     </div>
     <?php
+}
+
+/* Miniture's product template renders WooCommerce tabs but skips the usual
+ * after-summary hooks. Use a tab so visible FAQs match the FAQ JSON-LD. */
+add_filter( 'woocommerce_product_tabs', 'nss_repair_product_tab' );
+function nss_repair_product_tab( $tabs ) {
+    $product = nss_get_current_product();
+    if ( ! nss_is_cost_page( $product ) ) return $tabs;
+    $tabs['nss_repair'] = array(
+        'title' => 'Repair Enquiry & FAQs',
+        'priority' => 15,
+        'callback' => 'nss_render_repair_tab',
+    );
+    return $tabs;
+}
+function nss_render_repair_tab() {
+    nss_booking_cta_box();
+    nss_faq_accordion();
 }
 
 /* =====================================================

@@ -5,8 +5,8 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 function nss_homepage_content( $content ) {
     if ( ! is_front_page() || is_admin() ) return $content;
     $content = str_replace(
-        array( 'Craft Own Furniture', 'Your new forever favorites are here', 'Feel free to choose one that resonates with your personal style or customize one to fit your specific smart home setup.', 'Discovery now' ),
-        array( 'Laptop Parts & Accessories', 'Find parts that fit your laptop', 'Share your laptop model with our team for help finding compatible parts.', 'Explore laptop parts' ),
+        array( 'Craft Own Furniture', 'Your new forever favorites are here', 'Feel free to choose one that resonates with your personal style or customize one to fit your specific smart home setup.', 'Discovery now', 'The Perpetual ChronoSculpt', 'FutureWear Timepiece Odyssey', 'EmpowerHer Suits', 'Classic Elegance for Women', 'Feel free to adapt or modify them to suit your specific collection or branding.', "Naming a collection of women's suit jackets can help convey the style and identity of your brand." ),
+        array( 'Laptop Parts & Accessories', 'Find parts that fit your laptop', 'Share your laptop model with our team for help finding compatible parts.', 'Explore laptop parts', 'Genuine Laptop Parts', 'Parts for Everyday Repairs', 'Laptop Parts & Accessories', 'Compatible Parts for Your Laptop', 'Find compatible batteries, screens, keyboards, and more.', 'Share your laptop model with our team for help choosing the right part.' ),
         $content
     );
     // Promote the existing introductory heading, preserving its design.
@@ -15,7 +15,8 @@ function nss_homepage_content( $content ) {
     }
     // The imported category cards currently link to the invalid URL http://@.
     $content = preg_replace_callback( '/<a\b([^>]*class="kitify-bannerlist__link"[^>]*)>(.*?)<\/a>/s', function( $match ) {
-        if ( ! preg_match( '/kitify-bannerlist__title">\s*([^<]+)/', $match[2], $title ) ) return $match[0];
+        $fallback = '<a' . preg_replace( '/href="http:\/\/@"/', 'href="' . esc_url( home_url( '/shop/' ) ) . '"', $match[1], 1 ) . '>' . $match[2] . '</a>';
+        if ( ! preg_match( '/kitify-bannerlist__title">\s*([^<]+)/', $match[2], $title ) ) return $fallback;
         $terms = array(
             'Battery' => array( 'laptop-batteries', 'laptop-battery' ),
             'Keyboard' => array( 'laptop-keyboards', 'laptop-keyboard' ),
@@ -24,7 +25,7 @@ function nss_homepage_content( $content ) {
             'Motherboard' => array( 'laptop-motherboards', 'laptop-motherboard' ),
         );
         $label = trim( $title[1] );
-        if ( ! isset( $terms[ $label ] ) ) return $match[0];
+        if ( ! isset( $terms[ $label ] ) ) return $fallback;
         $url = add_query_arg( array( 's' => $label, 'post_type' => 'product' ), home_url( '/' ) );
         foreach ( $terms[ $label ] as $slug ) {
             $term = get_term_by( 'slug', $slug, 'product_cat' );
