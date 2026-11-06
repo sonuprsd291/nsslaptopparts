@@ -4,7 +4,7 @@
  *
  * Outputs JSON-LD structured data for:
  *  - WebSite + Organization + LocalBusiness  (homepage)
- *  - Product                                  (product pages)
+ *  - Service                                  (repair cost pages; native Product schema elsewhere)
  *  - FAQPage                                  (cost/service pages)
  *  - BreadcrumbList                           (all pages)
  *
@@ -86,98 +86,38 @@ add_action( 'wp_head', 'nss_schema_website_org', 5 );
 
 
 /* =====================================================
-   2. PRODUCT SCHEMA (all WooCommerce product pages)
+   2. SERVICE SCHEMA (cost products)
+   Physical product schema is owned by WooCommerce / Rank Math so there is
+   one authoritative Product entity, including variable-product support.
    ===================================================== */
 function nss_schema_product() {
     if ( ! nss_is_product() ) return;
-
     $product = nss_get_current_product();
-    if ( ! $product ) return;
-    if ( ! $product instanceof WC_Product ) return;
+    if ( ! nss_is_cost_page( $product ) ) return;
 
-    $is_cost_page = nss_is_cost_page( $product );
-    $price        = $product->get_price();
-    $sku          = $product->get_sku();
-    $brand        = nss_get_product_brand( $product );
-    $images       = nss_get_product_images( $product );
-    $description  = wp_strip_all_tags( $product->get_description() ?: $product->get_short_description() );
-
-    if ( $is_cost_page ) {
-        /* Cost/service pages use Service schema */
-        $schema = array(
-            '@context'    => 'https://schema.org',
-            '@type'       => 'Service',
-            '@id'         => get_permalink() . '#service',
-            'name'        => $product->get_name(),
-            'description' => $description ?: $product->get_name() . ' — Professional repair service with genuine parts. Free pickup & delivery.',
-            'url'         => get_permalink(),
-            'image'       => $images,
-            'provider'    => array( '@id' => home_url( '/#organization' ) ),
-            'areaServed'  => array(
-                array( '@type' => 'Country', 'name' => 'India' ),
-            ),
-            'serviceType' => 'Laptop Repair',
-            'offers'      => array(
-                '@type'         => 'Offer',
-                'url'           => get_permalink(),
-                'priceCurrency' => get_woocommerce_currency(),
-                'price'         => $price,
-                'priceValidUntil' => date( 'Y-m-d', strtotime( '+6 months' ) ),
-                'availability'  => $product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-                'seller'        => array( '@id' => home_url( '/#organization' ) ),
-            ),
+    $price = $product->get_price();
+    $description = wp_strip_all_tags( $product->get_description() ?: $product->get_short_description() );
+    $schema = array(
+        '@context' => 'https://schema.org',
+        '@type' => 'Service',
+        '@id' => get_permalink() . '#service',
+        'name' => $product->get_name(),
+        'description' => $description ?: $product->get_name(),
+        'url' => get_permalink(),
+        'image' => nss_get_product_images( $product ),
+        'provider' => array( '@id' => home_url( '/#organization' ) ),
+        'serviceType' => 'Laptop Repair',
+    );
+    if ( '' !== $price ) {
+        $schema['offers'] = array(
+            '@type' => 'Offer',
+            'url' => get_permalink(),
+            'priceCurrency' => get_woocommerce_currency(),
+            'price' => (string) wc_get_price_to_display( $product ),
+            'availability' => $product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+            'seller' => array( '@id' => home_url( '/#organization' ) ),
         );
-    } else {
-        /* Genuine part pages use Product schema */
-        $schema = array(
-            '@context'    => 'https://schema.org',
-            '@type'       => 'Product',
-            '@id'         => get_permalink() . '#product',
-            'name'        => $product->get_name(),
-            'description' => $description,
-            'url'         => get_permalink(),
-            'image'       => $images,
-            'sku'         => $sku ?: 'NSS-' . $product->get_id(),
-            'mpn'         => $sku,
-            'brand'       => array(
-                '@type' => 'Brand',
-                'name'  => $brand ?: 'Generic',
-            ),
-            'manufacturer' => $brand ? array( '@type' => 'Organization', 'name' => $brand ) : null,
-            'category'    => nss_get_primary_category( $product ),
-            'offers'      => array(
-                '@type'         => 'Offer',
-                'url'           => get_permalink(),
-                'priceCurrency' => get_woocommerce_currency(),
-                'price'         => $price,
-                'priceValidUntil' => date( 'Y-m-d', strtotime( '+3 months' ) ),
-                'itemCondition' => 'https://schema.org/NewCondition',
-                'availability'  => $product->is_in_stock()
-                    ? 'https://schema.org/InStock'
-                    : 'https://schema.org/OutOfStock',
-                'seller'        => array(
-                    '@type' => 'Organization',
-                    '@id'   => home_url( '/#organization' ),
-                    'name'  => 'NSS Laptop Parts',
-                    'url'   => home_url( '/' ),
-                ),
-                'hasMerchantReturnPolicy' => array(
-                    '@type'               => 'MerchantReturnPolicy',
-                    'applicableCountry'   => 'IN',
-                    'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
-                    'merchantReturnDays'  => 7,
-                    'returnMethod'        => 'https://schema.org/ReturnByMail',
-                    'merchantReturnLink'  => home_url( '/return-refund-policy/' ),
-                ),
-            ),
-            'aggregateRating' => nss_get_aggregate_rating( $product ),
-        );
-        /* Remove null fields */
-        $schema = array_filter( $schema, function( $v ) { return ! is_null( $v ); } );
     }
-
-    if ( '' === $price ) unset( $schema['offers'] );
-
     echo '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ) . '</script>' . "\n";
 }
 add_action( 'wp_head', 'nss_schema_product', 6 );

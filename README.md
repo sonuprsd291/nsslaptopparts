@@ -14,12 +14,12 @@ Miniture child theme for https://www.nsslaptopparts.in/.
 
 - Safe product resolution before the WooCommerce loop, including SEO callbacks in `wp_head`.
 - Business schema using the phone, email, New Delhi address, hours, and existing logo verified on the live contact page and header.
-- Product / Service schema and a shared source for visible repair FAQs and FAQ JSON-LD.
-- Repair enquiry links with the product name passed to the contact page.
+- Service schema on repair listings; WooCommerce / Rank Math owns physical Product schema to avoid duplicates. Visible repair FAQs and FAQ JSON-LD share one source.
+- Repair enquiry links and visible FAQs in a Miniture-compatible product tab, with the product name passed to the contact page.
 - Rank Math social image filters and removal of the duplicate Novaworks demo social block when Rank Math is active.
 - Published base product checks before canonicalizing and noindexing repair-cost variants. Unique listings stay indexable.
 - Homepage corrections for imported demo copy, the main H1, and invalid category card links. These apply at render time without overwriting Elementor data. Category links resolve existing terms, with product search as a fallback.
-- Child styles load after Miniture's main stylesheet. WooCommerce controls its own script execution order.
+- The existing Kitify shop/category title is promoted to an H1. Child styles load after Miniture's main stylesheet. WooCommerce controls its own script execution order.
 
 ## Deploy
 

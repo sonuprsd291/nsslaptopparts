@@ -40,3 +40,15 @@ function nss_homepage_content( $content ) {
 }
 add_filter( 'the_content', 'nss_homepage_content', 99 );
 add_filter( 'elementor/frontend/the_content', 'nss_homepage_content', 99 );
+
+/* Kitify's archive breadcrumb widget uses H3 for the page title. Promote the
+ * existing title instead of inserting an extra heading into the product loop. */
+function nss_archive_heading( $content ) {
+    if ( ! nss_is_shop() && ! nss_is_product_category() ) return $content;
+    return preg_replace_callback( '/<h3\b([^>]*class="kitify-breadcrumbs__title"[^>]*)>(.*?)<\/h3>/s', function( $match ) {
+        $title = nss_is_shop() ? 'Laptop Parts &amp; Accessories' : $match[2];
+        return '<h1' . $match[1] . '>' . $title . '</h1>';
+    }, $content );
+}
+add_filter( 'elementor/widget/render_content', 'nss_archive_heading', 99 );
+add_filter( 'elementor/frontend/the_content', 'nss_archive_heading', 99 );

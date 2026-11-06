@@ -10,12 +10,13 @@ $product_page = true;
 $front_page = false;
 $resolved_product = true;
 $base_product = null;
+$shop_page = false;
 class WP_Post {}
 class WC_Product {
     function get_id() { return 42; }
     function get_name() { return 'HP Screen Replacement Cost'; }
-    function get_slug() { return 'hp-screen-replacement-cost'; }
-    function get_price() { return '4999'; }
+    function get_slug() { return $GLOBALS['test_slug'] ?? 'hp-screen-replacement-cost'; }
+    function get_price() { return $GLOBALS['test_price'] ?? '4999'; }
     function get_attribute( $key ) { return ''; }
     function get_sku() { return 'HP-SCREEN'; }
     function get_description() { return 'Screen repair'; }
@@ -30,7 +31,7 @@ function add_filter( ...$args ) {}
 function is_product() { return $GLOBALS['product_page']; }
 function is_front_page() { return $GLOBALS['front_page']; }
 function is_home() { return false; }
-function is_shop() { return false; }
+function is_shop() { return $GLOBALS['shop_page']; }
 function is_product_category() { return false; }
 function is_admin() { return false; }
 function get_queried_object_id() { return 42; }
@@ -86,6 +87,15 @@ foreach ( $faq['mainEntity'] as $item ) {
 check( str_contains( output_of( 'nss_booking_cta_box' ), '/contact-us/?service=' ), 'Repair enquiry works without a cart button' );
 check( isset( nss_repair_product_tab( array() )['nss_repair'] ), 'Expose repair content through Miniture product tabs' );
 check( ! isset( nss_service_schema_only( array( 'product' => array( '@type' => 'Product' ), 'page' => array( '@type' => 'ItemPage' ) ) )['product'] ), 'Avoid conflicting physical Product schema on service listings' );
+$service = output_of( 'nss_schema_product' );
+preg_match( '/<script[^>]*>(.*?)<\/script>/s', $service, $service_json );
+check( json_decode( $service_json[1], true )['offers']['price'] === '4999', 'Service offer uses the displayed product price' );
+$test_price = '';
+check( ! str_contains( output_of( 'nss_schema_product' ), '"offers"' ), 'Do not advertise unpriced services as free' );
+unset( $test_price );
+$test_slug = 'hp-screen';
+check( output_of( 'nss_schema_product' ) === '', 'Use native schema for physical products without a duplicate Product' );
+unset( $test_slug );
 $resolved_product = false;
 check( nss_body_classes( array( 'original' ) ) === array( 'original' ), 'Missing product preserves body classes' );
 check( output_of( 'nss_schema_faq' ) === '', 'Missing product does not crash the head' );
@@ -101,6 +111,9 @@ $head = '<!-- Novaworks Meta Tags --><meta property="og:image" content="furnitur
 $head = nss_clean_social_head( $head );
 check( ! str_contains( $head, 'furniture' ) && substr_count( $head, 'property="og:image"' ) === 1, 'Remove parent demo social block and add one real image' );
 check( nss_clean_social_head( $head ) === $head, 'Social cleanup does not duplicate image tags' );
+$shop_page = true;
+check( nss_archive_heading( '<h3 class="kitify-breadcrumbs__title">Shop</h3>' ) === '<h1 class="kitify-breadcrumbs__title">Laptop Parts &amp; Accessories</h1>', 'Promote the existing Kitify archive title to one H1' );
+$shop_page = false;
 $org = output_of( 'nss_schema_website_org' );
 check( str_contains( $org, '9560998071' ) && str_contains( $org, 'New Delhi' ) && ! str_contains( $org, '9999999999' ), 'Business schema matches published contact details' );
 echo "All regression checks passed.\n";
