@@ -6,7 +6,7 @@
  *  1. Removes Miniture/furniture og:image contamination
  *  2. Fixes og:type (WebSite on home, Product on products, etc.)
  *  3. Injects correct meta description fallbacks
- *  4. Adds H1 to shop/category pages via Astra hooks
+ *  4. Uses the existing WooCommerce archive title
  *  5. Canonical deduplication for cost page variants
  *
  * @package nss-laptop-parts
@@ -17,24 +17,42 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 /* =====================================================
    1. FIX OG:IMAGE — override Miniture furniture defaults
    ===================================================== */
-add_filter( 'rank_math/opengraph/image', 'nss_fix_og_image', 20, 1 );
+add_filter( 'rank_math/opengraph/facebook/image', 'nss_fix_og_image', 20 );
+add_filter( 'rank_math/opengraph/twitter/image', 'nss_fix_og_image', 20 );
 function nss_fix_og_image( $image ) {
-    /* If the image comes from miniture.novaworks.net or is the furniture logo, replace */
-    if (
-        strpos( (string) $image, 'miniture.novaworks.net' ) !== false ||
-        strpos( (string) $image, 'miniture' )               !== false ||
-        strpos( (string) $image, 'craft-own-furniture' )    !== false ||
-        empty( $image )
-    ) {
-        if ( is_product() ) {
-            global $product;
-            $thumb = get_the_post_thumbnail_url( $product->get_id(), 'large' );
-            return $thumb ?: get_stylesheet_directory_uri() . '/assets/images/nss-og.jpg';
-        }
-        return get_stylesheet_directory_uri() . '/assets/images/nss-og.jpg';
+    if ( empty( $image ) || stripos( (string) $image, 'miniture.novaworks.net' ) !== false || stripos( (string) $image, 'craft-own-furniture' ) !== false ) {
+        $product = nss_is_product() ? nss_get_current_product() : false;
+        $thumb = $product ? get_the_post_thumbnail_url( $product->get_id(), 'large' ) : false;
+        return $thumb ?: nss_logo_url();
     }
     return $image;
 }
+
+// Miniture prints its own social tags before Rank Math. Remove only that
+// identified block; leave Rank Math, other head output, and no-plugin sites alone.
+function nss_clean_social_head( $html ) {
+    $html = preg_replace( '/<!-- Novaworks Meta Tags -->.*?<!-- End Novaworks Meta Tags -->/s', '', $html );
+    if ( ! preg_match( '/<meta\s[^>]*property=[\'"]og:image[\'"]/i', $html ) ) {
+        $html .= '<meta property="og:image" content="' . esc_url( nss_fix_og_image( '' ) ) . '" />' . "\n";
+    }
+    if ( ! preg_match( '/<meta\s[^>]*name=[\'"]twitter:image[\'"]/i', $html ) ) {
+        $html .= '<meta name="twitter:image" content="' . esc_url( nss_fix_og_image( '' ) ) . '" />' . "\n";
+    }
+    return $html;
+}
+function nss_start_social_head() {
+    if ( ! defined( 'RANK_MATH_VERSION' ) ) return;
+    $GLOBALS['nss_head_buffer_level'] = ob_get_level() + 1;
+    ob_start( 'nss_clean_social_head' );
+}
+function nss_end_social_head() {
+    if ( isset( $GLOBALS['nss_head_buffer_level'] ) && ob_get_level() === $GLOBALS['nss_head_buffer_level'] ) {
+        ob_end_flush();
+        unset( $GLOBALS['nss_head_buffer_level'] );
+    }
+}
+add_action( 'wp_head', 'nss_start_social_head', -9999 );
+add_action( 'wp_head', 'nss_end_social_head', PHP_INT_MAX );
 
 /* =====================================================
    2. FIX OG:TYPE
@@ -42,9 +60,9 @@ function nss_fix_og_image( $image ) {
 add_filter( 'rank_math/opengraph/type', 'nss_fix_og_type', 20 );
 function nss_fix_og_type( $type ) {
     if ( is_front_page() || is_home() )      return 'website';
-    if ( is_product() )                      return 'product';
-    if ( is_product_category() )             return 'website';
-    if ( is_shop() )                         return 'website';
+    if ( nss_is_product() )                      return 'product';
+    if ( nss_is_product_category() )             return 'website';
+    if ( nss_is_shop() )                         return 'website';
     return $type;
 }
 
@@ -60,8 +78,10 @@ function nss_fix_meta_description( $desc ) {
         'Free Pickup & Delivery',   /* only bad when it's the generic contaminated one */
         'miniture',
     );
+    $desc = (string) $desc;
+    if ( '' === trim( $desc ) ) return nss_generate_meta_desc();
     foreach ( $bad_patterns as $bad ) {
-        if ( stripos( $desc, $bad ) !== false && ! is_product() ) {
+        if ( stripos( $desc, $bad ) !== false && ! nss_is_product() ) {
             /* Contaminated — generate a clean fallback */
             return nss_generate_meta_desc();
         }
@@ -77,17 +97,18 @@ function nss_generate_meta_desc() {
     if ( is_front_page() ) {
         return 'Buy genuine laptop parts online in India — batteries, screens, keyboards, chargers & more. All major brands. Fast shipping. NSS Laptop Parts.';
     }
-    if ( is_product() ) {
-        global $product;
+    if ( nss_is_product() ) {
+        $product = nss_get_current_product();
+        if ( ! $product ) return get_bloginfo( 'description' );
         $name  = $product->get_name();
         $brand = nss_get_product_brand( $product );
-        return "Buy " . $name . ( $brand ? " from $brand" : '' ) . " at NSS Laptop Parts. Genuine part, fast shipping, 3-month warranty. Order online.";
+        return "Buy " . $name . ( $brand ? " from $brand" : '' ) . " at NSS Laptop Parts. Genuine part, fast shipping, compatibility support. Order online.";
     }
-    if ( is_product_category() ) {
+    if ( nss_is_product_category() ) {
         $term = get_queried_object();
         return 'Shop ' . $term->name . ' at NSS Laptop Parts. Genuine parts for all major laptop brands. Fast India-wide delivery.';
     }
-    if ( is_shop() ) {
+    if ( nss_is_shop() ) {
         return 'NSS Laptop Parts — Buy genuine laptop batteries, screens, keyboards, chargers & accessories online. All major brands. Fast India delivery.';
     }
     return 'NSS Laptop Parts — Genuine laptop spare parts and accessories. All major brands. Fast delivery across India.';
@@ -104,24 +125,10 @@ function nss_fix_title( $title ) {
     return $title;
 }
 
-/* =====================================================
-   5. SHOP/CATEGORY H1 INJECTION
-   Astra doesn't output H1 on archive pages by default
-   ===================================================== */
-add_action( 'woocommerce_before_shop_loop', 'nss_inject_archive_h1', 5 );
-function nss_inject_archive_h1() {
-    if ( is_shop() ) {
-        echo '<h1 class="nss-archive-h1 screen-reader-text" style="font-size:1.8rem;font-weight:700;margin-bottom:1rem;">Laptop Parts &amp; Accessories — Buy Online India</h1>';
-    } elseif ( is_product_category() ) {
-        $term = get_queried_object();
-        /* Only output if Astra hasn't already rendered a title */
-        echo '<h1 class="nss-archive-h1" style="font-size:1.8rem;font-weight:700;margin-bottom:1rem;">' . esc_html( $term->name ) . '</h1>';
-        if ( $term->description ) {
-            /* Strip HTML tags saved by AI-generated content */
-            $clean_desc = wp_strip_all_tags( $term->description );
-            echo '<p class="nss-category-desc" style="margin-bottom:1.5rem;color:#64748b;">' . esc_html( $clean_desc ) . '</p>';
-        }
-    }
+/* Use WooCommerce's existing archive heading instead of adding a second H1. */
+add_filter( 'woocommerce_page_title', 'nss_shop_page_title' );
+function nss_shop_page_title( $title ) {
+    return nss_is_shop() ? 'Laptop Parts & Accessories' : $title;
 }
 
 /* =====================================================
@@ -131,9 +138,10 @@ function nss_inject_archive_h1() {
    ===================================================== */
 add_filter( 'rank_math/frontend/canonical', 'nss_fix_cost_canonical', 20 );
 function nss_fix_cost_canonical( $canonical ) {
-    if ( ! is_product() ) return $canonical;
+    if ( ! nss_is_product() ) return $canonical;
 
-    global $product;
+    $product = nss_get_current_product();
+    if ( ! $product ) return $canonical;
     $slug = $product->get_slug();
 
     /* If slug ends in -replacement-cost or -repair-cost,
@@ -141,12 +149,12 @@ function nss_fix_cost_canonical( $canonical ) {
     if ( preg_match( '/^(.+)-replacement-cost$/', $slug, $m ) ) {
         $base_slug = $m[1] . '-cost';
         $base      = get_page_by_path( $base_slug, OBJECT, 'product' );
-        if ( $base ) return get_permalink( $base->ID );
+        if ( $base && 'publish' === $base->post_status ) return get_permalink( $base->ID );
     }
     if ( preg_match( '/^(.+)-repair-cost$/', $slug, $m ) ) {
         $base_slug = $m[1] . '-cost';
         $base      = get_page_by_path( $base_slug, OBJECT, 'product' );
-        if ( $base ) return get_permalink( $base->ID );
+        if ( $base && 'publish' === $base->post_status ) return get_permalink( $base->ID );
     }
 
     return $canonical;
@@ -157,16 +165,13 @@ function nss_fix_cost_canonical( $canonical ) {
    ===================================================== */
 add_filter( 'rank_math/robots', 'nss_noindex_cost_variants', 20 );
 function nss_noindex_cost_variants( $robots ) {
-    if ( ! is_product() ) return $robots;
+    if ( ! nss_is_product() ) return $robots;
 
-    global $product;
-    $slug = $product->get_slug();
-
-    if (
-        preg_match( '/^(.+)-replacement-cost$/', $slug ) ||
-        preg_match( '/^(.+)-repair-cost$/', $slug )
-    ) {
-        return array( 'noindex', 'follow' );
+    // Keep unique repair listings indexable when no published base listing exists.
+    $canonical = nss_fix_cost_canonical( get_permalink( get_queried_object_id() ) );
+    if ( $canonical !== get_permalink( get_queried_object_id() ) ) {
+        $robots['index'] = 'noindex';
+        $robots['follow'] = 'follow';
     }
     return $robots;
 }
@@ -180,3 +185,4 @@ function nss_exclude_elementor_hf_sitemap( $exclude, $post_type ) {
     if ( 'e-floating-buttons' === $post_type ) return true;
     return $exclude;
 }
+

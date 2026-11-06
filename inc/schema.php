@@ -40,43 +40,34 @@ function nss_schema_website_org() {
             '@context'    => 'https://schema.org',
             '@type'       => array( 'Organization', 'LocalBusiness' ),
             '@id'         => home_url( '/#organization' ),
-            'name'        => 'NSS Laptop Service Center',
+            'name'        => 'NSS Laptop Parts',
             'alternateName' => 'NSS Laptop Parts',
             'url'         => home_url( '/' ),
             'logo'        => array(
                 '@type'   => 'ImageObject',
-                'url'     => get_stylesheet_directory_uri() . '/assets/images/nss-logo.png',
-                'width'   => 400,
-                'height'  => 100,
+                'url'     => nss_logo_url(),
+                'width'   => 1045,
+                'height'  => 141,
             ),
-            'image'       => get_stylesheet_directory_uri() . '/assets/images/nss-og.jpg',
+            'image'       => nss_logo_url(),
             'description' => 'NSS Laptop Service Center provides professional laptop repair, genuine spare parts, and service across multiple cities in India.',
-            'telephone'   => '+91-9999999999',   /* TODO: update real number */
-            'email'       => 'support@nsslaptopservicecenter.com',
+            'telephone'   => '+91-9560998071',
+            'email'       => 'support@nsslaptopparts.in',
             'address'     => array(
                 '@type'           => 'PostalAddress',
-                'streetAddress'   => '',          /* TODO */
-                'addressLocality' => 'Pune',
-                'addressRegion'   => 'Maharashtra',
-                'postalCode'      => '411001',
+                'streetAddress'   => 'A 357, Gulab Bagh, Uttam Nagar, Near Nawada Metro Station Gate No 3',
+                'addressLocality' => 'New Delhi',
+                'addressRegion'   => 'Delhi',
+                'postalCode'      => '110059',
                 'addressCountry'  => 'IN',
-            ),
-            'geo'         => array(
-                '@type'     => 'GeoCoordinates',
-                'latitude'  => 18.5204,
-                'longitude' => 73.8567,
             ),
             'openingHoursSpecification' => array(
                 array(
                     '@type'     => 'OpeningHoursSpecification',
                     'dayOfWeek' => array( 'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday' ),
-                    'opens'     => '09:30',
+                    'opens'     => '10:00',
                     'closes'    => '19:00',
                 ),
-            ),
-            'sameAs'      => array(
-                'https://www.facebook.com/nsslaptopservicecenter',
-                'https://www.instagram.com/nsslaptopservicecenter',
             ),
             'priceRange'  => '₹₹',
             'currenciesAccepted' => 'INR',
@@ -89,7 +80,7 @@ function nss_schema_website_org() {
         ),
     );
 
-    echo '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ) . '</script>' . "\n";
+    echo '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ) . '</script>' . "\n";
 }
 add_action( 'wp_head', 'nss_schema_website_org', 5 );
 
@@ -98,9 +89,10 @@ add_action( 'wp_head', 'nss_schema_website_org', 5 );
    2. PRODUCT SCHEMA (all WooCommerce product pages)
    ===================================================== */
 function nss_schema_product() {
-    if ( ! is_product() ) return;
+    if ( ! nss_is_product() ) return;
 
-    global $product;
+    $product = nss_get_current_product();
+    if ( ! $product ) return;
     if ( ! $product instanceof WC_Product ) return;
 
     $is_cost_page = nss_is_cost_page( $product );
@@ -128,10 +120,10 @@ function nss_schema_product() {
             'offers'      => array(
                 '@type'         => 'Offer',
                 'url'           => get_permalink(),
-                'priceCurrency' => 'INR',
-                'price'         => $price ?: '0',
+                'priceCurrency' => get_woocommerce_currency(),
+                'price'         => $price,
                 'priceValidUntil' => date( 'Y-m-d', strtotime( '+6 months' ) ),
-                'availability'  => 'https://schema.org/InStock',
+                'availability'  => $product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
                 'seller'        => array( '@id' => home_url( '/#organization' ) ),
             ),
         );
@@ -156,8 +148,8 @@ function nss_schema_product() {
             'offers'      => array(
                 '@type'         => 'Offer',
                 'url'           => get_permalink(),
-                'priceCurrency' => 'INR',
-                'price'         => $price ?: '0',
+                'priceCurrency' => get_woocommerce_currency(),
+                'price'         => $price,
                 'priceValidUntil' => date( 'Y-m-d', strtotime( '+3 months' ) ),
                 'itemCondition' => 'https://schema.org/NewCondition',
                 'availability'  => $product->is_in_stock()
@@ -169,45 +161,13 @@ function nss_schema_product() {
                     'name'  => 'NSS Laptop Parts',
                     'url'   => home_url( '/' ),
                 ),
-                'shippingDetails' => array(
-                    '@type'           => 'OfferShippingDetails',
-                    'shippingRate'    => array(
-                        '@type'    => 'MonetaryAmount',
-                        'value'    => '0',
-                        'currency' => 'INR',
-                    ),
-                    'shippingDestination' => array(
-                        '@type'           => 'DefinedRegion',
-                        'addressCountry'  => 'IN',
-                    ),
-                    'deliveryTime' => array(
-                        '@type'        => 'ShippingDeliveryTime',
-                        'businessDays' => array(
-                            '@type'    => 'OpeningHoursSpecification',
-                            'dayOfWeek' => array( 'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday' ),
-                        ),
-                        'cutoffTime'   => '17:00:00+05:30',
-                        'handlingTime' => array(
-                            '@type'   => 'QuantitativeValue',
-                            'minValue' => 0,
-                            'maxValue' => 1,
-                            'unitCode' => 'DAY',
-                        ),
-                        'transitTime' => array(
-                            '@type'   => 'QuantitativeValue',
-                            'minValue' => 1,
-                            'maxValue' => 5,
-                            'unitCode' => 'DAY',
-                        ),
-                    ),
-                ),
                 'hasMerchantReturnPolicy' => array(
                     '@type'               => 'MerchantReturnPolicy',
                     'applicableCountry'   => 'IN',
                     'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
                     'merchantReturnDays'  => 7,
                     'returnMethod'        => 'https://schema.org/ReturnByMail',
-                    'returnFees'          => 'https://schema.org/FreeReturn',
+                    'merchantReturnLink'  => home_url( '/return-refund-policy/' ),
                 ),
             ),
             'aggregateRating' => nss_get_aggregate_rating( $product ),
@@ -216,7 +176,9 @@ function nss_schema_product() {
         $schema = array_filter( $schema, function( $v ) { return ! is_null( $v ); } );
     }
 
-    echo '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ) . '</script>' . "\n";
+    if ( '' === $price ) unset( $schema['offers'] );
+
+    echo '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ) . '</script>' . "\n";
 }
 add_action( 'wp_head', 'nss_schema_product', 6 );
 
@@ -225,38 +187,13 @@ add_action( 'wp_head', 'nss_schema_product', 6 );
    3. FAQ PAGE SCHEMA (cost pages only)
    ===================================================== */
 function nss_schema_faq() {
-    if ( ! is_product() ) return;
+    if ( ! nss_is_product() ) return;
 
-    global $product;
+    $product = nss_get_current_product();
+    if ( ! $product ) return;
     if ( ! nss_is_cost_page( $product ) ) return;
 
-    $name     = $product->get_name();
-    $brand    = nss_get_product_brand( $product ) ?: 'laptop';
-    $part     = nss_get_part_type( $name );
-    $price    = $product->get_price() ? '₹' . $product->get_price() : 'between ₹500 and ₹5000';
-
-    $faqs = array(
-        array(
-            'q' => "What is the " . $name . "?",
-            'a' => "The " . $name . " covers the complete cost of replacing or repairing the " . $part . " on your " . $brand . " laptop. This includes genuine spare parts, labour charges, and a service warranty.",
-        ),
-        array(
-            'q' => "How much does " . $brand . " " . $part . " replacement cost in India?",
-            'a' => "The " . $brand . " " . $part . " replacement cost typically ranges " . $price . " depending on the specific model. NSS Laptop Service Center provides a free diagnosis and transparent pricing before starting any repair.",
-        ),
-        array(
-            'q' => "How long does the " . $brand . " " . $part . " replacement take?",
-            'a' => "Most " . $brand . " " . $part . " replacements are completed within 2–4 hours at our service center. For pickup and delivery orders, turnaround time is 24–48 hours.",
-        ),
-        array(
-            'q' => "Does NSS provide warranty on " . $brand . " " . $part . " replacement?",
-            'a' => "Yes. All " . $brand . " " . $part . " replacements at NSS Laptop Service Center come with a 3-month warranty on parts and 1-month warranty on labour.",
-        ),
-        array(
-            'q' => "Does NSS offer free pickup for " . $brand . " " . $part . " repair?",
-            'a' => "Yes. NSS Laptop Service Center offers free doorstep pickup and delivery for all laptop repairs including " . $brand . " " . $part . " replacement across Pune, Mumbai, and Bangalore.",
-        ),
-    );
+    $faqs = nss_service_faqs( $product );
 
     $schema = array(
         '@context'   => 'https://schema.org',
@@ -273,7 +210,7 @@ function nss_schema_faq() {
         }, $faqs ),
     );
 
-    echo '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ) . '</script>' . "\n";
+    echo '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ) . '</script>' . "\n";
 }
 add_action( 'wp_head', 'nss_schema_faq', 7 );
 
@@ -296,7 +233,7 @@ function nss_schema_breadcrumb() {
         'item'     => home_url( '/' ),
     );
 
-    if ( is_product() ) {
+    if ( nss_is_product() ) {
         /* Shop */
         $shop_url = get_permalink( wc_get_page_id( 'shop' ) );
         $items[] = array(
@@ -324,7 +261,7 @@ function nss_schema_breadcrumb() {
             'item'     => get_permalink(),
         );
 
-    } elseif ( is_product_category() ) {
+    } elseif ( nss_is_product_category() ) {
         $term    = get_queried_object();
         $items[] = array(
             '@type'    => 'ListItem',
@@ -356,7 +293,7 @@ function nss_schema_breadcrumb() {
         'itemListElement' => $items,
     );
 
-    echo '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . '</script>' . "\n";
+    echo '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE ) . '</script>' . "\n";
 }
 add_action( 'wp_head', 'nss_schema_breadcrumb', 8 );
 
@@ -369,7 +306,7 @@ add_action( 'wp_head', 'nss_schema_breadcrumb', 8 );
  * Detect cost/service pages by slug keywords.
  */
 function nss_is_cost_page( $product ) {
-    if ( ! $product ) return false;
+    if ( ! $product instanceof WC_Product ) return false;
     $slug = $product->get_slug();
     return (
         strpos( $slug, '-cost' )             !== false ||
@@ -409,7 +346,7 @@ function nss_get_product_images( $product ) {
         $url = wp_get_attachment_image_url( $id, 'woocommerce_single' );
         if ( $url ) $images[] = $url;
     }
-    return $images ?: array( home_url( '/wp-content/uploads/nss-product-placeholder.jpg' ) );
+    return $images ?: array( nss_logo_url() );
 }
 
 /**
@@ -468,3 +405,4 @@ function nss_get_part_type( $name ) {
     }
     return 'part';
 }
+

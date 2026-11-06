@@ -4,7 +4,7 @@
  Description:  NSS Laptop Parts child theme — SEO, schema & UX enhancements
  Author:       NSS Laptop Service Center
  Template:     miniture
- Version:      1.0.1
+ Version:      1.0.2
  Text Domain:  nss-laptop-parts
 */
 
@@ -100,3 +100,4 @@ details[open] .nss-faq__question::after { content: '−'; }
     transition: opacity .2s;
 }
 .nss-cta-btn:hover { opacity: .88; color: #fff; }
+

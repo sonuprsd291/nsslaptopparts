@@ -1,0 +1,103 @@
+<?php
+/** Standalone regression checks for callbacks that run before the product loop. */
+if ( PHP_SAPI !== 'cli' ) exit;
+define( 'ABSPATH', __DIR__ );
+define( 'OBJECT', 'OBJECT' );
+define( 'RANK_MATH_VERSION', 'test' );
+error_reporting( E_ALL );
+set_error_handler( function( $severity, $message, $file, $line ) { throw new ErrorException( $message, 0, $severity, $file, $line ); } );
+$product_page = true;
+$front_page = false;
+$resolved_product = true;
+$base_product = null;
+class WP_Post {}
+class WC_Product {
+    function get_id() { return 42; }
+    function get_name() { return 'HP Screen Replacement Cost'; }
+    function get_slug() { return 'hp-screen-replacement-cost'; }
+    function get_price() { return '4999'; }
+    function get_attribute( $key ) { return ''; }
+    function get_sku() { return 'HP-SCREEN'; }
+    function get_description() { return 'Screen repair'; }
+    function get_short_description() { return ''; }
+    function get_gallery_image_ids() { return array(); }
+    function is_in_stock() { return true; }
+    function get_review_count() { return 0; }
+    function get_average_rating() { return 0; }
+}
+function add_action( ...$args ) {}
+function add_filter( ...$args ) {}
+function is_product() { return $GLOBALS['product_page']; }
+function is_front_page() { return $GLOBALS['front_page']; }
+function is_home() { return false; }
+function is_shop() { return false; }
+function is_product_category() { return false; }
+function is_admin() { return false; }
+function get_queried_object_id() { return 42; }
+function wc_get_product( $id ) { return $GLOBALS['resolved_product'] ? new WC_Product() : false; }
+function get_theme_mod( ...$args ) { return 0; }
+function wp_get_attachment_image_url( ...$args ) { return false; }
+function content_url( $path ) { return 'https://example.test/wp-content' . $path; }
+function home_url( $path ) { return 'https://example.test' . $path; }
+function get_permalink( $id = null ) { return home_url( $id === 99 ? '/product/hp-screen-cost/' : '/product/hp-screen-replacement-cost/' ); }
+function get_page_by_path( ...$args ) { return $GLOBALS['base_product']; }
+function get_the_post_thumbnail_url( ...$args ) { return false; }
+function get_stylesheet_directory() { return dirname( __DIR__ ); }
+function get_bloginfo( ...$args ) { return 'NSS Laptop Parts'; }
+function get_woocommerce_currency() { return 'INR'; }
+function wc_get_price_to_display( $p ) { return $p->get_price(); }
+function wc_price( $p ) { return '<span>₹' . number_format( (float) $p, 2 ) . '</span>'; }
+function wp_strip_all_tags( $text ) { return strip_tags( $text ); }
+function sanitize_text_field( $text ) { return strip_tags( $text ); }
+function esc_url( $text ) { return htmlspecialchars( $text, ENT_QUOTES ); }
+function esc_html( $text ) { return htmlspecialchars( $text, ENT_QUOTES ); }
+function wp_json_encode( $value, $flags = 0 ) { return json_encode( $value, $flags | JSON_THROW_ON_ERROR ); }
+function get_term_by( ...$args ) { return false; }
+function get_term_link( $term ) { return 'https://example.test/category/'; }
+function is_wp_error( $value ) { return false; }
+function add_query_arg( $args, $value = null, $url = null ) {
+    if ( is_array( $args ) ) return $value . '?' . http_build_query( $args );
+    return $url . '?' . http_build_query( array( $args => $value ) );
+}
+function check( $condition, $message ) {
+    if ( ! $condition ) throw new Exception( $message );
+    echo 'PASS: ' . $message . "\n";
+}
+function output_of( $callback ) { ob_start(); $callback(); return ob_get_clean(); }
+require dirname( __DIR__ ) . '/functions.php';
+$GLOBALS['product'] = new WP_Post();
+check( nss_get_current_product() instanceof WC_Product, 'Resolve WC_Product before the loop even with a WP_Post global' );
+check( ! nss_is_cost_page( new WP_Post() ), 'Reject a non-product object safely' );
+check( nss_fix_cost_canonical( get_permalink() ) === get_permalink(), 'Keep canonical when no base listing exists' );
+$robots = array( 'index' => 'index', 'max-image-preview' => 'large' );
+check( nss_noindex_cost_variants( $robots ) === $robots, 'Keep unique repair listings indexable' );
+$base_product = (object) array( 'ID' => 99, 'post_status' => 'publish' );
+check( nss_noindex_cost_variants( $robots )['index'] === 'noindex', 'Noindex a variant only when its published base exists' );
+check( nss_noindex_cost_variants( $robots )['max-image-preview'] === 'large', 'Preserve other robots directives' );
+$base_product->post_status = 'draft';
+check( nss_noindex_cost_variants( $robots ) === $robots, 'Never canonicalize to a draft product' );
+$schema = output_of( 'nss_schema_faq' );
+preg_match( '/<script[^>]*>(.*?)<\/script>/s', $schema, $json );
+$faq = json_decode( $json[1], true, 512, JSON_THROW_ON_ERROR );
+$html = output_of( 'nss_faq_accordion' );
+foreach ( $faq['mainEntity'] as $item ) {
+    check( str_contains( $html, esc_html( $item['name'] ) ) && str_contains( $html, esc_html( $item['acceptedAnswer']['text'] ) ), 'FAQ markup matches visible question and answer' );
+}
+check( str_contains( output_of( 'nss_booking_cta_box' ), '/contact-us/?service=' ), 'Repair enquiry works without a cart button' );
+$resolved_product = false;
+check( nss_body_classes( array( 'original' ) ) === array( 'original' ), 'Missing product preserves body classes' );
+check( output_of( 'nss_schema_faq' ) === '', 'Missing product does not crash the head' );
+$product_page = false;
+$front_page = true;
+$home = '<h2 class="elementor-heading-title">India’s Most Trusted Laptop Parts Store – Fast <br>Delivery, Genuine Spares</h2><a href="http://@" class="kitify-bannerlist__link"><div class="kitify-bannerlist__title"> Battery </div></a>Craft Own Furniture';
+$clean = nss_homepage_content( $home );
+check( str_contains( $clean, '<h1 ' ) && str_contains( $clean, '</h1>' ) && ! str_contains( $clean, '</h2>' ), 'Homepage heading promotes to valid H1' );
+check( ! str_contains( $clean, 'http://@' ) && str_contains( $clean, 'post_type=product' ), 'Broken category card has working product search fallback' );
+check( nss_homepage_content( $clean ) === $clean, 'Homepage correction is idempotent' );
+$head = '<!-- Novaworks Meta Tags --><meta property="og:image" content="furniture"/><!-- End Novaworks Meta Tags --><meta property="og:title" content="NSS"/>';
+$head = nss_clean_social_head( $head );
+check( ! str_contains( $head, 'furniture' ) && substr_count( $head, 'property="og:image"' ) === 1, 'Remove parent demo social block and add one real image' );
+check( nss_clean_social_head( $head ) === $head, 'Social cleanup does not duplicate image tags' );
+$org = output_of( 'nss_schema_website_org' );
+check( str_contains( $org, '9560998071' ) && str_contains( $org, 'New Delhi' ) && ! str_contains( $org, '9999999999' ), 'Business schema matches published contact details' );
+echo "All regression checks passed.\n";

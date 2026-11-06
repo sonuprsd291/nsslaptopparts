@@ -1,46 +1,50 @@
 # NSS Laptop Parts — WordPress Child Theme
 
-Child theme of **Astra** for nsslaptopparts.in.
+Miniture child theme for https://www.nsslaptopparts.in/.
 
 ## Requirements
+
 - WordPress 6.x
-- WooCommerce 8.x+
-- Astra theme (parent) — install free from wp-admin → Themes
-- Rank Math SEO plugin
+- Miniture parent theme, installed in `wp-content/themes/miniture`
+- WooCommerce for catalogue and product features
+- Rank Math SEO for metadata, canonical URLs, robots directives, and sitemaps
+- Elementor / Kitify for the existing page layouts
 
-## What this theme does
+## Features
 
-### Schema (inc/schema.php)
-- **WebSite + Organization + LocalBusiness** on homepage
-- **Product schema** (with ShippingDetails, ReturnPolicy, AggregateRating) on genuine parts pages
-- **Service schema** on cost/replacement-cost/repair-cost pages
-- **FAQPage schema** auto-generated on all cost pages
-- **BreadcrumbList** on all pages
-
-### SEO (inc/seo.php)
-- Removes Miniture furniture og:image contamination
-- Fixes og:type (website/product per page type)
-- Strips raw HTML tags from category meta descriptions
-- Noindexes -replacement-cost and -repair-cost variants (canonicalises to -cost)
-- Excludes elementor_library from XML sitemap
-- Injects H1 on shop and category archive pages
-
-### UX (functions.php)
-- Trust badges on all product pages (context-aware: parts vs service)
-- Booking CTA box on cost pages
-- FAQ accordion (visible HTML) on cost pages
-- Body class `nss-cost-page` / `nss-parts-page` for CSS targeting
+- Safe product resolution before the WooCommerce loop, including SEO callbacks in `wp_head`.
+- Business schema using the phone, email, New Delhi address, hours, and existing logo verified on the live contact page and header.
+- Product / Service schema and a shared source for visible repair FAQs and FAQ JSON-LD.
+- Repair enquiry links with the product name passed to the contact page.
+- Rank Math social image filters and removal of the duplicate Novaworks demo social block when Rank Math is active.
+- Published base product checks before canonicalizing and noindexing repair-cost variants. Unique listings stay indexable.
+- Homepage corrections for imported demo copy, the main H1, and invalid category card links. These apply at render time without overwriting Elementor data. Category links resolve existing terms, with product search as a fallback.
+- Child styles load after Miniture's main stylesheet. WooCommerce controls its own script execution order.
 
 ## Deploy
-Hostinger Git: push to `main` branch → auto-deploys to  
-`public_html/wp-content/themes/nss-laptop-parts-theme`
 
-Then: wp-admin → Appearance → Themes → Activate **NSS Laptop Parts**
+Push to `main` to use the configured Hostinger auto-deploy.
 
-## TODO after activation
-- [ ] Upload `assets/images/nss-logo.png` (400×100px)
-- [ ] Upload `assets/images/nss-og.jpg` (1200×630px)
-- [ ] Update phone number in `inc/schema.php` line ~47
-- [ ] Update address in `inc/schema.php` line ~52
-- [ ] Set Rank Math → Titles & Meta → Homepage → custom title + description
-- [ ] Set Rank Math → General → Social → default OG image to nss-og.jpg
+The active live child theme directory verified on 6 November 2026 is:
+
+`public_html/wp-content/themes/miniture-child`
+
+Keep the parent Miniture theme installed. The repository contains only the child theme.
+After deployment, clear Hostinger / WordPress caches if the old version persists.
+
+## Checks
+
+With PHP 8 available:
+
+```sh
+php tests/theme-regression.php
+```
+
+The standalone checks exercise product callbacks before the loop, missing products, canonical/robots behavior, FAQ parity, homepage corrections, and social metadata cleanup. They do not replace live WordPress, Elementor, or checkout testing.
+
+## Site content and business details
+
+`inc/helpers.php` centralizes the live logo fallback and repair FAQ copy. `inc/schema.php` contains the verified business details. Keep these aligned with the Contact Us page when details change.
+
+Shipping rates and return fees are deliberately not invented in structured data. The return policy links to the published policy. Confirm warranty, pickup coverage, and service timings with the business before adding guarantees to theme copy.
+

@@ -1,0 +1,41 @@
+<?php
+/** Corrections for the imported Elementor homepage; no database rewrites. */
+if ( ! defined( 'ABSPATH' ) ) exit;
+
+function nss_homepage_content( $content ) {
+    if ( ! is_front_page() || is_admin() ) return $content;
+    $content = str_replace(
+        array( 'Craft Own Furniture', 'Your new forever favorites are here', 'Feel free to choose one that resonates with your personal style or customize one to fit your specific smart home setup.', 'Discovery now' ),
+        array( 'Laptop Parts & Accessories', 'Find parts that fit your laptop', 'Share your laptop model with our team for help finding compatible parts.', 'Explore laptop parts' ),
+        $content
+    );
+    // Promote the existing introductory heading, preserving its design.
+    if ( ! preg_match( '/<h1\b/i', $content ) ) {
+        $content = preg_replace( '/<h2\b([^>]*)>(India’s Most Trusted Laptop Parts Store.*?)<\/h2>/s', '<h1$1>$2</h1>', $content, 1 );
+    }
+    // The imported category cards currently link to the invalid URL http://@.
+    $content = preg_replace_callback( '/<a\b([^>]*class="kitify-bannerlist__link"[^>]*)>(.*?)<\/a>/s', function( $match ) {
+        if ( ! preg_match( '/kitify-bannerlist__title">\s*([^<]+)/', $match[2], $title ) ) return $match[0];
+        $terms = array(
+            'Battery' => array( 'laptop-batteries', 'laptop-battery' ),
+            'Keyboard' => array( 'laptop-keyboards', 'laptop-keyboard' ),
+            'Adapter' => array( 'laptop-chargers-adapters', 'laptop-adapters' ),
+            'Screen' => array( 'laptop-screen', 'laptop-screens' ),
+            'Motherboard' => array( 'laptop-motherboards', 'laptop-motherboard' ),
+        );
+        $label = trim( $title[1] );
+        if ( ! isset( $terms[ $label ] ) ) return $match[0];
+        $url = add_query_arg( array( 's' => $label, 'post_type' => 'product' ), home_url( '/' ) );
+        foreach ( $terms[ $label ] as $slug ) {
+            $term = get_term_by( 'slug', $slug, 'product_cat' );
+            if ( ! $term ) continue;
+            $term_url = get_term_link( $term );
+            if ( ! is_wp_error( $term_url ) ) { $url = $term_url; break; }
+        }
+        $attrs = preg_replace( '/href="[^"]*"/', 'href="' . esc_url( $url ) . '"', $match[1], 1 );
+        return '<a' . $attrs . '>' . $match[2] . '</a>';
+    }, $content );
+    return $content;
+}
+add_filter( 'the_content', 'nss_homepage_content', 99 );
+add_filter( 'elementor/frontend/the_content', 'nss_homepage_content', 99 );
