@@ -8,20 +8,15 @@
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 /* =====================================================
-   ENQUEUE PARENT (MINITURE) + CHILD STYLES
+   ENQUEUE CHILD STYLES
+   Miniture enqueues its own CSS — we just add ours on top.
    ===================================================== */
-add_action( 'wp_enqueue_scripts', 'nss_enqueue_styles' );
+add_action( 'wp_enqueue_scripts', 'nss_enqueue_styles', 20 );
 function nss_enqueue_styles() {
-    wp_enqueue_style(
-        'miniture-style',
-        get_template_directory_uri() . '/style.css',
-        array(),
-        wp_get_theme( 'miniture' )->get( 'Version' )
-    );
     wp_enqueue_style(
         'nss-child-style',
         get_stylesheet_uri(),
-        array( 'miniture-style' ),
+        array(),
         wp_get_theme()->get( 'Version' )
     );
 }
