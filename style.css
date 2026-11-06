@@ -4,7 +4,7 @@
  Description:  NSS Laptop Parts child theme — SEO, schema & UX enhancements
  Author:       NSS Laptop Service Center
  Template:     miniture
- Version:      1.0.4
+ Version:      1.1.0
  Text Domain:  nss-laptop-parts
 */
 
@@ -101,3 +101,184 @@ details[open] .nss-faq__question::after { content: '−'; }
 }
 .nss-cta-btn:hover { opacity: .88; color: #fff; }
 
+
+/* =====================================================
+   QUICK SPECS PILLS
+   ===================================================== */
+.nss-quick-specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 16px;
+}
+.nss-spec-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--nss-light);
+    border: 1px solid var(--nss-border);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 0.8rem;
+    color: var(--nss-dark);
+    white-space: nowrap;
+}
+.nss-spec-icon { font-size: 0.9rem; }
+.nss-spec-label { color: var(--nss-muted); font-weight: 500; }
+.nss-spec-value { font-weight: 700; }
+
+/* =====================================================
+   ASSURANCE STRIP
+   ===================================================== */
+.nss-assurance-strip {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin: 16px 0;
+    padding: 16px;
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-radius: var(--nss-radius);
+}
+.nss-assurance-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: #0c4a6e;
+    font-weight: 500;
+}
+.nss-assurance-item svg {
+    flex-shrink: 0;
+    stroke: #0284c7;
+}
+
+/* =====================================================
+   CONTENT SECTION (keyword body copy)
+   ===================================================== */
+.nss-content-section {
+    margin: 32px 0;
+    padding: 0;
+}
+.nss-content-inner {
+    max-width: 1200px;
+}
+.nss-section-h2 {
+    font-size: 1.5rem !important;
+    font-weight: 700 !important;
+    color: var(--nss-dark) !important;
+    margin: 0 0 20px !important;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--nss-primary);
+    display: inline-block;
+}
+.nss-content-grid {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 32px;
+    align-items: start;
+}
+@media (max-width: 768px) {
+    .nss-content-grid { grid-template-columns: 1fr; gap: 20px; }
+    .nss-assurance-strip { grid-template-columns: 1fr; }
+}
+
+/* Body copy */
+.nss-content-body p {
+    font-size: 0.95rem;
+    line-height: 1.75;
+    color: #374151;
+    margin-bottom: 14px;
+}
+.nss-content-body h3 {
+    font-size: 1.1rem !important;
+    font-weight: 700 !important;
+    color: var(--nss-dark) !important;
+    margin: 20px 0 10px !important;
+}
+.nss-feature-list {
+    list-style: none !important;
+    padding: 0 !important;
+    margin: 0 0 16px !important;
+}
+.nss-feature-list li {
+    padding: 6px 0;
+    font-size: 0.9rem;
+    color: #374151;
+    border-bottom: 1px solid #f3f4f6;
+    line-height: 1.5;
+}
+.nss-feature-list li:last-child { border-bottom: none; }
+
+/* Compatibility notice */
+.nss-compatibility-note {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-left: 4px solid #f59e0b;
+    border-radius: var(--nss-radius);
+    padding: 12px 16px;
+    font-size: 0.875rem;
+    color: #78350f;
+    margin-top: 16px;
+    line-height: 1.6;
+}
+.nss-compatibility-note a { color: #b45309; font-weight: 700; }
+
+/* =====================================================
+   PROCESS / HOW IT WORKS BOX
+   ===================================================== */
+.nss-process-box {
+    background: var(--nss-light);
+    border: 1px solid var(--nss-border);
+    border-radius: 10px;
+    padding: 20px;
+    position: sticky;
+    top: 80px;
+}
+.nss-process-box h3 {
+    font-size: 1rem !important;
+    font-weight: 700 !important;
+    color: var(--nss-dark) !important;
+    margin: 0 0 16px !important;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--nss-primary);
+}
+.nss-steps {
+    list-style: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+.nss-steps li {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--nss-border);
+}
+.nss-steps li:last-child { border-bottom: none; }
+.nss-step-num {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    background: var(--nss-primary);
+    color: #fff;
+    border-radius: 50%;
+    font-size: 0.8rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+.nss-steps li > div { flex: 1; }
+.nss-steps li strong {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--nss-dark);
+    margin-bottom: 2px;
+}
+.nss-steps li p {
+    font-size: 0.8rem !important;
+    color: var(--nss-muted) !important;
+    margin: 0 !important;
+    line-height: 1.4 !important;
+}

@@ -28,6 +28,7 @@ require_once get_stylesheet_directory() . '/inc/helpers.php';
 require_once get_stylesheet_directory() . '/inc/schema.php';
 require_once get_stylesheet_directory() . '/inc/content.php';
 require_once get_stylesheet_directory() . '/inc/seo.php';
+require_once get_stylesheet_directory() . '/inc/product-page.php';
 
 /* =====================================================
    TRUST BADGES ON PRODUCT PAGES
