@@ -35,7 +35,7 @@ function nss_pp_part( $name ) {
     // fallback: strip brand words
     $stop = array( 'laptop','cost','replacement','repair','service','for','the','and','with' );
     $words = explode( ' ', strtolower( $name ) );
-    $words = array_filter( $words, fn($w) => ! in_array( $w, $stop ) && strlen($w) > 2 );
+    $words = array_filter( $words, function($w) use ($stop) { return ! in_array( $w, $stop ) && strlen($w) > 2; } );
     return implode( ' ', array_slice( $words, 0, 2 ) ) ?: 'part';
 }
 function nss_pp_is_cost( $product ) {
@@ -280,7 +280,7 @@ function nss_render_service_content( $name, $brand, $part, $price_fmt ) {
     );
     $signs = array();
     foreach ( $signs_map as $key => $list ) {
-        if ( str_contains( strtolower( $part ), $key ) ) { $signs = $list; break; }
+        if ( false !== strpos( strtolower( $part ), $key ) ) { $signs = $list; break; }
     }
     if ( ! $signs ) $signs = array( 'Component completely failed or not working', 'Performance severely degraded', 'Physical damage visible', 'Error messages on startup' );
 
