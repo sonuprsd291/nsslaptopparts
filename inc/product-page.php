@@ -269,13 +269,13 @@ function nss_render_service_content( $name, $brand, $part, $price_fmt ) {
 
     // Signs by part type
     $signs_map = array(
-        'battery'     => array( 'Laptop dies within 30 minutes of unplugging', 'Battery percentage drops suddenly', 'Laptop won't charge past 80%', 'Battery swollen or bulging' ),
-        'screen'      => array( 'Cracked or shattered display panel', 'Black lines or dead pixels on screen', 'Display flickering or going black', 'Backlight not working — dim or no image' ),
-        'keyboard'    => array( 'Keys not registering or stuck', 'Liquid damage — keys popping off', 'Backlight not working (backlit models)', 'Multiple keys typing wrong characters' ),
+        'battery'     => array( 'Laptop dies within 30 minutes of unplugging', 'Battery percentage drops suddenly', "Laptop won't charge past 80%", 'Battery swollen or bulging' ),
+        'screen'      => array( 'Cracked or shattered display panel', 'Black lines or dead pixels on screen', 'Display flickering or going black', 'Backlight not working - dim or no image' ),
+        'keyboard'    => array( 'Keys not registering or stuck', 'Liquid damage - keys popping off', 'Backlight not working (backlit models)', 'Multiple keys typing wrong characters' ),
         'motherboard' => array( 'Laptop powers on but no display', 'Sudden shutdowns or no boot', 'USB/HDMI ports not working', 'Burning smell or visible board damage' ),
-        'fan'         => array( 'Laptop overheating frequently', 'Fan making grinding or loud noise', 'Fan not spinning — laptop shutting down', 'CPU running at max temp constantly' ),
+        'fan'         => array( 'Laptop overheating frequently', 'Fan making grinding or loud noise', "Fan not spinning - laptop shutting down", 'CPU running at max temp constantly' ),
         'touchpad'    => array( 'Cursor jumping or not moving', 'Clicks not registering', 'Touchpad surface cracked or unresponsive', 'Scroll gestures not working' ),
-        'hinge'       => array( 'Lid won't stay open at desired angle', 'Hinge cracking the laptop body', 'Display wobbles when typing', 'Hinge broken — lid completely detached' ),
+        'hinge'       => array( "Lid won't stay open at desired angle", 'Hinge cracking the laptop body', 'Display wobbles when typing', 'Hinge broken - lid completely detached' ),
         'speaker'     => array( 'No audio from laptop speakers', 'Crackling or distorted sound', 'Only one speaker working', 'Audio cuts out randomly' ),
     );
     $signs = array();
