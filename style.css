@@ -4,7 +4,7 @@
  Description:  NSS Laptop Parts child theme - SEO, schema & UX enhancements
  Author:       NSS Laptop Service Center
  Template:     miniture
- Version:      3.2.1
+ Version:      3.3.0
  Text Domain:  nss-laptop-parts
 */
 
@@ -966,3 +966,29 @@ html.nss-lock #ht-ctc-chat { display: none !important; }
 
 /* Product page side card sits below the taller sticky header */
 .nss-card { top: 140px; }
+
+/* =====================================================
+   ONE LAYOUT WIDTH SITEWIDE
+   Header, Elementor page sections, product content and footer all
+   share the same content box: 1280px max, 24px side gutter (16px on
+   phones). Elementor's per-breakpoint widths (1100/1280/1440px and
+   100px side padding) are overridden for top-level boxed containers.
+   ===================================================== */
+:root { --nss-site-w: 1280px; --nss-gutter: 24px; }
+@media (max-width: 767px) { :root { --nss-gutter: 16px; } }
+.elementor > .e-con-boxed {
+    --content-width: min(calc(100% - (2 * var(--nss-gutter))), var(--nss-site-w)) !important;
+    --padding-left: 0px !important;
+    --padding-right: 0px !important;
+}
+.nss-container,
+.nss-wrap {
+    max-width: calc(var(--nss-site-w) + (2 * var(--nss-gutter))) !important;
+    padding-left: var(--nss-gutter) !important;
+    padding-right: var(--nss-gutter) !important;
+}
+/* First menu item lines up with the logo */
+.nss-menu__item:first-child > a,
+.nss-menu__item:first-child > button { padding-left: 0 !important; }
+/* Description / Reviews tab text: readable column under the centred tabs */
+.nova-woocommerce-tabs .tabs-content { max-width: 880px; margin-left: auto; margin-right: auto; }
