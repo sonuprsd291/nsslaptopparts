@@ -223,7 +223,6 @@ function nss_pp_buybox() {
             $save = $c['regular'] - $c['price'];
             $pct  = (int) round( $save / $c['regular'] * 100 ); ?>
         <p class="nss-saving">
-            <span>MRP <s><?php echo nss_pp_money( $c['regular'] ); ?></s></span>
             <span class="nss-saving__tag">You save <?php echo nss_pp_money( $save ); ?> (<?php echo $pct; ?>%)</span>
         </p>
         <?php endif; ?>

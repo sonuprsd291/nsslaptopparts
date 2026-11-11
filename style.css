@@ -4,7 +4,7 @@
  Description:  NSS Laptop Parts child theme - SEO, schema & UX enhancements
  Author:       NSS Laptop Service Center
  Template:     miniture
- Version:      3.0.0
+ Version:      3.0.1
  Text Domain:  nss-laptop-parts
 */
 
@@ -175,6 +175,10 @@
 
 /* Lists */
 .nss-list { margin: 0 0 20px; padding: 0; list-style: none; }
+/* The theme makes every li a flex row; reset inside our content */
+.nss-page-content .nss-list li,
+.nss-page-content .nss-steps li { display: block !important; }
+.nss-page-content .nss-list--icons li { display: flex !important; }
 .nss-list li { position: relative; margin: 0 0 10px; padding-left: 28px; }
 .nss-list--signs li::before,
 .nss-list--check li::before {
@@ -394,8 +398,8 @@
 @media (max-width: 767px) {
     .nss-sticky-mobile.nss-sticky--visible { display: flex; }
     body.nss-sticky-on { padding-bottom: 76px; }
-    /* Floating WhatsApp plugin button sits above the bar instead of on it */
-    body.nss-sticky-on #ht-ctc-chat { bottom: 84px !important; transition: bottom .2s; }
+    /* The bar has its own WhatsApp button, so hide the floating one while it shows */
+    body.nss-sticky-on #ht-ctc-chat { display: none !important; }
 }
 @media (min-width: 768px) {
     .nss-sticky-mobile { display: none !important; }
@@ -429,3 +433,14 @@
 .elementor-541 .elementor-element-64358d48 > .elementor-widget-container {
     margin-left: 0 !important;
 }
+
+/* Header layout on desktop: give the bar side padding so the logo is not
+   flush to the edge, and let the menu take the free space so it stays on
+   one row instead of wrapping "Our Location" and "Contact". */
+@media (min-width: 1025px) {
+    .elementor-541 .elementor-element-40a130a0 { padding-left: 32px !important; padding-right: 32px !important; }
+    .elementor-541 .elementor-element-5f393411 { flex: 0 0 auto !important; width: auto !important; }
+    .elementor-541 .elementor-element-5d69cb7c { flex: 1 1 auto !important; width: auto !important; min-width: 0; }
+    .elementor-541 .elementor-element-3dc013cc { flex: 0 0 auto !important; width: auto !important; }
+}
+
