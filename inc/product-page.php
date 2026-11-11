@@ -366,6 +366,7 @@ function nss_pp_actions_script() {
         var modal   = document.getElementById('nss-enquiry');
         var slot    = document.getElementById('nss-enquiry-slot');
         if (!actions || !modal) return;
+        document.body.appendChild(modal);
         var scope = document.querySelector('.elementor-location-single.product') || document;
         function widget(type){ return scope.querySelector('[data-widget_type^="' + type + '."], .elementor-widget-' + type); }
 
