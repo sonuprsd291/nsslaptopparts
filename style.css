@@ -4,7 +4,7 @@
  Description:  NSS Laptop Parts child theme - SEO, schema & UX enhancements
  Author:       NSS Laptop Service Center
  Template:     miniture
- Version:      3.3.0
+ Version:      3.3.1
  Text Domain:  nss-laptop-parts
 */
 
@@ -992,3 +992,9 @@ html.nss-lock #ht-ctc-chat { display: none !important; }
 .nss-menu__item:first-child > button { padding-left: 0 !important; }
 /* Description / Reviews tab text: readable column under the centred tabs */
 .nova-woocommerce-tabs .tabs-content { max-width: 880px; margin-left: auto; margin-right: auto; }
+/* Full-width Elementor sections keep their full-bleed background, but their
+   content is padded into the same 1280px box. */
+.elementor > .e-con-full {
+    --padding-left: max(var(--nss-gutter), calc((100% - var(--nss-site-w)) / 2)) !important;
+    --padding-right: max(var(--nss-gutter), calc((100% - var(--nss-site-w)) / 2)) !important;
+}
