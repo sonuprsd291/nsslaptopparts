@@ -91,7 +91,7 @@ foreach ( $faq['mainEntity'] as $item ) {
 $page = output_of( 'nss_keyword_content_section' ) . output_of( 'nss_pp_buybox' );
 check( str_contains( $page, 'wa.me/919560998071' ), 'Service page offers a WhatsApp booking without a cart button' );
 check( ! preg_match( '/3-month|24.48|10\\+ years|10,000\\+|within 2 hours/i', $page ), 'No unverified claims in product copy' );
-check( str_contains( $page, 'You save' ) && str_contains( $page, '5,999' ), 'Saving uses the real regular price' );
+check( str_contains( $page, 'You save &#8377;1,000 (17%)' ), 'Saving uses the real regular price' );
 check( ! str_contains( $page, 'warranty</span>' ), 'Warranty line hidden when no warranty is set' );
 check( ! isset( nss_service_schema_only( array( 'product' => array( '@type' => 'Product' ), 'page' => array( '@type' => 'ItemPage' ) ) )['product'] ), 'Avoid conflicting physical Product schema on service listings' );
 $service = output_of( 'nss_schema_product' );
