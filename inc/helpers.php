@@ -33,21 +33,24 @@ function nss_logo_url() {
 
 function nss_service_faqs( $product ) {
     if ( ! $product instanceof WC_Product ) return array();
-    $part = nss_get_part_type( $product->get_name() );
-    $price = $product->get_price();
-    $price_text = '' !== $price
+    $phone = function_exists( 'nss_pp_facts' ) ? nss_pp_facts()['phone_display'] : '+91 95609 98071';
+    $cities = function_exists( 'nss_pp_cities_text' ) ? nss_pp_cities_text() : 'our branch cities';
+    $brand = function_exists( 'nss_get_product_brand' ) ? nss_get_product_brand( $product ) : '';
+    $label = function_exists( 'nss_pp_service_label' ) ? strtolower( nss_pp_service_label( $product->get_name(), $brand ) ) : 'repair';
+    $warranty = function_exists( 'nss_pp_warranty' ) ? nss_pp_warranty( $product ) : '';
+    $price = '' !== $product->get_price()
         ? html_entity_decode( wp_strip_all_tags( wc_price( wc_get_price_to_display( $product ) ) ), ENT_QUOTES, 'UTF-8' )
-        : 'available on request';
+        : '';
     return array(
-        array( 'q' => 'How much does this ' . $part . ' repair cost?',
-            'a' => 'The listed price is ' . $price_text . '. Contact us with your exact laptop model to confirm compatibility, parts availability, and the final service quote.' ),
-        array( 'q' => 'How do I arrange a repair?',
-            'a' => 'Contact NSS Laptop Parts on +91 9560998071 or use the repair enquiry link on this page. Share your laptop model and describe the problem.' ),
+        array( 'q' => 'How much does ' . trim( $brand . ' laptop ' . $label ) . ' repair cost?',
+            'a' => ( $price ? 'It starts at ' . $price . '. ' : '' ) . 'The final price depends on your exact model and the part needed. A technician checks your laptop and confirms the price with you before starting work.' ),
+        array( 'q' => 'How do I book the repair?',
+            'a' => 'Send your laptop model and the problem on WhatsApp or call ' . $phone . '. We will arrange a pickup or you can visit your nearest NSS branch.' ),
+        array( 'q' => 'Do you offer doorstep pickup?',
+            'a' => 'Yes. We offer doorstep pickup and drop in ' . $cities . '.' ),
         array( 'q' => 'How long will the repair take?',
-            'a' => 'Turnaround depends on diagnosis and parts availability. Our support team will confirm the estimated completion time before you book.' ),
-        array( 'q' => 'What warranty applies?',
-            'a' => 'Warranty coverage depends on the part and service. Please confirm the applicable warranty with our support team before booking.' ),
-        array( 'q' => 'Is pickup available in my location?',
-            'a' => 'Share your postcode with our support team to confirm service coverage, pickup availability, and any delivery charges.' ),
+            'a' => 'It depends on the fault and whether the part is in stock. We tell you the expected time when we confirm your price.' ),
+        array( 'q' => 'Is there a warranty on the repair?',
+            'a' => $warranty ? 'Yes. This repair comes with ' . $warranty . ' warranty.' : 'Warranty depends on the part used. We confirm it along with your price, before the repair starts.' ),
     );
 }

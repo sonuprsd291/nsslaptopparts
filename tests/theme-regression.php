@@ -25,6 +25,8 @@ class WC_Product {
     function is_in_stock() { return true; }
     function get_review_count() { return 0; }
     function get_average_rating() { return 0; }
+    function get_regular_price() { return $GLOBALS['test_regular'] ?? '5999'; }
+    function get_meta( $key ) { return $GLOBALS['test_warranty'] ?? ''; }
 }
 function add_action( ...$args ) {}
 function add_filter( ...$args ) {}
@@ -52,6 +54,8 @@ function wp_strip_all_tags( $text ) { return strip_tags( $text ); }
 function sanitize_text_field( $text ) { return strip_tags( $text ); }
 function esc_url( $text ) { return htmlspecialchars( $text, ENT_QUOTES ); }
 function esc_html( $text ) { return htmlspecialchars( $text, ENT_QUOTES ); }
+function esc_attr( $text ) { return htmlspecialchars( $text, ENT_QUOTES ); }
+function get_the_terms( ...$args ) { return false; }
 function wp_json_encode( $value, $flags = 0 ) { return json_encode( $value, $flags | JSON_THROW_ON_ERROR ); }
 function get_term_by( ...$args ) { return false; }
 function get_term_link( $term ) { return 'https://example.test/category/'; }
@@ -80,12 +84,15 @@ check( nss_noindex_cost_variants( $robots ) === $robots, 'Never canonicalize to 
 $schema = output_of( 'nss_schema_faq' );
 preg_match( '/<script[^>]*>(.*?)<\/script>/s', $schema, $json );
 $faq = json_decode( $json[1], true, 512, JSON_THROW_ON_ERROR );
-$html = output_of( 'nss_faq_accordion' );
+$html = output_of( function() { nss_render_faq( nss_pp_ctx() ); } );
 foreach ( $faq['mainEntity'] as $item ) {
     check( str_contains( $html, esc_html( $item['name'] ) ) && str_contains( $html, esc_html( $item['acceptedAnswer']['text'] ) ), 'FAQ markup matches visible question and answer' );
 }
-check( str_contains( output_of( 'nss_booking_cta_box' ), '/contact-us/?service=' ), 'Repair enquiry works without a cart button' );
-check( isset( nss_repair_product_tab( array() )['nss_repair'] ), 'Expose repair content through Miniture product tabs' );
+$page = output_of( 'nss_keyword_content_section' ) . output_of( 'nss_pp_buybox' );
+check( str_contains( $page, 'wa.me/919560998071' ), 'Service page offers a WhatsApp booking without a cart button' );
+check( ! preg_match( '/3-month|24.48|10\\+ years|10,000\\+|within 2 hours/i', $page ), 'No unverified claims in product copy' );
+check( str_contains( $page, 'You save' ) && str_contains( $page, '5,999' ), 'Saving uses the real regular price' );
+check( ! str_contains( $page, 'warranty</span>' ), 'Warranty line hidden when no warranty is set' );
 check( ! isset( nss_service_schema_only( array( 'product' => array( '@type' => 'Product' ), 'page' => array( '@type' => 'ItemPage' ) ) )['product'] ), 'Avoid conflicting physical Product schema on service listings' );
 $service = output_of( 'nss_schema_product' );
 preg_match( '/<script[^>]*>(.*?)<\/script>/s', $service, $service_json );

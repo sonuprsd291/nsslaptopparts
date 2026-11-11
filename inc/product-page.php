@@ -1,675 +1,587 @@
 <?php
 /**
- * NSS Laptop Parts — Product Page Layout v2.0
+ * NSS Laptop Parts - Product Page Layout v3
  *
- * High-converting, SEO-optimised, query-solving layout.
- * Hook-based: no template overrides. Works with Miniture + WooCommerce.
+ * Three page types, detected per product:
+ *   service - "... Cost" repair pages
+ *   part    - spare parts
+ *   refurb  - refurbished laptops
  *
- * INJECTION MAP
- * ─────────────────────────────────────────────────────
- * woocommerce_single_product_summary
- *   10  nss_product_rating_bar()        star rating + review count
- *   22  nss_product_quick_specs()       spec pills (brand, type, warranty…)
- *   32  nss_price_anchor()              "starting from" + savings badge
- *   38  nss_delivery_info_box()         4-icon assurance strip
- *   48  nss_sticky_cta_mobile()         mobile sticky bar (fixed bottom)
+ * Every claim on the page comes from nss_pp_facts() or from the product
+ * itself (price, sale price, stock, per-product warranty field). Nothing
+ * is invented per page: no fake MRP, ratings, timings or urgency.
  *
- * woocommerce_after_single_product_summary
- *    5  nss_keyword_content_section()   full SEO content below fold
+ * Output:
+ *   buy box   -> appended to the short description (Kitify template)
+ *   content   -> output in wp_footer, moved below the product tabs
+ *   sticky    -> mobile-only bottom bar
+ *
+ * PHP 7.4 compatible. ASCII quotes only in PHP strings.
  *
  * @package nss-laptop-parts
- * @version 2.0.0
+ * @version 3.0.0
  */
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-/* ─────────────────────────────────────────────────────
-   HELPER: detect missing helpers — fail gracefully
-   ───────────────────────────────────────────────────── */
+/* =====================================================
+   BUSINESS FACTS - single source of truth
+   Confirmed by NSS on 2026-11-11. Edit here only.
+   ===================================================== */
+function nss_pp_facts() {
+    return array(
+        'phone_display' => '+91 95609 98071',
+        'phone_tel'     => '+919560998071',
+        'wa'            => '919560998071',
+        'since'         => 2018,
+        'customers'     => '50,000+',
+        'rating'        => '4.8',
+        'reviews'       => '4,000+',
+        'cities'        => array(
+            'Delhi NCR' => '/laptop-repair-in-delhi-ncr/',
+            'Mumbai'    => '/laptop-repair-in-mumbai/',
+            'Bangalore' => '/laptop-repair-in-bangalore/',
+            'Pune'      => '/laptop-repair-in-pune/',
+        ),
+    );
+}
+
+/* =====================================================
+   HELPERS
+   ===================================================== */
 function nss_pp_brand( $product ) {
-    if ( function_exists( 'nss_get_product_brand' ) ) return nss_get_product_brand( $product ) ?: 'Multi-brand';
-    return 'Multi-brand';
-}
-function nss_pp_part( $name ) {
-    if ( function_exists( 'nss_get_part_type' ) ) return nss_get_part_type( $name ) ?: 'part';
-    // fallback: strip brand words
-    $stop = array( 'laptop','cost','replacement','repair','service','for','the','and','with' );
-    $words = explode( ' ', strtolower( $name ) );
-    $words = array_filter( $words, function($w) use ($stop) { return ! in_array( $w, $stop ) && strlen($w) > 2; } );
-    return implode( ' ', array_slice( $words, 0, 2 ) ) ?: 'part';
-}
-function nss_pp_is_cost( $product ) {
-    if ( function_exists( 'nss_is_cost_page' ) ) return nss_is_cost_page( $product );
-    $slug = $product->get_slug();
-    return preg_match( '/(replacement|repair|service)?-?cost/', $slug );
+    $b = function_exists( 'nss_get_product_brand' ) ? nss_get_product_brand( $product ) : '';
+    return $b ? $b : '';
 }
 
-/* ─────────────────────────────────────────────────────
-   1. RATING BAR — social proof above the fold
-   ───────────────────────────────────────────────────── */
-function nss_product_rating_bar() {
-    $product = nss_get_current_product();
-    if ( ! $product ) return;
-    $count  = (int) $product->get_review_count();
-    $rating = (float) $product->get_average_rating();
-    ?>
-    <div class="nss-rating-bar">
-        <?php if ( $count > 0 && $rating > 0 ) :
-            $full  = (int) floor( $rating );
-            $half  = ( $rating - $full ) >= 0.5;
-            $empty = 5 - $full - ( $half ? 1 : 0 ); ?>
-        <div class="nss-stars" aria-label="<?php echo esc_attr( number_format( $rating, 1 ) ); ?> out of 5 stars">
-            <?php
-            for ( $i = 0; $i < $full; $i++ ) echo '<span class="nss-star nss-star--full" aria-hidden="true">&#9733;</span>';
-            if ( $half ) echo '<span class="nss-star nss-star--half" aria-hidden="true">&#9733;</span>';
-            for ( $i = 0; $i < $empty; $i++ ) echo '<span class="nss-star nss-star--empty" aria-hidden="true">&#9734;</span>';
-            ?>
-        </div>
-        <span class="nss-rating-score"><?php echo esc_html( number_format( $rating, 1 ) ); ?></span>
-        <span class="nss-rating-count">(<?php echo esc_html( $count ); ?> reviews)</span>
-        <?php endif; ?>
-        <span class="nss-trusted-badge">&#10003; Trusted by 10,000+ customers across India</span>
-    </div>
-    <?php
-}
-
-/* ─────────────────────────────────────────────────────
-   2. QUICK SPECS PILLS
-   ───────────────────────────────────────────────────── */
-function nss_product_quick_specs() {
-    $product = nss_get_current_product();
-    if ( ! $product ) return;
-
-    $is_cost = nss_pp_is_cost( $product );
-    $brand   = nss_pp_brand( $product );
-    $part    = nss_pp_part( $product->get_name() );
-    $sku     = $product->get_sku();
-
-    $specs = $is_cost ? array(
-        array( 'icon' => '🔧', 'label' => 'Service',    'value' => ucwords( $part ) . ' Repair' ),
-        array( 'icon' => '🏷️', 'label' => 'Brand',      'value' => $brand ),
-        array( 'icon' => '📍', 'label' => 'Mode',       'value' => 'Doorstep Pickup' ),
-        array( 'icon' => '🛡️', 'label' => 'Warranty',   'value' => '3-Month' ),
-        array( 'icon' => '⚡', 'label' => 'Turnaround', 'value' => '24–48 Hours' ),
-    ) : array(
-        array( 'icon' => '✅', 'label' => 'Condition',  'value' => $product->get_meta( '_condition' ) ?: 'Genuine / OEM' ),
-        array( 'icon' => '🏷️', 'label' => 'Brand',      'value' => $brand ),
-        array( 'icon' => '🔩', 'label' => 'Part Type',  'value' => ucwords( $part ) ),
-        array( 'icon' => '🛡️', 'label' => 'Warranty',   'value' => '3-Month' ),
-        array( 'icon' => '🚚', 'label' => 'Shipping',   'value' => 'Pan-India' ),
-        array( 'icon' => '💰', 'label' => 'COD',        'value' => 'Available' ),
-    );
-    if ( ! $is_cost && $sku ) {
-        $specs[] = array( 'icon' => '🔖', 'label' => 'SKU', 'value' => $sku );
+function nss_pp_type( $product ) {
+    $name = strtolower( $product->get_name() );
+    if ( false !== strpos( $name, 'refurbished' ) ) return 'refurb';
+    $terms = get_the_terms( $product->get_id(), 'product_cat' );
+    if ( $terms && ! is_wp_error( $terms ) ) {
+        foreach ( $terms as $t ) {
+            if ( false !== strpos( $t->slug, 'refurb' ) ) return 'refurb';
+        }
     }
-    ?>
-    <div class="nss-quick-specs" aria-label="Specifications">
-        <?php foreach ( $specs as $s ) : ?>
-        <div class="nss-spec-pill">
-            <span class="nss-spec-icon" aria-hidden="true"><?php echo $s['icon']; ?></span>
-            <span class="nss-spec-label"><?php echo esc_html( $s['label'] ); ?>:</span>
-            <span class="nss-spec-value"><?php echo esc_html( $s['value'] ); ?></span>
-        </div>
-        <?php endforeach; ?>
-    </div>
-    <?php
+    if ( function_exists( 'nss_is_cost_page' ) && nss_is_cost_page( $product ) ) return 'service';
+    return 'part';
 }
 
-/* ─────────────────────────────────────────────────────
-   3. PRICE ANCHOR — savings badge + starting-from note
-   ───────────────────────────────────────────────────── */
-function nss_price_anchor() {
-    $product = nss_get_current_product();
-    if ( ! $product ) return;
-    $price   = (float) $product->get_price();
-    if ( ! $price ) return;
-    $is_cost = nss_pp_is_cost( $product );
-    $market  = round( $price * 1.35 / 100 ) * 100; // implied market price
-    $saving  = $market - $price;
-    ?>
-    <div class="nss-price-anchor">
-        <?php if ( $is_cost ) : ?>
-            <span class="nss-price-note">Starting price — final quote after free diagnosis</span>
-        <?php else : ?>
-            <span class="nss-price-note">MRP: <s>₹<?php echo number_format( $market ); ?></s></span>
-            <span class="nss-saving-badge">Save ₹<?php echo number_format( $saving ); ?></span>
-        <?php endif; ?>
-        <span class="nss-stock-badge">
-            <span class="nss-stock-dot"></span>
-            <?php echo $is_cost ? 'Slots available today' : 'In stock — ships within 24 hrs'; ?>
-        </span>
-    </div>
-    <?php
+/* Kept for callers elsewhere in the theme. */
+function nss_pp_is_cost( $product ) {
+    return 'service' === nss_pp_type( $product );
 }
 
-/* ─────────────────────────────────────────────────────
-   4. ASSURANCE STRIP — 4 trust icons below add-to-cart
-   ───────────────────────────────────────────────────── */
-function nss_delivery_info_box() {
-    $product = nss_get_current_product();
-    if ( ! $product ) return;
-    $is_cost = nss_pp_is_cost( $product );
-    $items   = $is_cost ? array(
-        array( 'svg' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>', 'text' => 'Free doorstep pickup & drop' ),
-        array( 'svg' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>', 'text' => 'Genuine parts used' ),
-        array( 'svg' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>', 'text' => 'Same-day diagnosis & quote' ),
-        array( 'svg' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 012 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>', 'text' => '<a href="tel:+919560998071" class="nss-phone-link">+91 95609 98071</a>' ),
-    ) : array(
-        array( 'svg' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>', 'text' => 'Free shipping above ₹499' ),
-        array( 'svg' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>', 'text' => '3-month warranty' ),
-        array( 'svg' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>', 'text' => 'Cash on Delivery' ),
-        array( 'svg' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>', 'text' => '7-day easy returns' ),
+/* "HP Laptop Power (Button, Jack & IC) Cost" -> "Power (Button, Jack & IC)" */
+function nss_pp_service_label( $name, $brand ) {
+    $label = $name;
+    if ( $brand ) $label = str_ireplace( $brand, '', $label );
+    $label = preg_replace( '/\b(laptop|replacement|repair|service|cost|price)\b/i', '', $label );
+    $label = trim( preg_replace( '/\s+/', ' ', $label ), " -/" );
+    return '' !== $label ? $label : 'Repair';
+}
+
+function nss_pp_part_label( $name ) {
+    $p = function_exists( 'nss_get_part_type' ) ? nss_get_part_type( $name ) : 'part';
+    return $p ? $p : 'part';
+}
+
+function nss_pp_warranty( $product ) {
+    $w = trim( (string) $product->get_meta( '_nss_warranty' ) );
+    if ( '' === $w ) $w = trim( (string) $product->get_attribute( 'warranty' ) );
+    return $w;
+}
+
+function nss_pp_money( $n ) {
+    return '&#8377;' . number_format( (float) $n );
+}
+
+function nss_pp_wa( $msg ) {
+    $f = nss_pp_facts();
+    return 'https://wa.me/' . $f['wa'] . '?text=' . rawurlencode( $msg );
+}
+
+function nss_pp_cities_text() {
+    $c = array_keys( nss_pp_facts()['cities'] );
+    $last = array_pop( $c );
+    return implode( ', ', $c ) . ' and ' . $last;
+}
+
+function nss_pp_cities_links() {
+    $out = array();
+    foreach ( nss_pp_facts()['cities'] as $city => $path ) {
+        $out[] = '<a href="' . esc_url( home_url( $path ) ) . '">' . esc_html( $city ) . '</a>';
+    }
+    $last = array_pop( $out );
+    return implode( ', ', $out ) . ' and ' . $last;
+}
+
+function nss_pp_icon( $name ) {
+    $p = array(
+        'check'  => '<path d="M20 6 9 17l-5-5"/>',
+        'truck'  => '<path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',
+        'cash'   => '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
+        'return' => '<path d="M3 7v6h6"/><path d="M3 13a9 9 0 1 0 3-7.7L3 8"/>',
+        'shield' => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+        'pin'    => '<path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
+        'quote'  => '<path d="M9 11H5a2 2 0 0 1-2-2V5h6z"/><path d="M21 11h-4a2 2 0 0 1-2-2V5h6z"/><path d="M5 11c0 3-1 5-2 6"/><path d="M17 11c0 3-1 5-2 6"/>',
+        'phone'  => '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8.1 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+        'search' => '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+        'box'    => '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/>',
+        'tool'   => '<path d="M14.7 6.3a4 4 0 0 0 5 5L22 13.6 13.6 22l-2.3-2.3a4 4 0 0 0-5-5L4 12.4 12.4 4z"/>',
+        'star'   => '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
     );
+    $body = isset( $p[ $name ] ) ? $p[ $name ] : $p['check'];
+    $fill = 'star' === $name ? 'currentColor' : 'none';
+    return '<svg class="nss-ic" width="20" height="20" viewBox="0 0 24 24" fill="' . $fill . '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $body . '</svg>';
+}
+
+function nss_pp_wa_svg( $size = 20 ) {
+    return '<svg width="' . (int) $size . '" height="' . (int) $size . '" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8a9.9 9.9 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4a9.9 9.9 0 1 1 8.3 4.6zm8.4-18.3A11.8 11.8 0 0 0 12 0C5.5 0 .2 5.3.2 11.9c0 2.1.5 4.1 1.6 5.9L0 24l6.3-1.7a11.9 11.9 0 0 0 5.7 1.4c6.6 0 11.9-5.3 11.9-11.9 0-3.2-1.2-6.2-3.5-8.4z"/></svg>';
+}
+
+/* =====================================================
+   ADMIN: per-product Warranty field
+   Product > General tab. Blank = not shown on the page.
+   ===================================================== */
+add_action( 'woocommerce_product_options_general_product_data', 'nss_pp_warranty_field' );
+function nss_pp_warranty_field() {
+    if ( ! function_exists( 'woocommerce_wp_text_input' ) ) return;
+    woocommerce_wp_text_input( array(
+        'id'          => '_nss_warranty',
+        'label'       => 'Warranty',
+        'placeholder' => 'e.g. 6 months',
+        'desc_tip'    => true,
+        'description' => 'Shown on the product page. Leave blank to hide.',
+    ) );
+}
+add_action( 'woocommerce_admin_process_product_object', 'nss_pp_save_warranty' );
+function nss_pp_save_warranty( $product ) {
+    if ( isset( $_POST['_nss_warranty'] ) ) {
+        $product->update_meta_data( '_nss_warranty', sanitize_text_field( wp_unslash( $_POST['_nss_warranty'] ) ) );
+    }
+}
+
+/* =====================================================
+   CONTEXT - everything a block needs, computed once
+   ===================================================== */
+function nss_pp_ctx() {
+    static $ctx = null;
+    if ( null !== $ctx ) return $ctx;
+    $product = nss_get_current_product();
+    if ( ! $product ) return $ctx = false;
+
+    $name    = $product->get_name();
+    $brand   = nss_pp_brand( $product );
+    $type    = nss_pp_type( $product );
+    $price   = (float) $product->get_price();
+    $regular = (float) $product->get_regular_price();
+    $label   = 'service' === $type ? nss_pp_service_label( $name, $brand ) : nss_pp_part_label( $name );
+
+    if ( 'service' === $type ) {
+        $wa_msg = 'Hi NSS, I need ' . $name . '. My laptop model is: ';
+    } elseif ( 'refurb' === $type ) {
+        $wa_msg = 'Hi NSS, I am interested in: ' . $name . '. ';
+    } else {
+        $wa_msg = 'Hi NSS, please confirm this part fits my laptop: ' . $name . '. My model number is: ';
+    }
+
+    return $ctx = array(
+        'product'  => $product,
+        'name'     => $name,
+        'brand'    => $brand,
+        'type'     => $type,
+        'label'    => $label,
+        'price'    => $price,
+        'regular'  => $regular,
+        'on_sale'  => $regular > $price && $price > 0,
+        'warranty' => nss_pp_warranty( $product ),
+        'wa'       => nss_pp_wa( $wa_msg ),
+        'tel'      => 'tel:' . nss_pp_facts()['phone_tel'],
+    );
+}
+
+/* =====================================================
+   1. BUY BOX - sits under the short description
+   ===================================================== */
+function nss_pp_buybox() {
+    $c = nss_pp_ctx();
+    if ( ! $c ) return;
+    $f = nss_pp_facts();
+    $years = (int) date( 'Y' ) - $f['since'];
     ?>
-    <div class="nss-assurance-strip">
-        <?php foreach ( $items as $item ) : ?>
-        <div class="nss-assurance-item">
-            <?php echo $item['svg']; ?>
-            <span><?php echo wp_kses( $item['text'], array( 'a' => array( 'href' => array(), 'class' => array() ) ) ); ?></span>
-        </div>
-        <?php endforeach; ?>
+    <div class="nss-buybox nss-buybox--<?php echo esc_attr( $c['type'] ); ?>">
+
+        <p class="nss-proof">
+            <span class="nss-proof__rating"><?php echo nss_pp_icon( 'star' ); ?> <?php echo esc_html( $f['rating'] ); ?></span>
+            <span>Google rating from <?php echo esc_html( $f['reviews'] ); ?> reviews</span>
+            <span class="nss-dot" aria-hidden="true"></span>
+            <span><?php echo esc_html( $f['customers'] ); ?> customers since <?php echo (int) $f['since']; ?></span>
+        </p>
+
+        <?php if ( $c['on_sale'] ) :
+            $save = $c['regular'] - $c['price'];
+            $pct  = (int) round( $save / $c['regular'] * 100 ); ?>
+        <p class="nss-saving">
+            <span>MRP <s><?php echo nss_pp_money( $c['regular'] ); ?></s></span>
+            <span class="nss-saving__tag">You save <?php echo nss_pp_money( $save ); ?> (<?php echo $pct; ?>%)</span>
+        </p>
+        <?php endif; ?>
+
+        <?php if ( 'service' === $c['type'] && $c['price'] > 0 ) : ?>
+        <p class="nss-price-hint">Starting price for most models. We confirm the final price after checking your laptop, before any work starts.</p>
+        <?php endif; ?>
+
+        <ul class="nss-keyfacts">
+        <?php if ( 'service' === $c['type'] ) : ?>
+            <li><?php echo nss_pp_icon( 'pin' ); ?><span>Doorstep pickup &amp; drop in <?php echo esc_html( nss_pp_cities_text() ); ?></span></li>
+            <li><?php echo nss_pp_icon( 'quote' ); ?><span>Price confirmed before repair starts</span></li>
+            <?php if ( $c['warranty'] ) : ?>
+            <li><?php echo nss_pp_icon( 'shield' ); ?><span><?php echo esc_html( $c['warranty'] ); ?> warranty</span></li>
+            <?php endif; ?>
+            <li><?php echo nss_pp_icon( 'phone' ); ?><span>Talk to a technician: <a href="<?php echo esc_attr( $c['tel'] ); ?>"><?php echo esc_html( $f['phone_display'] ); ?></a></span></li>
+        <?php else : ?>
+            <?php if ( $c['product']->is_in_stock() ) : ?>
+            <li class="nss-keyfacts__stock"><?php echo nss_pp_icon( 'box' ); ?><span>In stock</span></li>
+            <?php endif; ?>
+            <li><?php echo nss_pp_icon( 'truck' ); ?><span>Free delivery across India</span></li>
+            <li><?php echo nss_pp_icon( 'cash' ); ?><span>Cash on Delivery available</span></li>
+            <li><?php echo nss_pp_icon( 'return' ); ?><span>7-day return</span></li>
+            <?php if ( $c['warranty'] ) : ?>
+            <li><?php echo nss_pp_icon( 'shield' ); ?><span><?php echo esc_html( $c['warranty'] ); ?> warranty</span></li>
+            <?php endif; ?>
+        <?php endif; ?>
+        </ul>
+
+        <?php if ( 'part' === $c['type'] ) : ?>
+        <a class="nss-fitcheck" href="<?php echo esc_url( $c['wa'] ); ?>" target="_blank" rel="noopener">
+            <?php echo nss_pp_icon( 'search' ); ?>
+            <span><strong>Not sure it fits?</strong> Send your model number on WhatsApp and we'll check before you order.</span>
+        </a>
+        <?php elseif ( 'refurb' === $c['type'] ) : ?>
+        <a class="nss-fitcheck" href="<?php echo esc_url( $c['wa'] ); ?>" target="_blank" rel="noopener">
+            <?php echo nss_pp_icon( 'search' ); ?>
+            <span><strong>Questions before you buy?</strong> Ask us on WhatsApp about condition, battery or upgrades.</span>
+        </a>
+        <?php endif; ?>
     </div>
     <?php
 }
 
-/* ─────────────────────────────────────────────────────
-   5. MOBILE STICKY CTA BAR
-   ───────────────────────────────────────────────────── */
+/* =====================================================
+   2. MOBILE STICKY BAR
+   ===================================================== */
 function nss_sticky_cta_mobile() {
-    $product = nss_get_current_product();
-    if ( ! $product ) return;
-    $is_cost = nss_pp_is_cost( $product );
-    $price   = (float) $product->get_price();
-    $price_fmt = $price ? '₹' . number_format( $price ) : '';
+    $c = nss_pp_ctx();
+    if ( ! $c ) return;
     ?>
-    <div class="nss-sticky-mobile" id="nssStickyBar">
-        <?php if ( $price_fmt ) : ?>
-        <div class="nss-sticky-price"><?php echo esc_html( $price_fmt ); ?></div>
+    <div class="nss-sticky-mobile" id="nssStickyBar" aria-label="Quick actions">
+        <?php if ( $c['price'] > 0 ) : ?>
+        <div class="nss-sticky-price">
+            <small><?php echo 'service' === $c['type'] ? 'From' : 'Price'; ?></small>
+            <?php echo nss_pp_money( $c['price'] ); ?>
+        </div>
         <?php endif; ?>
-        <?php if ( $is_cost ) : ?>
-        <a href="https://wa.me/919560998071?text=<?php echo rawurlencode( 'Hi, I want to enquire about: ' . $product->get_name() ); ?>" class="nss-sticky-btn nss-sticky-btn--wa" target="_blank" rel="noopener">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-            WhatsApp Enquiry
-        </a>
+        <?php if ( 'service' === $c['type'] ) : ?>
+        <a href="<?php echo esc_url( $c['wa'] ); ?>" class="nss-sticky-btn nss-sticky-btn--wa" target="_blank" rel="noopener"><?php echo nss_pp_wa_svg( 18 ); ?> Book repair</a>
+        <a href="<?php echo esc_attr( $c['tel'] ); ?>" class="nss-sticky-btn nss-sticky-btn--icon" aria-label="Call NSS"><?php echo nss_pp_icon( 'phone' ); ?></a>
         <?php else : ?>
-        <a href="#" class="nss-sticky-btn nss-sticky-btn--cart" onclick="var b=document.querySelector('.single_add_to_cart_button'); if(b){b.click();} return false;">
-            Add to Cart
-        </a>
+        <a href="#" class="nss-sticky-btn nss-sticky-btn--cart" id="nssStickyCart">Add to cart</a>
+        <a href="<?php echo esc_url( $c['wa'] ); ?>" class="nss-sticky-btn nss-sticky-btn--icon nss-sticky-btn--waicon" target="_blank" rel="noopener" aria-label="Ask on WhatsApp"><?php echo nss_pp_wa_svg( 20 ); ?></a>
         <?php endif; ?>
-        <a href="tel:+919560998071" class="nss-sticky-btn nss-sticky-btn--call">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 012 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
-            Call
-        </a>
     </div>
     <script>
     (function(){
         var bar = document.getElementById('nssStickyBar');
-        if(!bar) return;
-        var atc = document.querySelector('.single_add_to_cart_button, .woocommerce-Price-amount');
-        if(!atc) return;
-        var io = new IntersectionObserver(function(e){ bar.classList.toggle('nss-sticky--visible', !e[0].isIntersecting); });
-        io.observe(atc);
+        if (!bar) return;
+        var cart = document.getElementById('nssStickyCart');
+        if (cart) cart.addEventListener('click', function(e){
+            e.preventDefault();
+            var b = document.querySelector('.single_add_to_cart_button, .add_to_cart_button');
+            if (b) { b.click(); } else { window.scrollTo({top:0,behavior:'smooth'}); }
+        });
+        var target = document.querySelector('.single_add_to_cart_button, .add_to_cart_button, .nss-buybox');
+        if (!target || !('IntersectionObserver' in window)) { bar.classList.add('nss-sticky--visible'); document.body.classList.add('nss-sticky-on'); return; }
+        new IntersectionObserver(function(e){
+            var show = !e[0].isIntersecting && e[0].boundingClientRect.top < 0;
+            bar.classList.toggle('nss-sticky--visible', show);
+            document.body.classList.toggle('nss-sticky-on', show);
+        }).observe(target);
     })();
     </script>
     <?php
 }
 
-/* ─────────────────────────────────────────────────────
-   6. FULL SEO CONTENT SECTION — below product tabs
-   ───────────────────────────────────────────────────── */
+/* =====================================================
+   3. CONTENT BELOW THE TABS
+   ===================================================== */
 function nss_keyword_content_section() {
-    $product = nss_get_current_product();
-    if ( ! $product ) return;
-
-    $name      = $product->get_name();
-    $brand     = nss_pp_brand( $product );
-    $part      = nss_pp_part( $name );
-    $is_cost   = nss_pp_is_cost( $product );
-    $price     = (float) $product->get_price();
-    $price_fmt = $price ? '₹' . number_format( $price ) : '';
-
-    if ( $is_cost ) {
-        nss_render_service_content( $name, $brand, $part, $price_fmt );
-    } else {
-        nss_render_parts_content( $name, $brand, $part, $price_fmt );
-    }
+    $c = nss_pp_ctx();
+    if ( ! $c ) return;
+    echo '<div class="nss-page-content">';
+    if ( 'service' === $c['type'] )      nss_render_service_content( $c );
+    elseif ( 'refurb' === $c['type'] )   nss_render_refurb_content( $c );
+    else                                 nss_render_parts_content( $c );
+    nss_render_why_nss();
+    nss_render_faq( $c );
+    nss_render_final_cta( $c );
+    echo '</div>';
 }
 
-/* ─────────────────────────────────────────────────────
-   SERVICE / COST PAGE CONTENT
-   ───────────────────────────────────────────────────── */
-function nss_render_service_content( $name, $brand, $part, $price_fmt ) {
-    $bc  = ucwords( $brand );
-    $pc  = ucwords( $part );
-    $wa  = 'https://wa.me/919560998071?text=' . rawurlencode( 'Hi, I want to book: ' . $name );
-    $tel = 'tel:+919560998071';
+/* ---------- Service pages ---------- */
+function nss_render_service_content( $c ) {
+    $brand = $c['brand'] ? $c['brand'] : 'laptop';
+    $label = $c['label'];
+    $lower = strtolower( $label );
 
-    // Build model list by brand
-    $models = array(
-        'hp'        => 'Pavilion, Spectre, Envy, ProBook, EliteBook, Victus, Omen, 15s, 14s, 240 G series',
-        'dell'      => 'Inspiron, Latitude, Vostro, XPS, G-Series, Precision',
-        'lenovo'    => 'IdeaPad, ThinkPad, Yoga, Legion, Slim, V-Series',
-        'acer'      => 'Aspire, Nitro, Swift, Spin, Predator, Extensa',
-        'asus'      => 'VivoBook, ZenBook, ROG, TUF, ExpertBook, ProArt',
-        'msi'       => 'Raider, Stealth, Modern, Prestige, Creator, Katana',
-        'microsoft' => 'Surface Pro, Surface Laptop, Surface Book, Surface Go',
-        'apple'     => 'MacBook Air M1/M2, MacBook Pro 13/14/16, MacBook 12"',
-    );
-    $model_str = $models[ strtolower( $brand ) ] ?? 'all major ' . $bc . ' models';
-
-    // Signs by part type
     $signs_map = array(
-        'battery'     => array( 'Laptop dies within 30 minutes of unplugging', 'Battery percentage drops suddenly', "Laptop won't charge past 80%", 'Battery swollen or bulging' ),
-        'screen'      => array( 'Cracked or shattered display panel', 'Black lines or dead pixels on screen', 'Display flickering or going black', 'Backlight not working - dim or no image' ),
-        'keyboard'    => array( 'Keys not registering or stuck', 'Liquid damage - keys popping off', 'Backlight not working (backlit models)', 'Multiple keys typing wrong characters' ),
-        'motherboard' => array( 'Laptop powers on but no display', 'Sudden shutdowns or no boot', 'USB/HDMI ports not working', 'Burning smell or visible board damage' ),
-        'fan'         => array( 'Laptop overheating frequently', 'Fan making grinding or loud noise', "Fan not spinning - laptop shutting down", 'CPU running at max temp constantly' ),
-        'touchpad'    => array( 'Cursor jumping or not moving', 'Clicks not registering', 'Touchpad surface cracked or unresponsive', 'Scroll gestures not working' ),
-        'hinge'       => array( "Lid won't stay open at desired angle", 'Hinge cracking the laptop body', 'Display wobbles when typing', 'Hinge broken - lid completely detached' ),
-        'speaker'     => array( 'No audio from laptop speakers', 'Crackling or distorted sound', 'Only one speaker working', 'Audio cuts out randomly' ),
+        'battery'     => array( 'Laptop shuts down soon after unplugging', 'Battery percentage drops or jumps suddenly', 'Laptop runs only when the charger is connected', 'Battery looks swollen or the case is lifting' ),
+        'screen'      => array( 'Cracked or broken display', 'Lines, dead pixels or patches on screen', 'Display flickers or goes black', 'Very dim image or no backlight' ),
+        'display'     => array( 'Cracked or broken display', 'Lines, dead pixels or patches on screen', 'Display flickers or goes black', 'Very dim image or no backlight' ),
+        'touchscreen' => array( 'Touch does not respond in some areas', 'Phantom touches or random clicks', 'Cracked glass on the touch panel', 'Touch works only after a restart' ),
+        'panel'       => array( 'Cracked or broken display', 'Lines, dead pixels or patches on screen', 'Display flickers or goes black', 'Very dim image or no backlight' ),
+        'keyboard'    => array( 'Keys not responding or stuck', 'Keys typing the wrong characters', 'Keys damaged after a liquid spill', 'Keyboard backlight not working' ),
+        'motherboard' => array( 'Laptop powers on but shows no display', 'Laptop does not start at all', 'Ports stop working', 'Laptop stopped working after a liquid spill' ),
+        'fan'         => array( 'Laptop gets very hot and slows down', 'Loud, grinding or rattling fan noise', 'Laptop shuts down under load', 'Fan does not spin at all' ),
+        'touchpad'    => array( 'Cursor jumps or does not move', 'Clicks not registering', 'Scroll and gestures not working', 'Touchpad surface damaged' ),
+        'hinge'       => array( 'Lid does not stay at an angle', 'Hinge area is cracked', 'Screen wobbles while typing', 'Hinge is loose or detached' ),
+        'speaker'     => array( 'No sound from the speakers', 'Crackling or distorted sound', 'Only one side plays sound', 'Sound cuts out randomly' ),
+        'charging'    => array( 'Laptop does not charge when plugged in', 'Charging works only at a certain angle', 'Charging port feels loose', 'Burn marks around the charging port' ),
+        'power'       => array( 'Laptop does not turn on', 'Power button needs repeated presses', 'Laptop does not charge', 'Laptop turns off on its own' ),
+        'hard drive'  => array( 'Laptop is very slow to start', 'Files disappear or will not open', 'Clicking noise from the drive', 'Error messages about the disk on start-up' ),
+        'ssd'         => array( 'Laptop is very slow to start', 'Files disappear or will not open', 'Laptop freezes during use', 'Error messages about the disk on start-up' ),
+        'ram'         => array( 'Laptop freezes or restarts on its own', 'Blue screen errors', 'Beeping and no display on start-up', 'Slow with many apps open' ),
+        'webcam'      => array( 'Camera not detected in apps', 'Black or frozen camera image', 'Blurry or discoloured image', 'Camera light on but no picture' ),
+        'headphone'   => array( 'No sound from headphones', 'Sound only in one ear', 'Headphones not detected', 'Crackling when the plug moves' ),
     );
     $signs = array();
     foreach ( $signs_map as $key => $list ) {
-        if ( false !== strpos( strtolower( $part ), $key ) ) { $signs = $list; break; }
+        if ( false !== strpos( $lower, $key ) ) { $signs = $list; break; }
     }
-    if ( ! $signs ) $signs = array( 'Component completely failed or not working', 'Performance severely degraded', 'Physical damage visible', 'Error messages on startup' );
 
-    // Price tiers
-    $base  = $price_fmt ?: '₹1,999';
-    $mid   = $price_fmt ? '₹' . number_format( (float) str_replace( array( '₹', ',' ), '', $price_fmt ) + 500 ) : '₹2,499';
-    $high  = $price_fmt ? '₹' . number_format( (float) str_replace( array( '₹', ',' ), '', $price_fmt ) + 1000 ) : '₹2,999';
+    $models = array(
+        'hp'        => 'Pavilion, Envy, Spectre, Victus, Omen, ProBook, EliteBook, 14s / 15s series',
+        'dell'      => 'Inspiron, Vostro, Latitude, XPS, G series, Precision',
+        'lenovo'    => 'IdeaPad, ThinkPad, ThinkBook, Yoga, Legion, V series',
+        'acer'      => 'Aspire, Nitro, Swift, Spin, Predator, Extensa, TravelMate',
+        'asus'      => 'VivoBook, ZenBook, TUF, ROG, ExpertBook',
+        'msi'       => 'Modern, Prestige, Katana, GF series, Stealth, Raider',
+        'microsoft' => 'Surface Pro, Surface Laptop, Surface Go, Surface Book',
+        'apple'     => 'MacBook Air, MacBook Pro',
+    );
+    $model_str = isset( $models[ strtolower( $c['brand'] ) ] ) ? $models[ strtolower( $c['brand'] ) ] : '';
     ?>
-    <div class="nss-page-content">
-
-        <!-- ── SECTION 1: What's Included ── -->
-        <section class="nss-section" id="nss-whats-included">
-            <div class="nss-section-wrap">
-                <h2 class="nss-h2"><?php echo esc_html( "$bc $pc" ); ?> Repair — What's Included</h2>
-                <div class="nss-two-col">
-                    <div class="nss-col-main">
-                        <p class="nss-lead">The <strong><?php echo esc_html( $name ); ?></strong> service at NSS covers everything from pickup to delivery — no hidden charges, no surprise bills.</p>
-                        <div class="nss-include-grid">
-                            <div class="nss-include-item">
-                                <span class="nss-inc-icon">🚗</span>
-                                <div>
-                                    <strong>Free Doorstep Pickup</strong>
-                                    <p>We collect your <?php echo esc_html( $bc ); ?> laptop from your home or office at a time that suits you.</p>
-                                </div>
-                            </div>
-                            <div class="nss-include-item">
-                                <span class="nss-inc-icon">🔍</span>
-                                <div>
-                                    <strong>Free Diagnosis</strong>
-                                    <p>Certified technician inspects the <?php echo esc_html( $part ); ?> and provides a detailed fault report within 2 hours.</p>
-                                </div>
-                            </div>
-                            <div class="nss-include-item">
-                                <span class="nss-inc-icon">🔩</span>
-                                <div>
-                                    <strong>Genuine / OEM Part Replacement</strong>
-                                    <p>We use brand-compatible or OEM-grade <?php echo esc_html( $part ); ?> parts sourced from authorised distributors.</p>
-                                </div>
-                            </div>
-                            <div class="nss-include-item">
-                                <span class="nss-inc-icon">🛡️</span>
-                                <div>
-                                    <strong>3-Month Service Warranty</strong>
-                                    <p>All repairs carry a 3-month warranty on parts and labour — written, not verbal.</p>
-                                </div>
-                            </div>
-                            <div class="nss-include-item">
-                                <span class="nss-inc-icon">📦</span>
-                                <div>
-                                    <strong>Safe Return Delivery</strong>
-                                    <p>Your laptop is returned in protective packaging with a service completion report.</p>
-                                </div>
-                            </div>
-                            <div class="nss-include-item">
-                                <span class="nss-inc-icon">📞</span>
-                                <div>
-                                    <strong>Post-Repair Support</strong>
-                                    <p>Our support team is reachable on WhatsApp and phone for 90 days after repair.</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="nss-col-side">
-                        <div class="nss-process-box">
-                            <h3>How It Works</h3>
-                            <ol class="nss-steps">
-                                <li><span class="nss-step-num">1</span><div><strong>Book Online or Call</strong><p>Share your model and issue — takes 2 minutes</p></div></li>
-                                <li><span class="nss-step-num">2</span><div><strong>Free Pickup</strong><p>We collect from your location</p></div></li>
-                                <li><span class="nss-step-num">3</span><div><strong>Diagnosis &amp; Quote</strong><p>Written estimate within 2 hours</p></div></li>
-                                <li><span class="nss-step-num">4</span><div><strong>Repair</strong><p>Completed with genuine parts in 24–48 hrs</p></div></li>
-                                <li><span class="nss-step-num">5</span><div><strong>Return &amp; Warranty</strong><p>Delivered with 3-month warranty card</p></div></li>
-                            </ol>
-                            <a href="<?php echo esc_url( $wa ); ?>" class="nss-box-cta" target="_blank" rel="noopener">
-                                Book on WhatsApp →
-                            </a>
-                        </div>
-                    </div>
-                </div>
+    <section class="nss-section" id="nss-overview">
+        <div class="nss-wrap nss-grid-2">
+            <div>
+                <p class="nss-eyebrow"><?php echo esc_html( trim( $c['brand'] . ' laptop repair' ) ); ?></p>
+                <h2 class="nss-h2"><?php echo esc_html( trim( $c['brand'] . ' laptop ' . strtolower( $label ) ) ); ?> repair: price and what to expect</h2>
+                <p class="nss-lead">
+                    <?php if ( $c['price'] > 0 ) : ?>
+                    <?php echo esc_html( $c['name'] ); ?> at NSS starts at <strong><?php echo nss_pp_money( $c['price'] ); ?></strong>.
+                    <?php endif; ?>
+                    The final price depends on your exact model and the part it needs, so a technician checks your laptop first and confirms the price with you before starting work.
+                </p>
+                <?php if ( $signs ) : ?>
+                <h3 class="nss-h3">Signs you may need this repair</h3>
+                <ul class="nss-list nss-list--signs">
+                    <?php foreach ( $signs as $s ) : ?><li><?php echo esc_html( $s ); ?></li><?php endforeach; ?>
+                </ul>
+                <?php endif; ?>
             </div>
-        </section>
+            <aside class="nss-card">
+                <h3 class="nss-h3"><?php echo $c['brand'] ? esc_html( $c['brand'] ) . ' models we work on' : 'Models we work on'; ?></h3>
+                <?php if ( $model_str ) : ?>
+                <p><?php echo esc_html( $model_str ); ?>, and other <?php echo esc_html( $brand ); ?> models.</p>
+                <?php else : ?>
+                <p>HP, Dell, Lenovo, Acer, Asus, MSI, Microsoft Surface and Apple laptops.</p>
+                <?php endif; ?>
+                <p class="nss-muted">Send your model number on WhatsApp and we'll confirm part availability and price.</p>
+                <a class="nss-btn nss-btn--wa nss-btn--block" href="<?php echo esc_url( $c['wa'] ); ?>" target="_blank" rel="noopener"><?php echo nss_pp_wa_svg( 18 ); ?> Get a quote on WhatsApp</a>
+            </aside>
+        </div>
+    </section>
 
-        <!-- ── SECTION 2: Price Guide ── -->
-        <section class="nss-section nss-section--alt" id="nss-price-guide">
-            <div class="nss-section-wrap">
-                <h2 class="nss-h2"><?php echo esc_html( "$bc $pc" ); ?> Cost in India — <?php echo esc_html( date( "Y" ) ); ?> Price Guide</h2>
-                <p class="nss-lead">The cost of <?php echo esc_html( "$bc $part" ); ?> repair depends on your exact laptop model, the severity of the fault, and part availability. Here's a realistic guide:</p>
-                <div class="nss-price-table-wrap">
-                    <table class="nss-price-table">
-                        <thead><tr><th>Service Level</th><th>What's Covered</th><th>Approx. Cost</th></tr></thead>
-                        <tbody>
-                            <tr><td><strong>Basic Repair</strong></td><td>Minor fault, existing part repaired</td><td><?php echo esc_html( $base ); ?>+</td></tr>
-                            <tr class="nss-row-highlight"><td><strong>Replacement (OEM)</strong><span class="nss-popular-tag">Most Popular</span></td><td>Faulty part replaced with OEM-grade component</td><td><?php echo esc_html( $mid ); ?>+</td></tr>
-                            <tr><td><strong>Premium / Genuine</strong></td><td>Brand-authorised replacement part</td><td><?php echo esc_html( $high ); ?>+</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-                <p class="nss-price-note-txt">📌 These are indicative prices. The final cost is confirmed after free diagnosis — no payment required upfront. <a href="<?php echo esc_url( $wa ); ?>" target="_blank" rel="noopener">WhatsApp your model</a> for an instant quote.</p>
-            </div>
-        </section>
-
-        <!-- ── SECTION 3: Signs You Need This ── -->
-        <section class="nss-section" id="nss-signs">
-            <div class="nss-section-wrap">
-                <h2 class="nss-h2">Signs Your <?php echo esc_html( "$bc" ); ?> Laptop Needs <?php echo esc_html( $pc ); ?> Repair</h2>
-                <div class="nss-two-col">
-                    <div class="nss-col-main">
-                        <div class="nss-signs-grid">
-                            <?php foreach ( $signs as $sign ) : ?>
-                            <div class="nss-sign-item">
-                                <span class="nss-sign-icon">⚠️</span>
-                                <span><?php echo esc_html( $sign ); ?></span>
-                            </div>
-                            <?php endforeach; ?>
-                        </div>
-                        <p style="margin-top:16px;font-size:.9rem;color:#64748b;">If you're experiencing any of these, do not delay — continued use can cause further damage to the motherboard or other components.</p>
-                        <a href="<?php echo esc_url( $tel ); ?>" class="nss-inline-cta">📞 Call for free advice: +91 95609 98071</a>
-                    </div>
-                    <div class="nss-col-side">
-                        <div class="nss-compatible-box">
-                            <h3>Compatible <?php echo esc_html( $bc ); ?> Models</h3>
-                            <p>We repair <?php echo esc_html( $part ); ?> on:</p>
-                            <p class="nss-model-list"><?php echo esc_html( $model_str ); ?></p>
-                            <p style="font-size:.82rem;color:#64748b;margin-top:8px;">Not sure about your model? <a href="<?php echo esc_url( $wa ); ?>" target="_blank" rel="noopener">WhatsApp us</a> your model number and we'll confirm compatibility in minutes.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ── SECTION 4: Why NSS ── -->
-        <section class="nss-section nss-section--alt" id="nss-why">
-            <div class="nss-section-wrap">
-                <h2 class="nss-h2">Why Choose NSS for <?php echo esc_html( "$bc $pc" ); ?> Repair?</h2>
-                <div class="nss-why-grid">
-                    <div class="nss-why-item">
-                        <span class="nss-why-icon">🏆</span>
-                        <strong>10+ Years Experience</strong>
-                        <p>Certified technicians specialised in <?php echo esc_html( $bc ); ?> laptops — not generalists.</p>
-                    </div>
-                    <div class="nss-why-item">
-                        <span class="nss-why-icon">🔩</span>
-                        <strong>Genuine Parts Only</strong>
-                        <p>We never use grey-market or counterfeit components. OEM or brand-authorised parts only.</p>
-                    </div>
-                    <div class="nss-why-item">
-                        <span class="nss-why-icon">📋</span>
-                        <strong>Transparent Pricing</strong>
-                        <p>Written estimate before any work starts. No surprise charges — ever.</p>
-                    </div>
-                    <div class="nss-why-item">
-                        <span class="nss-why-icon">⚡</span>
-                        <strong>Fast Turnaround</strong>
-                        <p>Most <?php echo esc_html( $part ); ?> repairs completed in 24–48 hours.</p>
-                    </div>
-                    <div class="nss-why-item">
-                        <span class="nss-why-icon">🛡️</span>
-                        <strong>3-Month Warranty</strong>
-                        <p>All repairs backed by a written service warranty — parts and labour.</p>
-                    </div>
-                    <div class="nss-why-item">
-                        <span class="nss-why-icon">🌍</span>
-                        <strong>Pan-India Service</strong>
-                        <p>Free pickup and delivery available across Delhi, Mumbai, Pune, Bangalore and more.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ── SECTION 5: FAQ ── -->
-        <section class="nss-section" id="nss-faq">
-            <div class="nss-section-wrap">
-                <h2 class="nss-h2">Frequently Asked Questions — <?php echo esc_html( "$bc $pc" ); ?> Repair</h2>
-                <?php
-                $faqs = array(
-                    array(
-                        'q' => 'How much does ' . $bc . ' ' . $part . ' repair cost?',
-                        'a' => 'The ' . $bc . ' ' . $part . ' repair starts at ' . $base . ' and varies by model, fault severity, and part type (OEM vs genuine). We provide a free written estimate after diagnosis — no payment is required upfront. WhatsApp your model number to +91 9560998071 for a quick quote.',
-                    ),
-                    array(
-                        'q' => 'Is ' . $bc . ' ' . $part . ' covered under warranty after your repair?',
-                        'a' => 'Yes. All NSS ' . $bc . ' ' . $part . ' repairs include a 3-month warranty on parts and 1-month on labour. If the same fault recurs within the warranty period, we re-repair at no charge.',
-                    ),
-                    array(
-                        'q' => 'How long does ' . $bc . ' ' . $part . ' replacement take?',
-                        'a' => 'Most ' . $bc . ' ' . $part . ' replacements are completed in 24–48 hours. If a specific part needs to be sourced, our team will inform you of the revised timeline before proceeding.',
-                    ),
-                    array(
-                        'q' => 'Do you offer free pickup for ' . $bc . ' laptop repair?',
-                        'a' => 'Yes — we offer free doorstep laptop pickup and return delivery across Delhi, Mumbai, Bangalore, Pune, and other major cities. Share your pincode with our team to confirm coverage.',
-                    ),
-                    array(
-                        'q' => 'Will you use genuine ' . $bc . ' parts or third-party parts?',
-                        'a' => 'We use genuine ' . $bc . '-authorised parts or high-quality OEM-grade equivalents. We never use counterfeit or grey-market components. The part type (genuine vs OEM) is disclosed upfront and reflected in the pricing.',
-                    ),
-                    array(
-                        'q' => 'Can I get a ' . $bc . ' ' . $part . ' repair without sending the full laptop?',
-                        'a' => 'For most ' . $part . ' repairs, the full laptop is required as the part is internally integrated. Our technicians handle the laptop with care and return it in protective packaging.',
-                    ),
-                );
-                foreach ( $faqs as $faq ) :
-                ?>
-                <div class="nss-faq__item">
-                    <details>
-                        <summary class="nss-faq__q"><?php echo esc_html( $faq['q'] ); ?></summary>
-                        <div class="nss-faq__a">
-                            <div><?php echo esc_html( $faq['a'] ); ?></div>
-                        </div>
-                    </details>
-                </div>
-                <?php endforeach; ?>
-            </div>
-        </section>
-
-        <!-- ── FINAL CTA ── -->
-        <section class="nss-section nss-cta-section">
-            <div class="nss-section-wrap nss-cta-wrap">
-                <h2 class="nss-cta-h2">Ready to Fix Your <?php echo esc_html( $bc ); ?> Laptop?</h2>
-                <p>Book your <?php echo esc_html( "$bc $pc" ); ?> repair now — free pickup, genuine parts, 3-month warranty.</p>
-                <div class="nss-cta-btns">
-                    <a href="<?php echo esc_url( $wa ); ?>" class="nss-btn nss-btn--wa" target="_blank" rel="noopener">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-                        Book on WhatsApp
-                    </a>
-                    <a href="<?php echo esc_url( $tel ); ?>" class="nss-btn nss-btn--call">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 012 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
-                        Call +91 95609 98071
-                    </a>
-                </div>
-            </div>
-        </section>
-
-    </div><!-- .nss-page-content -->
+    <section class="nss-section nss-section--tint" id="nss-process">
+        <div class="nss-wrap">
+            <h2 class="nss-h2">How the repair works</h2>
+            <ol class="nss-steps">
+                <li><span class="nss-steps__n">1</span><strong>Tell us the problem</strong><p>WhatsApp or call with your laptop model and what's wrong.</p></li>
+                <li><span class="nss-steps__n">2</span><strong>Pickup or walk in</strong><p>Doorstep pickup in <?php echo nss_pp_cities_links(); ?>, or visit your nearest branch.</p></li>
+                <li><span class="nss-steps__n">3</span><strong>Check and confirm price</strong><p>A technician checks the laptop and confirms the price. Nothing is repaired without your approval.</p></li>
+                <li><span class="nss-steps__n">4</span><strong>Repair and return</strong><p>We fix and test the laptop, then hand it back or drop it to you.</p></li>
+            </ol>
+        </div>
+    </section>
     <?php
 }
 
-/* ─────────────────────────────────────────────────────
-   PARTS PAGE CONTENT
-   ───────────────────────────────────────────────────── */
-function nss_render_parts_content( $name, $brand, $part, $price_fmt ) {
-    $bc  = ucwords( $brand );
-    $pc  = ucwords( $part );
-    $wa  = 'https://wa.me/919560998071?text=' . rawurlencode( 'Hi, I want to check compatibility for: ' . $name );
-    $tel = 'tel:+919560998071';
+/* ---------- Spare parts ---------- */
+function nss_render_parts_content( $c ) {
+    $part = $c['label'];
+    $f    = nss_pp_facts();
     ?>
-    <div class="nss-page-content">
-
-        <!-- ── SECTION 1: About The Part ── -->
-        <section class="nss-section" id="nss-about">
-            <div class="nss-section-wrap">
-                <h2 class="nss-h2">About This <?php echo esc_html( "$bc $pc" ); ?></h2>
-                <div class="nss-two-col">
-                    <div class="nss-col-main">
-                        <p class="nss-lead">The <strong><?php echo esc_html( $name ); ?></strong> is a genuine or OEM-compatible replacement part sourced from authorised distributors. Every part is quality-tested before dispatch.</p>
-                        <div class="nss-include-grid">
-                            <div class="nss-include-item">
-                                <span class="nss-inc-icon">✅</span>
-                                <div><strong>Genuine / OEM Grade</strong><p>Not grey-market or counterfeit — sourced from verified supplier channels.</p></div>
-                            </div>
-                            <div class="nss-include-item">
-                                <span class="nss-inc-icon">🔍</span>
-                                <div><strong>Quality Tested</strong><p>Every unit is functionally tested before packaging and dispatch.</p></div>
-                            </div>
-                            <div class="nss-include-item">
-                                <span class="nss-inc-icon">🛡️</span>
-                                <div><strong>3-Month Replacement Warranty</strong><p>If the part fails within 3 months of delivery, we replace it free of charge.</p></div>
-                            </div>
-                            <div class="nss-include-item">
-                                <span class="nss-inc-icon">📦</span>
-                                <div><strong>Safe Packaging</strong><p>Anti-static and padded packaging — arrives intact every time.</p></div>
-                            </div>
-                            <div class="nss-include-item">
-                                <span class="nss-inc-icon">🚚</span>
-                                <div><strong>Pan-India Delivery</strong><p>Dispatched within 24 hours from our Delhi warehouse. Tracking provided.</p></div>
-                            </div>
-                            <div class="nss-include-item">
-                                <span class="nss-inc-icon">💰</span>
-                                <div><strong>COD + Easy Returns</strong><p>Cash on Delivery available. 7-day returns accepted on unused parts.</p></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="nss-col-side">
-                        <div class="nss-process-box">
-                            <h3>Order Process</h3>
-                            <ol class="nss-steps">
-                                <li><span class="nss-step-num">1</span><div><strong>Confirm Compatibility</strong><p>WhatsApp your exact laptop model number</p></div></li>
-                                <li><span class="nss-step-num">2</span><div><strong>Add to Cart</strong><p>Order with secure checkout or COD</p></div></li>
-                                <li><span class="nss-step-num">3</span><div><strong>Dispatched in 24 hrs</strong><p>Ships from Delhi with tracking</p></div></li>
-                                <li><span class="nss-step-num">4</span><div><strong>Delivered &amp; Warranted</strong><p>3-month warranty starts from delivery date</p></div></li>
-                            </ol>
-                            <a href="<?php echo esc_url( $wa ); ?>" class="nss-box-cta" target="_blank" rel="noopener">
-                                Check Compatibility on WhatsApp →
-                            </a>
-                        </div>
-                        <div class="nss-compatibility-note" style="margin-top:16px;">
-                            <strong>⚠️ Confirm Before Ordering</strong><br>
-                            Laptop parts vary by exact model, sub-variant and revision. Send us your model number on <a href="<?php echo esc_url( $wa ); ?>" target="_blank" rel="noopener">WhatsApp</a> before ordering — free compatibility check, takes under 5 minutes.
-                        </div>
-                    </div>
-                </div>
+    <section class="nss-section" id="nss-fit">
+        <div class="nss-wrap nss-grid-2">
+            <div>
+                <p class="nss-eyebrow">Before you order</p>
+                <h2 class="nss-h2">Check that this <?php echo esc_html( $part ); ?> fits your laptop</h2>
+                <p class="nss-lead">Laptop parts are matched by model number, not just brand or series. Two laptops from the same series can need different parts, so check your model number first.</p>
+                <h3 class="nss-h3">How to find your laptop's model number</h3>
+                <ol class="nss-list nss-list--num">
+                    <li><strong>Sticker under the laptop.</strong> Look for "Model", "P/N" or "Product No." On older laptops it can be under the battery.</li>
+                    <li><strong>In Windows.</strong> Press Windows + R, type <code>msinfo32</code> and press Enter. Note the "System Model" and "System SKU".</li>
+                    <li><strong>On the old part.</strong> Batteries, chargers and screens usually have a part number printed on their label.</li>
+                </ol>
+                <a class="nss-btn nss-btn--wa" href="<?php echo esc_url( $c['wa'] ); ?>" target="_blank" rel="noopener"><?php echo nss_pp_wa_svg( 18 ); ?> Send model number on WhatsApp</a>
             </div>
-        </section>
-
-        <!-- ── SECTION 2: When Do You Need This Part ── -->
-        <section class="nss-section nss-section--alt" id="nss-when">
-            <div class="nss-section-wrap">
-                <h2 class="nss-h2">When Do You Need a <?php echo esc_html( "$bc $pc" ); ?> Replacement?</h2>
-                <div class="nss-signs-grid">
-                    <div class="nss-sign-item"><span class="nss-sign-icon">⚠️</span><span>The original <?php echo esc_html( $part ); ?> is physically damaged or broken</span></div>
-                    <div class="nss-sign-item"><span class="nss-sign-icon">⚠️</span><span>Your laptop won't function properly due to a faulty <?php echo esc_html( $part ); ?></span></div>
-                    <div class="nss-sign-item"><span class="nss-sign-icon">⚠️</span><span>Liquid damage has affected the <?php echo esc_html( $part ); ?></span></div>
-                    <div class="nss-sign-item"><span class="nss-sign-icon">⚠️</span><span>The part is worn out from long-term daily use</span></div>
-                    <div class="nss-sign-item"><span class="nss-sign-icon">⚠️</span><span>Repair technician has confirmed the <?php echo esc_html( $part ); ?> needs replacement</span></div>
-                    <div class="nss-sign-item"><span class="nss-sign-icon">⚠️</span><span>Upgrading your laptop's performance or appearance</span></div>
+            <aside class="nss-card">
+                <h3 class="nss-h3">Delivery, payment and returns</h3>
+                <ul class="nss-list nss-list--icons">
+                    <li><?php echo nss_pp_icon( 'truck' ); ?><span><strong>Free delivery</strong> across India</span></li>
+                    <li><?php echo nss_pp_icon( 'cash' ); ?><span><strong>Cash on Delivery</strong> available</span></li>
+                    <li><?php echo nss_pp_icon( 'return' ); ?><span><strong>7-day return</strong> from delivery</span></li>
+                    <li><?php echo nss_pp_icon( 'shield' ); ?><span><strong>Warranty:</strong> <?php echo $c['warranty'] ? esc_html( $c['warranty'] ) : 'ask us for this part'; ?></span></li>
+                </ul>
+                <div class="nss-card__foot">
+                    <?php echo nss_pp_icon( 'tool' ); ?>
+                    <p><strong>Need it fitted?</strong> NSS repairs laptops at branches in <?php echo nss_pp_cities_links(); ?>. Ask us about installation when you order.</p>
                 </div>
-            </div>
-        </section>
-
-        <!-- ── SECTION 3: Why Buy From NSS ── -->
-        <section class="nss-section" id="nss-why">
-            <div class="nss-section-wrap">
-                <h2 class="nss-h2">Why Buy <?php echo esc_html( "$bc $pc" ); ?> from NSS Laptop Parts?</h2>
-                <div class="nss-why-grid">
-                    <div class="nss-why-item"><span class="nss-why-icon">✅</span><strong>Genuine / OEM Parts</strong><p>Not grey-market or counterfeit. Quality you can trust.</p></div>
-                    <div class="nss-why-item"><span class="nss-why-icon">🛡️</span><strong>3-Month Warranty</strong><p>Written warranty from delivery date — not just a promise.</p></div>
-                    <div class="nss-why-item"><span class="nss-why-icon">🚚</span><strong>Pan-India Shipping</strong><p>Delivered in 2–5 business days anywhere in India.</p></div>
-                    <div class="nss-why-item"><span class="nss-why-icon">💰</span><strong>Cash on Delivery</strong><p>Pay on receipt — no advance payment required.</p></div>
-                    <div class="nss-why-item"><span class="nss-why-icon">🔧</span><strong>Installation Support</strong><p>Need a technician? Book an install visit alongside your order.</p></div>
-                    <div class="nss-why-item"><span class="nss-why-icon">💬</span><strong>Compatibility Check</strong><p>WhatsApp your model number — we confirm fit before you order.</p></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ── SECTION 4: FAQ ── -->
-        <section class="nss-section nss-section--alt" id="nss-faq">
-            <div class="nss-section-wrap">
-                <h2 class="nss-h2">Frequently Asked Questions — <?php echo esc_html( "$bc $pc" ); ?></h2>
-                <?php
-                $faqs = array(
-                    array(
-                        'q' => 'Is this ' . $bc . ' ' . $part . ' compatible with my laptop model?',
-                        'a' => 'Compatibility depends on your exact laptop model and sub-variant. Before ordering, WhatsApp your laptop model number to +91 9560998071 and our team will confirm compatibility at no charge — usually within 15 minutes.',
-                    ),
-                    array(
-                        'q' => 'Is the ' . $name . ' genuine or OEM?',
-                        'a' => 'This ' . $bc . ' ' . $part . ' is genuine or high-quality OEM-grade — sourced from authorised distributors. We never stock counterfeit or grey-market parts. The product listing specifies the grade; contact us if you need clarification.',
-                    ),
-                    array(
-                        'q' => 'What warranty do I get on this ' . $pc . '?',
-                        'a' => 'All parts sold by NSS Laptop Parts carry a 3-month replacement warranty from the date of delivery. If the part fails due to a manufacturing defect within that period, we replace it free of charge.',
-                    ),
-                    array(
-                        'q' => 'How long does delivery take?',
-                        'a' => 'Orders are dispatched within 24 hours from our Delhi warehouse. Delivery typically takes 2–5 business days depending on your location. Tracking details are shared once shipped.',
-                    ),
-                    array(
-                        'q' => 'Can I pay Cash on Delivery for this part?',
-                        'a' => 'Yes — Cash on Delivery (COD) is available on most orders. If COD is unavailable for your pincode, our team will inform you at the time of order confirmation.',
-                    ),
-                    array(
-                        'q' => 'Can you install the ' . $pc . ' for me?',
-                        'a' => 'Yes. You can book a technician installation visit alongside your order. Contact our team on WhatsApp at +91 9560998071 to arrange a technician visit in your city.',
-                    ),
-                );
-                foreach ( $faqs as $faq ) :
-                ?>
-                <div class="nss-faq__item">
-                    <details>
-                        <summary class="nss-faq__q"><?php echo esc_html( $faq['q'] ); ?></summary>
-                        <div class="nss-faq__a">
-                            <div><?php echo esc_html( $faq['a'] ); ?></div>
-                        </div>
-                    </details>
-                </div>
-                <?php endforeach; ?>
-            </div>
-        </section>
-
-        <!-- ── FINAL CTA ── -->
-        <section class="nss-section nss-cta-section">
-            <div class="nss-section-wrap nss-cta-wrap">
-                <h2 class="nss-cta-h2">Order Your <?php echo esc_html( "$bc $pc" ); ?> Today</h2>
-                <p>Genuine parts · 3-month warranty · Pan-India delivery · COD available</p>
-                <div class="nss-cta-btns">
-                    <a href="<?php echo esc_url( $wa ); ?>" class="nss-btn nss-btn--wa" target="_blank" rel="noopener">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-                        Check Compatibility on WhatsApp
-                    </a>
-                    <a href="<?php echo esc_url( $tel ); ?>" class="nss-btn nss-btn--call">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 012 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
-                        Call +91 95609 98071
-                    </a>
-                </div>
-            </div>
-        </section>
-
-    </div><!-- .nss-page-content -->
+            </aside>
+        </div>
+    </section>
     <?php
 }
 
+/* ---------- Refurbished laptops ---------- */
+function nss_render_refurb_content( $c ) {
+    ?>
+    <section class="nss-section" id="nss-refurb">
+        <div class="nss-wrap nss-grid-2">
+            <div>
+                <p class="nss-eyebrow">Refurbished laptop</p>
+                <h2 class="nss-h2">Is this the right laptop for you?</h2>
+                <p class="nss-lead">A quick checklist to compare refurbished laptops before you buy.</p>
+                <ul class="nss-list nss-list--check">
+                    <li><strong>Processor.</strong> Check the generation as well as i3/i5/i7. A newer generation is usually faster and runs current Windows versions better.</li>
+                    <li><strong>Memory (RAM).</strong> 8 GB is comfortable for office work and browsing. 16 GB suits heavy multitasking, design or coding.</li>
+                    <li><strong>Storage.</strong> An SSD starts up and opens apps much faster than a hard disk. 512 GB or more suits most people.</li>
+                    <li><strong>Battery.</strong> Battery life on a used laptop is usually shorter than when new. Ask us for this unit's battery health.</li>
+                    <li><strong>Upgrades.</strong> Many models can take more RAM or a bigger SSD later. Ask us what this model supports.</li>
+                </ul>
+            </div>
+            <aside class="nss-card">
+                <h3 class="nss-h3">Delivery, payment and returns</h3>
+                <ul class="nss-list nss-list--icons">
+                    <li><?php echo nss_pp_icon( 'truck' ); ?><span><strong>Free delivery</strong> across India</span></li>
+                    <li><?php echo nss_pp_icon( 'cash' ); ?><span><strong>Cash on Delivery</strong> available</span></li>
+                    <li><?php echo nss_pp_icon( 'return' ); ?><span><strong>7-day return</strong> from delivery</span></li>
+                    <li><?php echo nss_pp_icon( 'shield' ); ?><span><strong>Warranty:</strong> <?php echo $c['warranty'] ? esc_html( $c['warranty'] ) : 'ask us for this laptop'; ?></span></li>
+                </ul>
+                <a class="nss-btn nss-btn--wa nss-btn--block" href="<?php echo esc_url( $c['wa'] ); ?>" target="_blank" rel="noopener"><?php echo nss_pp_wa_svg( 18 ); ?> Ask about this laptop</a>
+            </aside>
+        </div>
+    </section>
+    <?php
+}
+
+/* ---------- Shared: Why NSS ---------- */
+function nss_render_why_nss() {
+    $f = nss_pp_facts();
+    ?>
+    <section class="nss-section nss-section--tint" id="nss-why">
+        <div class="nss-wrap">
+            <h2 class="nss-h2">Why customers choose NSS</h2>
+            <div class="nss-stats">
+                <div class="nss-stat"><strong><?php echo esc_html( $f['rating'] ); ?><span class="nss-stat__star"><?php echo nss_pp_icon( 'star' ); ?></span></strong><span>Google rating from <?php echo esc_html( $f['reviews'] ); ?> reviews</span></div>
+                <div class="nss-stat"><strong><?php echo esc_html( $f['customers'] ); ?></strong><span>customers served</span></div>
+                <div class="nss-stat"><strong><?php echo (int) $f['since']; ?></strong><span>repairing laptops since</span></div>
+                <div class="nss-stat"><strong><?php echo count( $f['cities'] ); ?> cities</strong><span><?php echo nss_pp_cities_links(); ?></span></div>
+            </div>
+        </div>
+    </section>
+    <?php
+}
+
+/* ---------- Shared: FAQ ---------- */
+function nss_pp_faqs( $c ) {
+    $f     = nss_pp_facts();
+    $phone = $f['phone_display'];
+    if ( 'service' === $c['type'] && function_exists( 'nss_service_faqs' ) ) {
+        return nss_service_faqs( $c['product'] );
+    }
+    $warranty = $c['warranty']
+        ? 'This ' . ( 'refurb' === $c['type'] ? 'laptop' : $c['label'] ) . ' comes with ' . $c['warranty'] . ' warranty.'
+        : 'Warranty depends on the item. Ask us on WhatsApp (' . $phone . ') for the warranty on this one before you order.';
+    $common = array(
+        array( 'q' => 'Is delivery free?', 'a' => 'Yes. Delivery is free across India.' ),
+        array( 'q' => 'Can I pay Cash on Delivery?', 'a' => 'Yes. Cash on Delivery is available.' ),
+        array( 'q' => 'Can I return it?', 'a' => 'Yes. Contact us within 7 days of delivery on WhatsApp or call ' . $phone . ' and we will help you arrange the return.' ),
+        array( 'q' => 'What warranty does it have?', 'a' => $warranty ),
+    );
+    if ( 'refurb' === $c['type'] ) {
+        return array_merge( array(
+            array( 'q' => 'What does refurbished mean?', 'a' => 'A refurbished laptop is a pre-owned laptop that has been restored for resale. Ask us on WhatsApp for this unit\'s condition and battery health before you buy.' ),
+            array( 'q' => 'Can I upgrade the RAM or SSD?', 'a' => 'Many models support more RAM or a larger SSD. Ask us on WhatsApp and we will tell you what this model supports and what it costs.' ),
+        ), $common );
+    }
+    return array_merge( array(
+        array( 'q' => 'Will this ' . $c['label'] . ' fit my laptop?', 'a' => 'Parts are matched by model number, not just brand or series. Send your laptop model number on WhatsApp to ' . $phone . ' and we will confirm before you order.' ),
+        array( 'q' => 'How do I find my laptop model number?', 'a' => 'Check the sticker under the laptop for "Model", "P/N" or "Product No.". In Windows, press Windows + R, type msinfo32 and look at System Model and System SKU.' ),
+    ), $common );
+}
+
+function nss_render_faq( $c ) {
+    $faqs = nss_pp_faqs( $c );
+    if ( ! $faqs ) return;
+    ?>
+    <section class="nss-section" id="nss-faq">
+        <div class="nss-wrap nss-wrap--narrow">
+            <h2 class="nss-h2">Frequently asked questions</h2>
+            <div class="nss-faq-list">
+            <?php foreach ( $faqs as $i => $faq ) : ?>
+                <details class="nss-faq-item"<?php echo 0 === $i ? ' open' : ''; ?>>
+                    <summary><?php echo esc_html( $faq['q'] ); ?></summary>
+                    <p><?php echo esc_html( $faq['a'] ); ?></p>
+                </details>
+            <?php endforeach; ?>
+            </div>
+        </div>
+    </section>
+    <?php
+}
+
+/* ---------- Shared: final CTA ---------- */
+function nss_render_final_cta( $c ) {
+    $f = nss_pp_facts();
+    if ( 'service' === $c['type'] ) {
+        $h = 'Get your laptop fixed';
+        $p = 'Send your model and the problem. We will confirm the price and arrange pickup or a branch visit.';
+        $b = 'Book on WhatsApp';
+    } elseif ( 'refurb' === $c['type'] ) {
+        $h = 'Have a question about this laptop?';
+        $p = 'Ask us about condition, battery health, upgrades or delivery.';
+        $b = 'Chat on WhatsApp';
+    } else {
+        $h = 'Not sure which part you need?';
+        $p = 'Send your laptop model number and we will confirm the right part before you order.';
+        $b = 'Check fit on WhatsApp';
+    }
+    ?>
+    <section class="nss-section nss-cta">
+        <div class="nss-wrap nss-cta__inner">
+            <div>
+                <h2 class="nss-cta__h"><?php echo esc_html( $h ); ?></h2>
+                <p><?php echo esc_html( $p ); ?></p>
+            </div>
+            <div class="nss-cta__btns">
+                <a href="<?php echo esc_url( $c['wa'] ); ?>" class="nss-btn nss-btn--wa" target="_blank" rel="noopener"><?php echo nss_pp_wa_svg( 18 ); ?> <?php echo esc_html( $b ); ?></a>
+                <a href="<?php echo esc_attr( $c['tel'] ); ?>" class="nss-btn nss-btn--ghost"><?php echo nss_pp_icon( 'phone' ); ?> <?php echo esc_html( $f['phone_display'] ); ?></a>
+            </div>
+        </div>
+    </section>
+    <?php
+}
 
 /* =====================================================
    HOOK DISPATCHER
@@ -698,10 +610,7 @@ function nss_pp_in_main_product() {
 
 function nss_pp_summary_html() {
     ob_start();
-    nss_product_rating_bar();
-    nss_product_quick_specs();
-    nss_price_anchor();
-    nss_delivery_info_box();
+    nss_pp_buybox();
     return ob_get_clean();
 }
 
