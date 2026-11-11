@@ -390,17 +390,41 @@ function nss_hf_enabled() {
     return true;
 }
 
-add_action( 'template_redirect', 'nss_hf_buffer_start', 0 );
+/*
+ * PHP does not allow ob_start() inside an output-buffer callback, and the
+ * header/footer templates use ob_start(). So both are rendered here, BEFORE
+ * the page buffer starts, and the callback only does string insertion.
+ */
+add_action( 'template_redirect', 'nss_hf_buffer_start', 99 );
 function nss_hf_buffer_start() {
-    if ( nss_hf_enabled() ) ob_start( 'nss_hf_inject' );
+    if ( ! nss_hf_enabled() ) return;
+    try {
+        $GLOBALS['nss_hf_parts'] = array(
+            'header' => nss_hf_header_html(),
+            'footer' => nss_hf_footer_html(),
+        );
+    } catch ( Throwable $e ) {
+        return;
+    }
+    ob_start( 'nss_hf_inject' );
 }
 
 function nss_hf_inject( $html ) {
+    try {
+        return nss_hf_inject_parts( $html );
+    } catch ( Throwable $e ) {
+        return $html;
+    }
+}
+
+function nss_hf_inject_parts( $html ) {
+    $parts = isset( $GLOBALS['nss_hf_parts'] ) ? $GLOBALS['nss_hf_parts'] : null;
+    if ( ! $parts || '' === $parts['header'] ) return $html;
     if ( ! is_string( $html ) || false === stripos( $html, '<body' ) ) return $html;
     /* Skip Elementor Canvas landing pages that have no header by design. */
     if ( preg_match( '/<body[^>]*class="[^"]*elementor-template-canvas/i', $html ) ) return $html;
 
-    $header = nss_hf_header_html();
+    $header = $parts['header'];
     $done = 0;
     $html = preg_replace_callback( '/<div class="site-wrapper">/', function ( $m ) use ( $header ) {
         return $m[0] . $header;
@@ -412,7 +436,7 @@ function nss_hf_inject( $html ) {
     }
     if ( ! $done ) return $html;
 
-    $footer = nss_hf_footer_html();
+    $footer = $parts['footer'];
     $fdone = 0;
     $html = preg_replace_callback( '/<footer itemtype="https:\/\/schema\.org\/WPFooter"/', function ( $m ) use ( $footer ) {
         return $footer . $m[0];
