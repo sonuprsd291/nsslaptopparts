@@ -47,41 +47,35 @@ function nss_pp_is_cost( $product ) {
 /* ─────────────────────────────────────────────────────
    1. RATING BAR — social proof above the fold
    ───────────────────────────────────────────────────── */
-add_action( 'woocommerce_single_product_summary', 'nss_product_rating_bar', 10 );
 function nss_product_rating_bar() {
     $product = nss_get_current_product();
     if ( ! $product ) return;
-    $count  = $product->get_review_count();
-    $rating = $product->get_average_rating();
-    $stars  = $rating ? $rating : 4.8;
-    $count_txt = $count > 0 ? $count . ' verified reviews' : '100+ verified reviews';
-    $full  = floor( $stars );
-    $half  = ( $stars - $full ) >= 0.5;
-    $empty = 5 - $full - ( $half ? 1 : 0 );
-    ob_start();
+    $count  = (int) $product->get_review_count();
+    $rating = (float) $product->get_average_rating();
     ?>
-    <div class="nss-rating-bar" itemprop="aggregateRating" itemscope itemtype="https://schema.org/AggregateRating">
-        <div class="nss-stars" aria-label="<?php echo esc_attr( $stars ); ?> out of 5 stars">
+    <div class="nss-rating-bar">
+        <?php if ( $count > 0 && $rating > 0 ) :
+            $full  = (int) floor( $rating );
+            $half  = ( $rating - $full ) >= 0.5;
+            $empty = 5 - $full - ( $half ? 1 : 0 ); ?>
+        <div class="nss-stars" aria-label="<?php echo esc_attr( number_format( $rating, 1 ) ); ?> out of 5 stars">
             <?php
-            for ( $i = 0; $i < $full; $i++ ) echo '<span class="nss-star nss-star--full" aria-hidden="true">★</span>';
-            if ( $half ) echo '<span class="nss-star nss-star--half" aria-hidden="true">★</span>';
-            for ( $i = 0; $i < $empty; $i++ ) echo '<span class="nss-star nss-star--empty" aria-hidden="true">☆</span>';
+            for ( $i = 0; $i < $full; $i++ ) echo '<span class="nss-star nss-star--full" aria-hidden="true">&#9733;</span>';
+            if ( $half ) echo '<span class="nss-star nss-star--half" aria-hidden="true">&#9733;</span>';
+            for ( $i = 0; $i < $empty; $i++ ) echo '<span class="nss-star nss-star--empty" aria-hidden="true">&#9734;</span>';
             ?>
         </div>
-        <span class="nss-rating-score" itemprop="ratingValue"><?php echo esc_html( number_format( $stars, 1 ) ); ?></span>
-        <span class="nss-rating-count">(<span itemprop="reviewCount"><?php echo esc_html( $count > 0 ? $count : '100+' ); ?></span> <?php echo $count > 0 ? 'reviews' : 'verified reviews'; ?>)</span>
-        <meta itemprop="bestRating" content="5">
-        <meta itemprop="worstRating" content="1">
-        <span class="nss-trusted-badge">✓ Trusted by 10,000+ customers across India</span>
+        <span class="nss-rating-score"><?php echo esc_html( number_format( $rating, 1 ) ); ?></span>
+        <span class="nss-rating-count">(<?php echo esc_html( $count ); ?> reviews)</span>
+        <?php endif; ?>
+        <span class="nss-trusted-badge">&#10003; Trusted by 10,000+ customers across India</span>
     </div>
     <?php
-    echo ob_get_clean();
 }
 
 /* ─────────────────────────────────────────────────────
    2. QUICK SPECS PILLS
    ───────────────────────────────────────────────────── */
-add_action( 'woocommerce_single_product_summary', 'nss_product_quick_specs', 22 );
 function nss_product_quick_specs() {
     $product = nss_get_current_product();
     if ( ! $product ) return;
@@ -124,7 +118,6 @@ function nss_product_quick_specs() {
 /* ─────────────────────────────────────────────────────
    3. PRICE ANCHOR — savings badge + starting-from note
    ───────────────────────────────────────────────────── */
-add_action( 'woocommerce_single_product_summary', 'nss_price_anchor', 32 );
 function nss_price_anchor() {
     $product = nss_get_current_product();
     if ( ! $product ) return;
@@ -152,7 +145,6 @@ function nss_price_anchor() {
 /* ─────────────────────────────────────────────────────
    4. ASSURANCE STRIP — 4 trust icons below add-to-cart
    ───────────────────────────────────────────────────── */
-add_action( 'woocommerce_single_product_summary', 'nss_delivery_info_box', 38 );
 function nss_delivery_info_box() {
     $product = nss_get_current_product();
     if ( ! $product ) return;
@@ -183,7 +175,6 @@ function nss_delivery_info_box() {
 /* ─────────────────────────────────────────────────────
    5. MOBILE STICKY CTA BAR
    ───────────────────────────────────────────────────── */
-add_action( 'woocommerce_single_product_summary', 'nss_sticky_cta_mobile', 48 );
 function nss_sticky_cta_mobile() {
     $product = nss_get_current_product();
     if ( ! $product ) return;
@@ -201,7 +192,7 @@ function nss_sticky_cta_mobile() {
             WhatsApp Enquiry
         </a>
         <?php else : ?>
-        <a href="#" class="nss-sticky-btn nss-sticky-btn--cart" onclick="document.querySelector('.single_add_to_cart_button')?.click(); return false;">
+        <a href="#" class="nss-sticky-btn nss-sticky-btn--cart" onclick="var b=document.querySelector('.single_add_to_cart_button'); if(b){b.click();} return false;">
             Add to Cart
         </a>
         <?php endif; ?>
@@ -226,7 +217,6 @@ function nss_sticky_cta_mobile() {
 /* ─────────────────────────────────────────────────────
    6. FULL SEO CONTENT SECTION — below product tabs
    ───────────────────────────────────────────────────── */
-add_action( 'woocommerce_after_single_product_summary', 'nss_keyword_content_section', 5 );
 function nss_keyword_content_section() {
     $product = nss_get_current_product();
     if ( ! $product ) return;
@@ -450,7 +440,7 @@ function nss_render_service_content( $name, $brand, $part, $price_fmt ) {
         </section>
 
         <!-- ── SECTION 5: FAQ ── -->
-        <section class="nss-section" id="nss-faq" itemscope itemtype="https://schema.org/FAQPage">
+        <section class="nss-section" id="nss-faq">
             <div class="nss-section-wrap">
                 <h2 class="nss-h2">Frequently Asked Questions — <?php echo esc_html( "$bc $pc" ); ?> Repair</h2>
                 <?php
@@ -482,11 +472,11 @@ function nss_render_service_content( $name, $brand, $part, $price_fmt ) {
                 );
                 foreach ( $faqs as $faq ) :
                 ?>
-                <div class="nss-faq__item" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+                <div class="nss-faq__item">
                     <details>
-                        <summary class="nss-faq__q" itemprop="name"><?php echo esc_html( $faq['q'] ); ?></summary>
-                        <div class="nss-faq__a" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-                            <div itemprop="text"><?php echo esc_html( $faq['a'] ); ?></div>
+                        <summary class="nss-faq__q"><?php echo esc_html( $faq['q'] ); ?></summary>
+                        <div class="nss-faq__a">
+                            <div><?php echo esc_html( $faq['a'] ); ?></div>
                         </div>
                     </details>
                 </div>
@@ -614,7 +604,7 @@ function nss_render_parts_content( $name, $brand, $part, $price_fmt ) {
         </section>
 
         <!-- ── SECTION 4: FAQ ── -->
-        <section class="nss-section nss-section--alt" id="nss-faq" itemscope itemtype="https://schema.org/FAQPage">
+        <section class="nss-section nss-section--alt" id="nss-faq">
             <div class="nss-section-wrap">
                 <h2 class="nss-h2">Frequently Asked Questions — <?php echo esc_html( "$bc $pc" ); ?></h2>
                 <?php
@@ -646,11 +636,11 @@ function nss_render_parts_content( $name, $brand, $part, $price_fmt ) {
                 );
                 foreach ( $faqs as $faq ) :
                 ?>
-                <div class="nss-faq__item" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+                <div class="nss-faq__item">
                     <details>
-                        <summary class="nss-faq__q" itemprop="name"><?php echo esc_html( $faq['q'] ); ?></summary>
-                        <div class="nss-faq__a" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-                            <div itemprop="text"><?php echo esc_html( $faq['a'] ); ?></div>
+                        <summary class="nss-faq__q"><?php echo esc_html( $faq['q'] ); ?></summary>
+                        <div class="nss-faq__a">
+                            <div><?php echo esc_html( $faq['a'] ); ?></div>
                         </div>
                     </details>
                 </div>
@@ -679,3 +669,91 @@ function nss_render_parts_content( $name, $brand, $part, $price_fmt ) {
     </div><!-- .nss-page-content -->
     <?php
 }
+
+
+/* =====================================================
+   HOOK DISPATCHER
+   Miniture's single-product template does not fire the
+   standard woocommerce_single_product_summary /
+   after_summary actions. Each block is attached to several
+   candidate hooks; whichever fires first renders it once.
+   A wp_footer fallback renders anything still missing and
+   moves it into place, so output never depends on the
+   parent theme's template.
+   ===================================================== */
+function nss_pp_claim( $key ) {
+    static $done = array();
+    if ( isset( $done[ $key ] ) ) return false;
+    $done[ $key ] = true;
+    return true;
+}
+
+function nss_pp_in_main_product() {
+    if ( ! nss_is_product() ) return false;
+    if ( ! did_action( 'wp_head' ) || doing_action( 'wp_head' ) || doing_action( 'wp_footer' ) ) return false;
+    global $product;
+    $current = $product instanceof WC_Product ? $product->get_id() : get_the_ID();
+    return (int) $current === (int) get_queried_object_id();
+}
+
+function nss_pp_summary_html() {
+    ob_start();
+    nss_product_rating_bar();
+    nss_product_quick_specs();
+    nss_price_anchor();
+    nss_delivery_info_box();
+    return ob_get_clean();
+}
+
+function nss_pp_content_html() {
+    ob_start();
+    nss_keyword_content_section();
+    return ob_get_clean();
+}
+
+/* Summary blocks */
+add_action( 'woocommerce_single_product_summary', 'nss_pp_summary_action', 22 );
+function nss_pp_summary_action() {
+    if ( nss_pp_in_main_product() && nss_pp_claim( 'summary' ) ) echo nss_pp_summary_html();
+}
+add_filter( 'woocommerce_short_description', 'nss_pp_summary_filter', 99 );
+function nss_pp_summary_filter( $desc ) {
+    if ( nss_pp_in_main_product() && nss_pp_claim( 'summary' ) ) return $desc . nss_pp_summary_html();
+    return $desc;
+}
+
+/* Below-summary content */
+add_action( 'woocommerce_after_single_product_summary', 'nss_pp_content_action', 5 );
+add_action( 'woocommerce_after_single_product', 'nss_pp_content_action', 5 );
+function nss_pp_content_action() {
+    if ( nss_pp_in_main_product() && nss_pp_claim( 'content' ) ) echo nss_pp_content_html();
+}
+
+/* Footer: sticky bar + fallback placement */
+add_action( 'wp_footer', 'nss_pp_footer', 5 );
+function nss_pp_footer() {
+    if ( ! nss_is_product() || ! nss_get_current_product() ) return;
+    $summary = nss_pp_claim( 'summary' ) ? nss_pp_summary_html() : '';
+    $content = nss_pp_claim( 'content' ) ? nss_pp_content_html() : '';
+    if ( $summary ) echo '<div id="nss-pp-summary-fb">' . $summary . '</div>';
+    if ( $content ) echo '<div id="nss-pp-content-fb">' . $content . '</div>';
+    if ( $summary || $content ) : ?>
+    <script>
+    (function(){
+        function q(s){ return document.querySelector(s); }
+        var sum = document.getElementById('nss-pp-summary-fb');
+        if (sum) {
+            var a = q('.product .summary .woocommerce-product-details__short-description') || q('.product .summary .price') || q('.product .summary');
+            if (a) { a.classList && a.classList.contains('summary') ? a.appendChild(sum) : a.parentNode.insertBefore(sum, a.nextSibling); }
+        }
+        var con = document.getElementById('nss-pp-content-fb');
+        if (con) {
+            var t = q('.woocommerce-tabs') || q('.related.products') || q('.product .summary');
+            if (t) { t.classList.contains('summary') ? t.parentNode.parentNode.appendChild(con) : t.parentNode.insertBefore(con, t); }
+        }
+    })();
+    </script>
+    <?php endif;
+    nss_sticky_cta_mobile();
+}
+
