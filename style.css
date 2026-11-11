@@ -4,7 +4,7 @@
  Description:  NSS Laptop Parts child theme — SEO, schema & UX enhancements
  Author:       NSS Laptop Service Center
  Template:     miniture
- Version:      2.0.0
+ Version:      2.0.1
  Text Domain:  nss-laptop-parts
 */
 
@@ -369,6 +369,16 @@ details[open] .nss-faq__question::after { content: '−'; }
     box-shadow: 0 -4px 16px rgba(0,0,0,.1);
 }
 .nss-sticky-mobile.nss-sticky--visible { display: flex; }
+/* Mobile only: desktop keeps the in-page buy box. Right padding keeps the
+   call button clear of the floating WhatsApp plugin icon. */
+@media (min-width: 768px) {
+    .nss-sticky-mobile,
+    .nss-sticky-mobile.nss-sticky--visible { display: none !important; }
+}
+@media (max-width: 767px) {
+    .nss-sticky-mobile { padding-right: 76px; }
+    body.single-product { padding-bottom: 72px; }
+}
 .nss-sticky-price {
     font-weight: 800;
     font-size: 1.1rem;
@@ -756,3 +766,16 @@ details[open] > .nss-faq__q::after { content: '−'; }
     .nss-btn { justify-content: center; }
     .nss-rating-bar { font-size: 0.8rem; }
 }
+
+/* =====================================================
+   HEADER LOGO FIX
+   The Elementor header template (ID 541) gives the logo widget a
+   -40px left margin, which pushes the logo off-screen and crops it
+   on wider viewports. Neutralise it.
+   ===================================================== */
+.elementor-541 .kitify-logo,
+.elementor-541 .elementor-widget-kitify-logo > .elementor-widget-container,
+.elementor-541 .elementor-element-64358d48 > .elementor-widget-container {
+    margin-left: 0 !important;
+}
+
