@@ -400,7 +400,7 @@ function nss_pp_actions_script() {
             modal.hidden = false;
             document.documentElement.classList.add('nss-modal-open');
             var q = modal.querySelector('textarea');
-            if (q && !q.value) q.value = <?php echo wp_json_encode( 'Hi, I am interested in: ' . $c['name'] . '. ' ); ?>;
+            if (q && !q.value) q.value = <?php echo wp_json_encode( ( 'service' === $c['type'] ? 'Hi, I need: ' : 'Hi, I am interested in: ' ) . $c['name'] . '. My laptop model: ' ); ?>;
             setTimeout(function(){ (q || modal.querySelector('button')).focus(); }, 50);
         }
         function close(){

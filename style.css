@@ -4,7 +4,7 @@
  Description:  NSS Laptop Parts child theme - SEO, schema & UX enhancements
  Author:       NSS Laptop Service Center
  Template:     miniture
- Version:      3.1.0
+ Version:      3.1.1
  Text Domain:  nss-laptop-parts
 */
 
@@ -186,6 +186,7 @@
    ENQUIRY POPUP (hosts the existing Fluent Form)
    ===================================================== */
 html.nss-modal-open, html.nss-modal-open body { overflow: hidden; }
+html.nss-modal-open #ht-ctc-chat { display: none !important; }
 .nss-modal[hidden] { display: none !important; }
 .nss-modal { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 16px; }
 .nss-modal__overlay { position: absolute; inset: 0; background: rgba(17,17,17,.55); animation: nssFade .2s ease; }
