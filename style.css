@@ -4,7 +4,7 @@
  Description:  NSS Laptop Parts child theme - SEO, schema & UX enhancements
  Author:       NSS Laptop Service Center
  Template:     miniture
- Version:      3.2.0
+ Version:      3.2.1
  Text Domain:  nss-laptop-parts
 */
 
@@ -598,6 +598,7 @@ html.nss-modal-open #ht-ctc-chat { display: none !important; }
 .nss-skip:focus { left: 0; }
 .nss-search .screen-reader-text { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(1px,1px,1px,1px); }
 html.nss-lock, html.nss-lock body { overflow: hidden; }
+html.nss-lock #ht-ctc-chat { display: none !important; }
 
 /* Top bar */
 .nss-topbar { background: var(--nss-ink); color: #cfcfcf; font-size: 13px; line-height: 1; }
@@ -926,7 +927,7 @@ html.nss-lock, html.nss-lock body { overflow: hidden; }
 .nss-footer__bottom { border-top: 1px solid var(--nss-line); }
 .nss-footer__bottom-in { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; min-height: 60px; padding-top: 12px; padding-bottom: 12px; }
 .nss-footer__bottom p { margin: 0; font-size: 13px; color: var(--nss-muted); }
-.nss-footer__pay { height: 24px; width: auto; }
+.nss-footer__pay { height: 34px; width: auto; padding: 6px 12px; border-radius: 8px; background: var(--nss-ink); box-sizing: border-box; }
 
 @media (min-width: 768px) {
     .nss-footer__col summary { pointer-events: none; }
