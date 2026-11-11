@@ -268,11 +268,164 @@ function nss_pp_buybox() {
 }
 
 /* =====================================================
-   2. MOBILE STICKY BAR
+   2. ACTIONS - Add to cart / Buy now / Enquiry popup
+   Replaces the theme's stacked Add to Cart, "Get best deal on
+   WhatsApp" button and inline Fluent Form. The existing Fluent
+   Form (entries, notifications, WhatsApp redirect) is moved into
+   a popup, not replaced.
+   ===================================================== */
+function nss_pp_can_buy( $c ) {
+    $p = $c['product'];
+    return 'service' !== $c['type']
+        && $p->is_type( 'simple' )
+        && $p->is_purchasable()
+        && $p->is_in_stock()
+        && $c['price'] > 0;
+}
+
+function nss_pp_buy_now_url( $c ) {
+    return add_query_arg( 'nss_buy_now', $c['product']->get_id(), get_permalink( $c['product']->get_id() ) );
+}
+
+/* Buy now: add one unit if it is not already in the cart, go to checkout. */
+add_action( 'template_redirect', 'nss_pp_buy_now', 5 );
+function nss_pp_buy_now() {
+    if ( empty( $_GET['nss_buy_now'] ) || ! function_exists( 'WC' ) || ! WC()->cart ) return;
+    $id      = absint( $_GET['nss_buy_now'] );
+    $product = wc_get_product( $id );
+    if ( ! $product || ! $product->is_type( 'simple' ) || ! $product->is_purchasable() || ! $product->is_in_stock() ) return;
+    $in_cart = false;
+    foreach ( WC()->cart->get_cart() as $item ) {
+        if ( (int) $item['product_id'] === $id ) { $in_cart = true; break; }
+    }
+    if ( ! $in_cart ) WC()->cart->add_to_cart( $id, 1 );
+    nocache_headers();
+    wp_safe_redirect( wc_get_checkout_url() );
+    exit;
+}
+
+function nss_pp_modal_copy( $c ) {
+    if ( 'service' === $c['type'] ) {
+        return array( 'Book your repair', 'Tell us the problem and your city. We\'ll confirm the price and arrange pickup or a branch visit.', 'Book repair' );
+    }
+    if ( 'refurb' === $c['type'] ) {
+        return array( 'Ask about this laptop', 'Ask about condition, battery health, upgrades or delivery. We\'ll reply on WhatsApp.', 'Ask a question' );
+    }
+    return array( 'Get the best price', 'Share your laptop model and city. We\'ll confirm the price and that it fits, on WhatsApp.', 'Get best price' );
+}
+
+function nss_pp_actions() {
+    $c = nss_pp_ctx();
+    if ( ! $c ) return;
+    $buy   = nss_pp_can_buy( $c );
+    $copy  = nss_pp_modal_copy( $c );
+    $id    = $c['product']->get_id();
+    ?>
+    <div class="nss-actions nss-actions--<?php echo esc_attr( $c['type'] ); ?>" id="nss-actions" data-buy="<?php echo $buy ? '1' : '0'; ?>" hidden>
+        <?php if ( $buy ) : ?>
+        <div class="nss-actions__row">
+            <a href="<?php echo esc_url( add_query_arg( 'add-to-cart', $id, get_permalink( $id ) ) ); ?>" data-quantity="1" data-product_id="<?php echo (int) $id; ?>" class="nss-act nss-act--cart add_to_cart_button ajax_add_to_cart" rel="nofollow">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+                Add to cart
+            </a>
+            <a href="<?php echo esc_url( nss_pp_buy_now_url( $c ) ); ?>" class="nss-act nss-act--buy" rel="nofollow">Buy now</a>
+        </div>
+        <button type="button" class="nss-act nss-act--enquire" data-nss-open="enquiry"><?php echo nss_pp_wa_svg( 18 ); ?> <?php echo esc_html( $copy[2] ); ?> on WhatsApp</button>
+        <?php elseif ( 'service' === $c['type'] ) : ?>
+        <div class="nss-actions__row">
+            <button type="button" class="nss-act nss-act--wa" data-nss-open="enquiry"><?php echo nss_pp_wa_svg( 18 ); ?> Book repair</button>
+            <a href="<?php echo esc_attr( $c['tel'] ); ?>" class="nss-act nss-act--ghost"><?php echo nss_pp_icon( 'phone' ); ?> Call us</a>
+        </div>
+        <?php else : ?>
+        <button type="button" class="nss-act nss-act--wa" data-nss-open="enquiry"><?php echo nss_pp_wa_svg( 18 ); ?> <?php echo esc_html( $copy[2] ); ?> on WhatsApp</button>
+        <?php endif; ?>
+        <p class="nss-actions__note"><?php echo nss_pp_icon( 'shield' ); ?> Secure checkout &middot; Cash on Delivery available</p>
+    </div>
+
+    <div class="nss-modal" id="nss-enquiry" role="dialog" aria-modal="true" aria-labelledby="nss-enquiry-title" hidden>
+        <div class="nss-modal__overlay" data-nss-close></div>
+        <div class="nss-modal__box" role="document">
+            <button type="button" class="nss-modal__close" data-nss-close aria-label="Close">&times;</button>
+            <p class="nss-modal__eyebrow"><?php echo esc_html( $c['name'] ); ?></p>
+            <h2 class="nss-modal__title" id="nss-enquiry-title"><?php echo esc_html( $copy[0] ); ?></h2>
+            <p class="nss-modal__sub"><?php echo esc_html( $copy[1] ); ?></p>
+            <div class="nss-modal__form" id="nss-enquiry-slot"></div>
+            <p class="nss-modal__alt">Prefer to chat directly? <a href="<?php echo esc_url( $c['wa'] ); ?>" target="_blank" rel="noopener">Open WhatsApp</a> or call <a href="<?php echo esc_attr( $c['tel'] ); ?>"><?php echo esc_html( nss_pp_facts()['phone_display'] ); ?></a></p>
+        </div>
+    </div>
+    <?php
+}
+
+function nss_pp_actions_script() {
+    $c = nss_pp_ctx();
+    if ( ! $c ) return;
+    ?>
+    <script>
+    (function(){
+        var actions = document.getElementById('nss-actions');
+        var modal   = document.getElementById('nss-enquiry');
+        var slot    = document.getElementById('nss-enquiry-slot');
+        if (!actions || !modal) return;
+        var scope = document.querySelector('.elementor-location-single.product') || document;
+        function widget(type){ return scope.querySelector('.elementor-widget-' + type); }
+
+        /* 1. Move the existing Fluent Form into the popup */
+        var form = scope.querySelector('.frm-fluent-form');
+        var formWidget = form ? (form.closest('.elementor-widget') || form.parentNode) : null;
+        if (form) {
+            slot.appendChild(form.closest('.fluentform') || form);
+            if (formWidget) formWidget.classList.add('nss-hide');
+        }
+
+        /* 2. Put our action block where the theme's Add to Cart was */
+        var atcWidget = widget('kitify-addtocart');
+        var anchor = atcWidget || (formWidget && formWidget.parentNode ? formWidget : null);
+        if (!anchor) { actions.hidden = false; return; }
+        anchor.parentNode.insertBefore(actions, anchor);
+        actions.hidden = false;
+        if (actions.getAttribute('data-buy') === '1' || <?php echo 'service' === $c['type'] ? 'true' : 'false'; ?>) {
+            if (atcWidget) atcWidget.classList.add('nss-hide');
+        }
+        /* Theme's "Get best deal on WhatsApp" button: replaced by our enquiry button */
+        scope.querySelectorAll('.elementor-widget-kitify-button').forEach(function(w){
+            if (/whatsapp/i.test(w.textContent) && w.closest('.elementor-element') === w) w.classList.add('nss-hide');
+        });
+
+        /* 3. Popup open / close */
+        var lastFocus = null;
+        function open(){
+            if (!form) { var wa = <?php echo wp_json_encode( $c['wa'] ); ?>; window.open(wa, '_blank'); return; }
+            lastFocus = document.activeElement;
+            modal.hidden = false;
+            document.documentElement.classList.add('nss-modal-open');
+            var q = modal.querySelector('textarea');
+            if (q && !q.value) q.value = <?php echo wp_json_encode( 'Hi, I am interested in: ' . $c['name'] . '. ' ); ?>;
+            setTimeout(function(){ (q || modal.querySelector('button')).focus(); }, 50);
+        }
+        function close(){
+            modal.hidden = true;
+            document.documentElement.classList.remove('nss-modal-open');
+            if (lastFocus) lastFocus.focus();
+        }
+        document.addEventListener('click', function(e){
+            var t = e.target.closest('[data-nss-open]');
+            if (t) { e.preventDefault(); open(); return; }
+            if (e.target.closest('[data-nss-close]')) { e.preventDefault(); close(); }
+        });
+        document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !modal.hidden) close(); });
+        window.nssOpenEnquiry = open;
+    })();
+    </script>
+    <?php
+}
+
+/* =====================================================
+   2b. MOBILE STICKY BAR
    ===================================================== */
 function nss_sticky_cta_mobile() {
     $c = nss_pp_ctx();
     if ( ! $c ) return;
+    $buy = nss_pp_can_buy( $c );
     ?>
     <div class="nss-sticky-mobile" id="nssStickyBar" aria-label="Quick actions">
         <?php if ( $c['price'] > 0 ) : ?>
@@ -282,24 +435,20 @@ function nss_sticky_cta_mobile() {
         </div>
         <?php endif; ?>
         <?php if ( 'service' === $c['type'] ) : ?>
-        <a href="<?php echo esc_url( $c['wa'] ); ?>" class="nss-sticky-btn nss-sticky-btn--wa" target="_blank" rel="noopener"><?php echo nss_pp_wa_svg( 18 ); ?> Book repair</a>
+        <button type="button" class="nss-sticky-btn nss-sticky-btn--wa" data-nss-open="enquiry"><?php echo nss_pp_wa_svg( 18 ); ?> Book repair</button>
         <a href="<?php echo esc_attr( $c['tel'] ); ?>" class="nss-sticky-btn nss-sticky-btn--icon" aria-label="Call NSS"><?php echo nss_pp_icon( 'phone' ); ?></a>
+        <?php elseif ( $buy ) : ?>
+        <a href="<?php echo esc_url( nss_pp_buy_now_url( $c ) ); ?>" class="nss-sticky-btn nss-sticky-btn--cart" rel="nofollow">Buy now</a>
+        <button type="button" class="nss-sticky-btn nss-sticky-btn--icon nss-sticky-btn--waicon" data-nss-open="enquiry" aria-label="Ask on WhatsApp"><?php echo nss_pp_wa_svg( 20 ); ?></button>
         <?php else : ?>
-        <a href="#" class="nss-sticky-btn nss-sticky-btn--cart" id="nssStickyCart">Add to cart</a>
-        <a href="<?php echo esc_url( $c['wa'] ); ?>" class="nss-sticky-btn nss-sticky-btn--icon nss-sticky-btn--waicon" target="_blank" rel="noopener" aria-label="Ask on WhatsApp"><?php echo nss_pp_wa_svg( 20 ); ?></a>
+        <button type="button" class="nss-sticky-btn nss-sticky-btn--wa" data-nss-open="enquiry"><?php echo nss_pp_wa_svg( 18 ); ?> Get best price</button>
         <?php endif; ?>
     </div>
     <script>
     (function(){
         var bar = document.getElementById('nssStickyBar');
         if (!bar) return;
-        var cart = document.getElementById('nssStickyCart');
-        if (cart) cart.addEventListener('click', function(e){
-            e.preventDefault();
-            var b = document.querySelector('.single_add_to_cart_button, .add_to_cart_button');
-            if (b) { b.click(); } else { window.scrollTo({top:0,behavior:'smooth'}); }
-        });
-        var target = document.querySelector('.single_add_to_cart_button, .add_to_cart_button, .nss-buybox');
+        var target = document.getElementById('nss-actions') || document.querySelector('.nss-buybox');
         if (!target || !('IntersectionObserver' in window)) { bar.classList.add('nss-sticky--visible'); document.body.classList.add('nss-sticky-on'); return; }
         new IntersectionObserver(function(e){
             var show = !e[0].isIntersecting && e[0].boundingClientRect.top < 0;
@@ -667,6 +816,8 @@ function nss_pp_footer() {
     })();
     </script>
     <?php endif;
+    nss_pp_actions();
+    nss_pp_actions_script();
     nss_sticky_cta_mobile();
 }
 
