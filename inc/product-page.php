@@ -367,7 +367,7 @@ function nss_pp_actions_script() {
         var slot    = document.getElementById('nss-enquiry-slot');
         if (!actions || !modal) return;
         var scope = document.querySelector('.elementor-location-single.product') || document;
-        function widget(type){ return scope.querySelector('.elementor-widget-' + type); }
+        function widget(type){ return scope.querySelector('[data-widget_type^="' + type + '."], .elementor-widget-' + type); }
 
         /* 1. Move the existing Fluent Form into the popup */
         var form = scope.querySelector('.frm-fluent-form');
@@ -387,8 +387,8 @@ function nss_pp_actions_script() {
             if (atcWidget) atcWidget.classList.add('nss-hide');
         }
         /* Theme's "Get best deal on WhatsApp" button: replaced by our enquiry button */
-        scope.querySelectorAll('.elementor-widget-kitify-button').forEach(function(w){
-            if (/whatsapp/i.test(w.textContent) && w.closest('.elementor-element') === w) w.classList.add('nss-hide');
+        scope.querySelectorAll('[data-widget_type^="kitify-button."], [data-widget_type^="button."]').forEach(function(w){
+            if (/whatsapp/i.test(w.textContent) && !w.contains(actions)) w.classList.add('nss-hide');
         });
 
         /* 3. Popup open / close */
