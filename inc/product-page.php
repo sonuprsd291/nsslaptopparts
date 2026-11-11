@@ -723,11 +723,9 @@ function nss_pp_summary_filter( $desc ) {
 }
 
 /* Below-summary content */
-add_action( 'woocommerce_after_single_product_summary', 'nss_pp_content_action', 5 );
-add_action( 'woocommerce_after_single_product', 'nss_pp_content_action', 5 );
-function nss_pp_content_action() {
-    if ( nss_pp_in_main_product() && nss_pp_claim( 'content' ) ) echo nss_pp_content_html();
-}
+/* The Elementor/Kitify single-product template fires the after-product
+ * hooks before the product markup, so the content block is always output
+ * in wp_footer and moved below the product tabs by the script there. */
 
 /* Footer: sticky bar + fallback placement */
 add_action( 'wp_footer', 'nss_pp_footer', 5 );
@@ -748,8 +746,15 @@ function nss_pp_footer() {
         }
         var con = document.getElementById('nss-pp-content-fb');
         if (con) {
-            var t = q('.woocommerce-tabs') || q('.related.products') || q('.product .summary');
-            if (t) { t.classList.contains('summary') ? t.parentNode.parentNode.appendChild(con) : t.parentNode.insertBefore(con, t); }
+            var root = q('.elementor-location-single.product') || q('div.product.type-product');
+            var tabs = q('[data-widget_type^="kitify-wooproduct-datatabs"]') || q('.woocommerce-tabs');
+            var rel  = q('[data-widget_type^="kitify-wooproducts"]') || q('.related.products');
+            function topChild(el){ while (el && root && el.parentNode !== root) el = el.parentNode; return el; }
+            var afterEl = tabs && root ? topChild(tabs) : null;
+            var beforeEl = !afterEl && rel && root ? topChild(rel) : null;
+            if (afterEl) afterEl.parentNode.insertBefore(con, afterEl.nextSibling);
+            else if (beforeEl) beforeEl.parentNode.insertBefore(con, beforeEl);
+            else if (root) root.appendChild(con);
         }
     })();
     </script>
