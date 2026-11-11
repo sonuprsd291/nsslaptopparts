@@ -355,7 +355,7 @@ function nss_render_service_content( $name, $brand, $part, $price_fmt ) {
         <!-- ── SECTION 2: Price Guide ── -->
         <section class="nss-section nss-section--alt" id="nss-price-guide">
             <div class="nss-section-wrap">
-                <h2 class="nss-h2"><?php echo esc_html( "$bc $pc" ); ?> Cost in India — 2025 Price Guide</h2>
+                <h2 class="nss-h2"><?php echo esc_html( "$bc $pc" ); ?> Cost in India — <?php echo esc_html( date( "Y" ) ); ?> Price Guide</h2>
                 <p class="nss-lead">The cost of <?php echo esc_html( "$bc $part" ); ?> repair depends on your exact laptop model, the severity of the fault, and part availability. Here's a realistic guide:</p>
                 <div class="nss-price-table-wrap">
                     <table class="nss-price-table">
