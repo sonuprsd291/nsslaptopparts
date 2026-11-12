@@ -13,3 +13,11 @@ ob_end_flush();          /* runs nss_hf_inject into the outer buffer */
 $out = ob_get_clean();
 if ( substr_count( $out, 'id="nss-header"' ) !== 1 || substr_count( $out, 'class="nss-footer"' ) !== 1 || false === strpos( $out, '<p>content</p>' ) ) { fwrite( STDERR, "FAIL: header/footer injection under a real output buffer\n" ); exit( 1 ); }
 echo "PASS: header/footer injection under a real output buffer\n";
+
+/* WhatsApp number rewrite: WhatsApp contexts change, call number does not. */
+$in  = 'wa.me/919560998071?t=1 | wa.me\/919560998071 | api.whatsapp.com/send?phone=919560998071 | {"number":"919560998071"} | {&quot;number&quot;:&quot;919560998071&quot;} | https://wa.link/jxvct6 | tel:+919560998071 | +91 95609 98071';
+$out = nss_hf_rewrite_whatsapp( $in );
+if ( substr_count( $out, '919711308884' ) !== 6 || false === strpos( $out, 'tel:+919560998071' ) || false === strpos( $out, '+91 95609 98071' ) ) {
+    fwrite( STDERR, "FAIL: WhatsApp number rewrite\n" . $out . "\n" ); exit( 1 );
+}
+echo "PASS: WhatsApp number rewrite\n";

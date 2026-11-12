@@ -32,7 +32,7 @@ function nss_pp_facts() {
     return array(
         'phone_display' => '+91 95609 98071',
         'phone_tel'     => '+919560998071',
-        'wa'            => '919560998071',
+        'wa'            => '919711308884',
         'since'         => 2018,
         'customers'     => '50,000+',
         'rating'        => '4.8',

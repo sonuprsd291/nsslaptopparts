@@ -50,7 +50,7 @@ function nss_hf_cart_count_html() {
 
 function nss_hf_facts() {
     $f = function_exists( 'nss_pp_facts' ) ? nss_pp_facts() : array(
-        'phone_display' => '+91 95609 98071', 'phone_tel' => '+919560998071', 'wa' => '919560998071',
+        'phone_display' => '+91 95609 98071', 'phone_tel' => '+919560998071', 'wa' => '919711308884',
         'since' => 2018, 'customers' => '50,000+', 'rating' => '4.8', 'reviews' => '4,000+', 'cities' => array(),
     );
     $f['email']   = 'support@nsslaptopparts.in';
@@ -411,10 +411,48 @@ function nss_hf_buffer_start() {
 
 function nss_hf_inject( $html ) {
     try {
+        $html = nss_hf_rewrite_whatsapp( $html );
         return nss_hf_inject_parts( $html );
     } catch ( Throwable $e ) {
         return $html;
     }
+}
+
+/*
+ * One WhatsApp number for the whole site. Rewrites WhatsApp links and the
+ * Click to Chat plugin's number wherever they appear in the page (Elementor
+ * content, plugins, theme). Only WhatsApp contexts are touched: tel: links
+ * and the displayed call number are left alone.
+ */
+function nss_hf_whatsapp_numbers() {
+    return array(
+        'new' => '919711308884',
+        'old' => array( '919560998071' ),
+        'short_links' => array( 'https://wa.link/jxvct6' ),
+    );
+}
+function nss_hf_rewrite_whatsapp( $html ) {
+    if ( ! is_string( $html ) || '' === $html ) return $html;
+    $n   = nss_hf_whatsapp_numbers();
+    $new = $n['new'];
+    foreach ( $n['old'] as $old ) {
+        $local = substr( $old, 2 ); /* without country code */
+        $patterns = array(
+            /* wa.me/919560998071, wa.me/+919560998071, JSON-escaped wa.me\/ */
+            '#(wa\.me(?:\\\\)?/)\+?(?:91)?' . $local . '#i',
+            /* api.whatsapp.com/send?phone=..., whatsapp://send?phone=..., web.whatsapp.com */
+            '#((?:api|web)\.whatsapp\.com(?:\\\\)?/send(?:(?:\\\\)?/)?\?phone=|whatsapp://send\?phone=)\+?(?:91)?' . $local . '#i',
+            /* Click to Chat plugin: "number":"919560998071" (raw and HTML-encoded) */
+            '#("number"\s*:\s*")\+?(?:91)?' . $local . '"#',
+            '#(&quot;number&quot;\s*:\s*&quot;)\+?(?:91)?' . $local . '&quot;#',
+        );
+        $replacements = array( '${1}' . $new, '${1}' . $new, '${1}' . $new . '"', '${1}' . $new . '&quot;' );
+        $html = preg_replace( $patterns, $replacements, $html );
+    }
+    foreach ( $n['short_links'] as $link ) {
+        $html = str_replace( $link, 'https://wa.me/' . $new, $html );
+    }
+    return $html;
 }
 
 function nss_hf_inject_parts( $html ) {

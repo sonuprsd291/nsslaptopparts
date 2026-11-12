@@ -89,7 +89,7 @@ foreach ( $faq['mainEntity'] as $item ) {
     check( str_contains( $html, esc_html( $item['name'] ) ) && str_contains( $html, esc_html( $item['acceptedAnswer']['text'] ) ), 'FAQ markup matches visible question and answer' );
 }
 $page = output_of( 'nss_keyword_content_section' ) . output_of( 'nss_pp_buybox' );
-check( str_contains( $page, 'wa.me/919560998071' ), 'Service page offers a WhatsApp booking without a cart button' );
+check( str_contains( $page, 'wa.me/919711308884' ), 'Service page offers a WhatsApp booking without a cart button' );
 check( ! preg_match( '/3-month|24.48|10\\+ years|10,000\\+|within 2 hours/i', $page ), 'No unverified claims in product copy' );
 check( str_contains( $page, 'You save &#8377;1,000 (17%)' ), 'Saving uses the real regular price' );
 check( ! str_contains( $page, 'warranty</span>' ), 'Warranty line hidden when no warranty is set' );
