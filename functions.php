@@ -32,6 +32,7 @@ require_once get_stylesheet_directory() . '/inc/product-page.php';
 require_once get_stylesheet_directory() . '/inc/redirects.php';
 require_once get_stylesheet_directory() . '/inc/header-footer.php';
 require_once get_stylesheet_directory() . '/inc/repair-cost.php';
+require_once get_stylesheet_directory() . '/inc/category-pages.php';
 
 /* Trust badges, booking box and the "Repair Enquiry & FAQs" tab were
  * replaced by the v3 buy box and content in inc/product-page.php. */

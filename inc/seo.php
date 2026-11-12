@@ -106,6 +106,7 @@ function nss_generate_meta_desc() {
     }
     if ( nss_is_product_category() ) {
         $term = get_queried_object();
+        if ( function_exists( 'nss_cat_in_tree' ) && nss_cat_in_tree( $term ) ) return nss_cat_auto_description( $term );
         return 'Shop ' . $term->name . ' at NSS Laptop Parts. Genuine parts for all major laptop brands. Fast India-wide delivery.';
     }
     if ( nss_is_shop() ) {
