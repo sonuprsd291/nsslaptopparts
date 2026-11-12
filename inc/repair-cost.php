@@ -345,8 +345,12 @@ function nss_rc_render_faq( $key, $rows, $range ) {
             if ( $r['price'] > 0 && ( $cheap['price'] <= 0 || $r['price'] < $cheap['price'] ) ) $cheap = $r;
             if ( $r['price'] > $dear['price'] ) $dear = $r;
         }
+        $from = html_entity_decode( nss_rc_money( $range[0] ) );
+        $span = $range[1] > $range[0]
+            ? 'start from ' . $from . ' (' . strtolower( $cheap['label'] ) . ') and go up to ' . html_entity_decode( nss_rc_money( $range[1] ) ) . ' (' . strtolower( $dear['label'] ) . ')'
+            : 'start from ' . $from;
         $faqs[] = array( 'q' => 'How much does ' . $label . ' laptop repair cost?',
-            'a' => 'Common ' . $label . ' laptop repairs at NSS start from ' . html_entity_decode( nss_rc_money( $range[0] ) ) . ' (' . strtolower( $cheap['label'] ) . ') and go up to ' . html_entity_decode( nss_rc_money( $range[1] ) ) . ' (' . strtolower( $dear['label'] ) . '). The final price depends on your exact model and the part needed, and is confirmed before any work starts.' );
+            'a' => 'Common ' . $label . ' laptop repairs at NSS ' . $span . '. The final price depends on your exact model and the part needed, and is confirmed before any work starts.' );
     } else {
         $faqs[] = array( 'q' => 'How much does ' . $label . ' laptop repair cost?',
             'a' => 'It depends on your model and the fault. Send your ' . $label . ' model number and the problem on WhatsApp or call ' . $f['phone_display'] . ', and we will share the price before any work starts.' );

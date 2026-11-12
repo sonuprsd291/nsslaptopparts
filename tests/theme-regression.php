@@ -29,6 +29,7 @@ class WC_Product {
     function get_meta( $key ) { return $GLOBALS['test_warranty'] ?? ''; }
 }
 function add_action( ...$args ) {}
+function add_shortcode( ...$args ) {}
 function add_filter( ...$args ) {}
 function is_product() { return $GLOBALS['product_page']; }
 function is_front_page() { return $GLOBALS['front_page']; }
@@ -124,3 +125,4 @@ $shop_page = false;
 $org = output_of( 'nss_schema_website_org' );
 check( str_contains( $org, '9560998071' ) && str_contains( $org, 'New Delhi' ) && ! str_contains( $org, '9999999999' ), 'Business schema matches published contact details' );
 echo "All regression checks passed.\n";
+check( 'Touchpad' === nss_pp_service_label( 'HP Laptop Touchpad Cost', 'HP' ), 'Brand removal is whole-word (HP does not eat touchpad)' );

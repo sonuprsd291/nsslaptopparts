@@ -75,7 +75,8 @@ function nss_pp_is_cost( $product ) {
 /* "HP Laptop Power (Button, Jack & IC) Cost" -> "Power (Button, Jack & IC)" */
 function nss_pp_service_label( $name, $brand ) {
     $label = $name;
-    if ( $brand ) $label = str_ireplace( $brand, '', $label );
+    /* Whole-word only: "HP" must not eat the "hp" in "Touchpad". */
+    if ( $brand ) $label = preg_replace( '/\b' . preg_quote( $brand, '/' ) . '\b/i', '', $label );
     $label = preg_replace( '/\b(laptop|replacement|repair|service|cost|price)\b/i', '', $label );
     $label = trim( preg_replace( '/\s+/', ' ', $label ), " -/" );
     return '' !== $label ? $label : 'Repair';
