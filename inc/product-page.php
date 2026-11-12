@@ -314,6 +314,29 @@ function nss_pp_modal_copy( $c ) {
     return array( 'Get the best price', 'Share your laptop model and city. We\'ll confirm the price and that it fits, on WhatsApp.', 'Get best price' );
 }
 
+/* Enquiry form: Gravity Form 1 (as requested). Falls back to the theme's
+ * Fluent Form if Gravity Forms or form 1 is unavailable. */
+function nss_pp_gf_id() {
+    return 1;
+}
+function nss_pp_gf_available() {
+    if ( ! class_exists( 'GFAPI' ) || ! function_exists( 'gravity_form' ) ) return false;
+    $form = GFAPI::get_form( nss_pp_gf_id() );
+    return $form && ! empty( $form['is_active'] ) && empty( $form['is_trash'] );
+}
+add_action( 'wp_enqueue_scripts', 'nss_pp_gf_enqueue', 20 );
+function nss_pp_gf_enqueue() {
+    if ( nss_is_product() && function_exists( 'gravity_form_enqueue_scripts' ) && nss_pp_gf_available() ) {
+        gravity_form_enqueue_scripts( nss_pp_gf_id(), true );
+    }
+}
+function nss_pp_gf_html() {
+    if ( ! nss_pp_gf_available() ) return '';
+    /* id, title, description, display inactive, field values, AJAX, tabindex, echo */
+    $html = gravity_form( nss_pp_gf_id(), false, false, false, null, true, 0, false );
+    return is_string( $html ) ? $html : '';
+}
+
 function nss_pp_actions() {
     $c = nss_pp_ctx();
     if ( ! $c ) return;
@@ -349,7 +372,8 @@ function nss_pp_actions() {
             <p class="nss-modal__eyebrow"><?php echo esc_html( $c['name'] ); ?></p>
             <h2 class="nss-modal__title" id="nss-enquiry-title"><?php echo esc_html( $copy[0] ); ?></h2>
             <p class="nss-modal__sub"><?php echo esc_html( $copy[1] ); ?></p>
-            <div class="nss-modal__form" id="nss-enquiry-slot"></div>
+            <?php $nss_gf = nss_pp_gf_html(); ?>
+            <div class="nss-modal__form" id="nss-enquiry-slot" data-source="<?php echo $nss_gf ? 'gf' : 'ff'; ?>"><?php echo $nss_gf; // Gravity Forms output is already escaped ?></div>
             <p class="nss-modal__alt">Prefer to chat directly? <a href="<?php echo esc_url( $c['wa'] ); ?>" target="_blank" rel="noopener">Open WhatsApp</a> or call <a href="<?php echo esc_attr( $c['tel'] ); ?>"><?php echo esc_html( nss_pp_facts()['phone_display'] ); ?></a></p>
         </div>
     </div>
@@ -370,13 +394,17 @@ function nss_pp_actions_script() {
         var scope = document.querySelector('.elementor-location-single.product') || document;
         function widget(type){ return scope.querySelector('[data-widget_type^="' + type + '."], .elementor-widget-' + type); }
 
-        /* 1. Move the existing Fluent Form into the popup */
-        var form = scope.querySelector('.frm-fluent-form');
-        var formWidget = form ? (form.closest('.elementor-widget') || form.parentNode) : null;
-        if (form) {
-            slot.appendChild(form.closest('.fluentform') || form);
-            if (formWidget) formWidget.classList.add('nss-hide');
+        /* 1. Popup form: Gravity Form 1 is rendered into the slot server-side.
+              The theme's inline Fluent Form is hidden; it is only moved into
+              the popup as a fallback when Gravity Forms is unavailable. */
+        var ff = scope.querySelector('.frm-fluent-form');
+        var formWidget = ff ? (ff.closest('.elementor-widget') || ff.parentNode) : null;
+        var form = slot.querySelector('form');
+        if (!form && ff) {
+            slot.appendChild(ff.closest('.fluentform') || ff);
+            form = ff;
         }
+        if (formWidget) formWidget.classList.add('nss-hide');
 
         /* 2. Put our action block where the theme's Add to Cart was */
         var atcWidget = widget('kitify-addtocart');

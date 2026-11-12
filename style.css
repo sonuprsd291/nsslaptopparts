@@ -4,7 +4,7 @@
  Description:  NSS Laptop Parts child theme - SEO, schema & UX enhancements
  Author:       NSS Laptop Service Center
  Template:     miniture
- Version:      3.3.1
+ Version:      3.4.0
  Text Domain:  nss-laptop-parts
 */
 
@@ -255,6 +255,57 @@ html.nss-modal-open #ht-ctc-chat { display: none !important; }
     font-weight: 700 !important;
 }
 .nss-modal .ff-btn-submit:hover { background: var(--nss-wa-dark) !important; }
+
+/* Gravity Forms inside the popup */
+.nss-modal .gform_wrapper { margin: 0 !important; --gf-ctrl-border-color: #d9d9d9; --gf-ctrl-radius: 8px; --gf-color-primary: var(--nss-wa); }
+.nss-modal .gform_wrapper .gform_heading { display: none; }
+.nss-modal .gform_wrapper .gform_fields { row-gap: 14px !important; }
+.nss-modal .gform_wrapper .gfield_label,
+.nss-modal .gform_wrapper legend.gfield_label { margin-bottom: 6px !important; font-size: 14px !important; font-weight: 600 !important; color: var(--nss-ink) !important; }
+.nss-modal .gform_wrapper .gfield_required { color: var(--nss-red) !important; }
+.nss-modal .gform_wrapper input[type="text"],
+.nss-modal .gform_wrapper input[type="tel"],
+.nss-modal .gform_wrapper input[type="email"],
+.nss-modal .gform_wrapper input[type="number"],
+.nss-modal .gform_wrapper select,
+.nss-modal .gform_wrapper textarea {
+    width: 100% !important;
+    min-height: 48px;
+    padding: 12px 14px !important;
+    border: 1px solid #d9d9d9 !important;
+    border-radius: 8px !important;
+    background: #fff !important;
+    font-size: 15px !important;
+    line-height: 1.4;
+    box-shadow: none !important;
+}
+.nss-modal .gform_wrapper textarea { min-height: 88px !important; height: 88px; resize: vertical; }
+.nss-modal .gform_wrapper input:focus,
+.nss-modal .gform_wrapper select:focus,
+.nss-modal .gform_wrapper textarea:focus { border-color: var(--nss-wa) !important; box-shadow: 0 0 0 3px rgba(31,170,83,.15) !important; outline: none !important; }
+.nss-modal .gform_wrapper .gfield_description,
+.nss-modal .gform_wrapper .gform_validation_errors,
+.nss-modal .gform_wrapper .validation_message { font-size: 13px !important; }
+.nss-modal .gform_wrapper .gform_footer,
+.nss-modal .gform_wrapper .gform_page_footer { margin: 6px 0 0 !important; padding: 0 !important; }
+.nss-modal .gform_wrapper .gform_footer input[type="submit"],
+.nss-modal .gform_wrapper .gform_footer button,
+.nss-modal .gform_wrapper .gform_button {
+    width: 100% !important;
+    min-height: 52px;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    background: var(--nss-wa) !important;
+    color: #fff !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+}
+.nss-modal .gform_wrapper .gform_footer input[type="submit"]:hover,
+.nss-modal .gform_wrapper .gform_button:hover { background: var(--nss-wa-dark) !important; }
+.nss-modal .gform_confirmation_message { padding: 16px; border-radius: 10px; background: #ecfdf3; color: var(--nss-ok); font-weight: 600; }
+.nss-modal .gform_ajax_spinner { margin-left: 8px; }
 
 @media (max-width: 600px) {
     .nss-modal { align-items: flex-end; padding: 0; }
