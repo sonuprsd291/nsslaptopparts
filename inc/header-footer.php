@@ -99,12 +99,7 @@ function nss_hf_menu() {
             array( 't' => 'By configuration', 'u' => $h( '/laptop-refurbished-by-configuration/' ) ),
             array( 't' => 'All refurbished laptops', 'u' => $h( '/refurbished-laptops/' ) ),
         ) ),
-        array( 't' => 'Repair Cost', 'u' => '', 'c' => array(
-            array( 't' => 'HP laptop repair cost', 'u' => $h( '/hp-laptop-repair-cost/' ) ),
-            array( 't' => 'Dell laptop repair cost', 'u' => $h( '/dell-laptop-repair-cost/' ) ),
-            array( 't' => 'Lenovo laptop repair cost', 'u' => $h( '/lenovo-laptop-repair-cost/' ) ),
-            array( 't' => 'Microsoft Surface repair cost', 'u' => $h( '/microsoft-surface-repair-cost/' ) ),
-        ) ),
+        array( 't' => 'Repair Cost', 'u' => $h( '/laptop-repair-cost/' ), 'c' => nss_hf_repair_menu() ),
         array( 't' => 'Locations', 'u' => '', 'c' => array(
             array( 't' => 'Laptop repair in Delhi NCR', 'u' => $h( '/laptop-repair-in-delhi-ncr/' ) ),
             array( 't' => 'Laptop repair in Mumbai', 'u' => $h( '/laptop-repair-in-mumbai/' ) ),
@@ -115,6 +110,17 @@ function nss_hf_menu() {
         array( 't' => 'About', 'u' => $h( '/about-us/' ) ),
         array( 't' => 'Contact', 'u' => $h( '/contact-us/' ) ),
     );
+}
+
+function nss_hf_repair_menu() {
+    $items = array();
+    if ( function_exists( 'nss_rc_brands' ) ) {
+        foreach ( nss_rc_brands() as $key => $b ) {
+            $items[] = array( 't' => nss_rc_title( $key ), 'u' => nss_rc_url( $key ) );
+        }
+    }
+    $items[] = array( 't' => 'All brands', 'u' => home_url( '/laptop-repair-cost/' ) );
+    return $items;
 }
 
 function nss_hf_svg( $name, $size = 20 ) {
@@ -287,6 +293,15 @@ function nss_hf_header_html() {
 /* =====================================================
    FOOTER
    ===================================================== */
+function nss_hf_footer_repair_links() {
+    $links = array();
+    if ( function_exists( 'nss_rc_brands' ) ) {
+        foreach ( nss_rc_brands() as $key => $b ) $links[ $b['label'] . ' repair cost' ] = nss_rc_url( $key );
+    }
+    $links['All brands'] = home_url( '/laptop-repair-cost/' );
+    return $links;
+}
+
 function nss_hf_footer_html() {
     $f   = nss_hf_facts();
     $tel = 'tel:' . $f['phone_tel'];
@@ -300,16 +315,7 @@ function nss_hf_footer_html() {
             'Motherboards'        => $h( '/laptop-motherboards/' ),
             'Refurbished laptops' => $h( '/refurbished-laptops/' ),
         ),
-        'Repair' => array(
-            'HP repair cost'        => $h( '/hp-laptop-repair-cost/' ),
-            'Dell repair cost'      => $h( '/dell-laptop-repair-cost/' ),
-            'Lenovo repair cost'    => $h( '/lenovo-laptop-repair-cost/' ),
-            'Surface repair cost'   => $h( '/microsoft-surface-repair-cost/' ),
-            'Repair in Delhi NCR'   => $h( '/laptop-repair-in-delhi-ncr/' ),
-            'Repair in Mumbai'      => $h( '/laptop-repair-in-mumbai/' ),
-            'Repair in Bangalore'   => $h( '/laptop-repair-in-bangalore/' ),
-            'Repair in Pune'        => $h( '/laptop-repair-in-pune/' ),
-        ),
+        'Repair cost' => nss_hf_footer_repair_links(),
         'Help' => array(
             'Contact us'             => $h( '/contact-us/' ),
             'About NSS'              => $h( '/about-us/' ),
@@ -361,6 +367,13 @@ function nss_hf_footer_html() {
                     <li><?php echo nss_hf_svg( 'mail', 18 ); ?><a href="mailto:<?php echo esc_attr( $f['email'] ); ?>"><?php echo esc_html( $f['email'] ); ?></a></li>
                     <li><?php echo nss_hf_svg( 'pin', 18 ); ?><a href="<?php echo esc_url( 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode( 'NSS Laptop Parts, ' . $f['address'] ) ); ?>" target="_blank" rel="noopener"><?php echo esc_html( $f['address'] ); ?></a></li>
                 </ul>
+                <p class="nss-footer__h nss-footer__h--sub">Service centres</p>
+                <p class="nss-footer__cities">
+                    <a href="<?php echo esc_url( $h( '/laptop-repair-in-delhi-ncr/' ) ); ?>">Delhi NCR</a> &middot;
+                    <a href="<?php echo esc_url( $h( '/laptop-repair-in-mumbai/' ) ); ?>">Mumbai</a> &middot;
+                    <a href="<?php echo esc_url( $h( '/laptop-repair-in-bangalore/' ) ); ?>">Bangalore</a> &middot;
+                    <a href="<?php echo esc_url( $h( '/laptop-repair-in-pune/' ) ); ?>">Pune</a>
+                </p>
             </div>
         </div>
     </div>
