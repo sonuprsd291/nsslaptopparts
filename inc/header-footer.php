@@ -51,7 +51,7 @@ function nss_hf_cart_count_html() {
 function nss_hf_facts() {
     $f = function_exists( 'nss_pp_facts' ) ? nss_pp_facts() : array(
         'phone_display' => '+91 95609 98071', 'phone_tel' => '+919560998071', 'wa' => '919711308884',
-        'since' => 2018, 'customers' => '50,000+', 'rating' => '4.8', 'reviews' => '4,000+', 'cities' => array(),
+        'since' => 2012, 'customers' => '50,000+', 'rating' => '4.8', 'reviews' => '4,000+', 'cities' => array(),
     );
     $f['email']   = 'support@nsslaptopparts.in';
     $f['address'] = 'A 357, Gulab Bagh, Uttam Nagar, Near Nawada Metro Station Gate No 3, New Delhi 110059';

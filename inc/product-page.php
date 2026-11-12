@@ -26,14 +26,14 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
 /* =====================================================
    BUSINESS FACTS - single source of truth
-   Confirmed by NSS on 2026-11-11. Edit here only.
+   Confirmed by NSS on 2026-11-11 (founding year 2012 confirmed 2026-11-12). Edit here only.
    ===================================================== */
 function nss_pp_facts() {
     return array(
         'phone_display' => '+91 95609 98071',
         'phone_tel'     => '+919560998071',
         'wa'            => '919711308884',
-        'since'         => 2018,
+        'since'         => 2012,
         'customers'     => '50,000+',
         'rating'        => '4.8',
         'reviews'       => '4,000+',
