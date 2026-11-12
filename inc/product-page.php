@@ -306,12 +306,12 @@ function nss_pp_buy_now() {
 
 function nss_pp_modal_copy( $c ) {
     if ( 'service' === $c['type'] ) {
-        return array( 'Book your repair', 'Tell us the problem and your city. We\'ll confirm the price and arrange pickup or a branch visit.', 'Book repair' );
+        return array( 'Book your repair', 'Leave your details and the problem. We\'ll call you back to confirm the price and arrange pickup or a branch visit.', 'Book repair' );
     }
     if ( 'refurb' === $c['type'] ) {
-        return array( 'Ask about this laptop', 'Ask about condition, battery health, upgrades or delivery. We\'ll reply on WhatsApp.', 'Ask a question' );
+        return array( 'Ask about this laptop', 'Leave your details and your question about condition, battery, upgrades or delivery. We\'ll get back to you shortly.', 'Ask a question' );
     }
-    return array( 'Get the best price', 'Share your laptop model and city. We\'ll confirm the price and that it fits, on WhatsApp.', 'Get best price' );
+    return array( 'Get the best price', 'Leave your details and laptop model. We\'ll call you back with the best price and confirm it fits.', 'Get best price' );
 }
 
 /* Enquiry form: Gravity Form 1 (as requested). Falls back to the theme's
@@ -330,10 +330,15 @@ function nss_pp_gf_enqueue() {
         gravity_form_enqueue_scripts( nss_pp_gf_id(), true );
     }
 }
+function nss_pp_gf_submit_label( $button ) {
+    return preg_replace( "/value='[^']*'|value=\"[^\"]*\"/", "value='Request a call back'", $button, 1 );
+}
 function nss_pp_gf_html() {
     if ( ! nss_pp_gf_available() ) return '';
     /* id, title, description, display inactive, field values, AJAX, tabindex, echo */
+    add_filter( 'gform_submit_button_' . nss_pp_gf_id(), 'nss_pp_gf_submit_label' );
     $html = gravity_form( nss_pp_gf_id(), false, false, false, null, true, 0, false );
+    remove_filter( 'gform_submit_button_' . nss_pp_gf_id(), 'nss_pp_gf_submit_label' );
     return is_string( $html ) ? $html : '';
 }
 
@@ -353,14 +358,14 @@ function nss_pp_actions() {
             </a>
             <a href="<?php echo esc_url( nss_pp_buy_now_url( $c ) ); ?>" class="nss-act nss-act--buy" rel="nofollow">Buy now</a>
         </div>
-        <button type="button" class="nss-act nss-act--enquire" data-nss-open="enquiry"><?php echo nss_pp_wa_svg( 18 ); ?> <?php echo esc_html( $copy[2] ); ?> on WhatsApp</button>
+        <button type="button" class="nss-act nss-act--enquire" data-nss-open="enquiry"><?php echo nss_pp_icon( 'quote' ); ?> <?php echo esc_html( $copy[2] ); ?></button>
         <?php elseif ( 'service' === $c['type'] ) : ?>
         <div class="nss-actions__row">
             <button type="button" class="nss-act nss-act--wa" data-nss-open="enquiry"><?php echo nss_pp_wa_svg( 18 ); ?> Book repair</button>
             <a href="<?php echo esc_attr( $c['tel'] ); ?>" class="nss-act nss-act--ghost"><?php echo nss_pp_icon( 'phone' ); ?> Call us</a>
         </div>
         <?php else : ?>
-        <button type="button" class="nss-act nss-act--wa" data-nss-open="enquiry"><?php echo nss_pp_wa_svg( 18 ); ?> <?php echo esc_html( $copy[2] ); ?> on WhatsApp</button>
+        <button type="button" class="nss-act nss-act--wa" data-nss-open="enquiry"><?php echo nss_pp_icon( 'quote' ); ?> <?php echo esc_html( $copy[2] ); ?></button>
         <?php endif; ?>
         <p class="nss-actions__note"><?php echo nss_pp_icon( 'shield' ); ?> Secure checkout &middot; Cash on Delivery available</p>
     </div>
@@ -429,7 +434,7 @@ function nss_pp_actions_script() {
             document.documentElement.classList.add('nss-modal-open');
             var q = modal.querySelector('textarea');
             if (q && !q.value) q.value = <?php echo wp_json_encode( ( 'service' === $c['type'] ? 'Hi, I need: ' : 'Hi, I am interested in: ' ) . $c['name'] . '. My laptop model: ' ); ?>;
-            setTimeout(function(){ (q || modal.querySelector('button')).focus(); }, 50);
+            setTimeout(function(){ var first = modal.querySelector('form input:not([type=hidden]):not([type=submit]), form textarea'); (first || q || modal.querySelector('button')).focus(); }, 50);
         }
         function close(){
             modal.hidden = true;
