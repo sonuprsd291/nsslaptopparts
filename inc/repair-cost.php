@@ -111,11 +111,34 @@ function nss_rc_create_pages() {
         if ( is_wp_error( $id ) ) continue;
         update_post_meta( $id, 'rank_math_title', $title . ' in India %sep% %sitename%' );
         update_post_meta( $id, 'rank_math_description', 'hub' === $key
-            ? 'Laptop repair prices for HP, Dell, Lenovo, Asus, Acer, MacBook, Surface and MSI. Doorstep pickup in Delhi NCR, Mumbai, Bangalore and Pune. Call or WhatsApp NSS.'
-            : $label . ' laptop repair prices for battery, screen, keyboard, motherboard, charging and more. Doorstep pickup in Delhi NCR, Mumbai, Bangalore and Pune. Call or WhatsApp NSS.' );
+            ? 'Laptop repair prices for HP, Dell, Lenovo, Asus, Acer, MacBook, Surface and MSI. Doorstep pickup in ' . nss_rc_city_phrase() . '. Call or WhatsApp NSS.'
+            : $label . ' laptop repair prices for battery, screen, keyboard, motherboard, charging and more. Doorstep pickup in ' . nss_rc_city_phrase() . '. Call or WhatsApp NSS.' );
     }
     update_option( 'nss_rc_pages_version', $version );
     delete_option( 'nss_rc_pages_lock' );
+}
+
+function nss_rc_city_phrase() {
+    $n = function_exists( 'nss_pp_city_count' ) ? nss_pp_city_count() : 21;
+    return $n . ' cities across India';
+}
+
+/* One-time update of the meta descriptions saved on the pages this file
+   created, after the branch list grew from 4 to 21 cities. */
+add_action( 'init', 'nss_rc_migrate_city_meta', 31 );
+function nss_rc_migrate_city_meta() {
+    if ( (int) get_option( 'nss_rc_city_meta_v', 0 ) >= 1 ) return;
+    update_option( 'nss_rc_city_meta_v', 1 );
+    $old = 'Delhi NCR, Mumbai, ' . 'Bangalore and Pune';
+    $slugs = array( nss_rc_hub_slug() );
+    foreach ( nss_rc_brands() as $b ) $slugs[] = $b['page'];
+    foreach ( $slugs as $slug ) {
+        $page = get_page_by_path( $slug, OBJECT, 'page' );
+        if ( ! $page ) continue;
+        $desc = (string) get_post_meta( $page->ID, 'rank_math_description', true );
+        if ( false === strpos( $desc, $old ) ) continue;
+        update_post_meta( $page->ID, 'rank_math_description', str_replace( $old, nss_rc_city_phrase(), $desc ) );
+    }
 }
 
 /* =====================================================
@@ -269,7 +292,7 @@ function nss_rc_render( $key ) {
                         </div>
                     </div>
                     <ul class="nss-rc-facts">
-                        <li><?php echo nss_pp_icon( 'pin' ); ?><span><strong>Doorstep pickup &amp; drop</strong> in <?php echo nss_pp_cities_links(); ?></span></li>
+                        <li><?php echo nss_pp_icon( 'pin' ); ?><span><strong>Doorstep pickup &amp; drop</strong> in <?php echo nss_pp_cities_short( true ); ?></span></li>
                         <li><?php echo nss_pp_icon( 'quote' ); ?><span><strong>Price confirmed first.</strong> Nothing is repaired without your approval.</span></li>
                         <li><?php echo nss_pp_icon( 'tool' ); ?><span><strong>Models we work on:</strong> <?php echo esc_html( $b['models'] ); ?> and more.</span></li>
                     </ul>
@@ -315,7 +338,7 @@ function nss_rc_render( $key ) {
                 <h2 class="nss-h2">How the repair works</h2>
                 <ol class="nss-steps">
                     <li><span class="nss-steps__n">1</span><strong>Tell us the problem</strong><p>WhatsApp or call with your <?php echo esc_html( $b['label'] ); ?> model and what's wrong.</p></li>
-                    <li><span class="nss-steps__n">2</span><strong>Pickup or walk in</strong><p>Doorstep pickup in <?php echo nss_pp_cities_links(); ?>, or visit your nearest branch.</p></li>
+                    <li><span class="nss-steps__n">2</span><strong>Pickup or walk in</strong><p>Doorstep pickup in <?php echo nss_pp_cities_short( true ); ?>, or visit your nearest branch.</p></li>
                     <li><span class="nss-steps__n">3</span><strong>Check and confirm price</strong><p>A technician checks the laptop and confirms the price. Nothing is repaired without your approval.</p></li>
                     <li><span class="nss-steps__n">4</span><strong>Repair and return</strong><p>We fix and test the laptop, then hand it back or drop it to you.</p></li>
                 </ol>

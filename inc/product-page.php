@@ -37,11 +37,30 @@ function nss_pp_facts() {
         'customers'     => '50,000+',
         'rating'        => '4.8',
         'reviews'       => '4,000+',
+        /* NSS branch cities (confirmed 2026-11-13). Value = city page path, or '' if none yet.
+           The first six are the ones named in short sentences. */
         'cities'        => array(
-            'Delhi NCR' => '/laptop-repair-in-delhi-ncr/',
-            'Mumbai'    => '/laptop-repair-in-mumbai/',
-            'Bangalore' => '/laptop-repair-in-bangalore/',
-            'Pune'      => '/laptop-repair-in-pune/',
+            'Delhi'         => '/laptop-repair-in-delhi-ncr/',
+            'Mumbai'        => '/laptop-repair-in-mumbai/',
+            'Bangalore'     => '/laptop-repair-in-bangalore/',
+            'Hyderabad'     => '',
+            'Chennai'       => '',
+            'Kolkata'       => '',
+            'Gurgaon'       => '',
+            'Noida'         => '',
+            'Thane'         => '',
+            'Pune'          => '/laptop-repair-in-pune/',
+            'Vadodara'      => '',
+            'Indore'        => '',
+            'Bhopal'        => '',
+            'Lucknow'       => '',
+            'Jaipur'        => '',
+            'Kota'          => '',
+            'Visakhapatnam' => '',
+            'Dehradun'      => '',
+            'Bhubaneswar'   => '',
+            'Prayagraj'     => '',
+            'Patna'         => '',
         ),
     );
 }
@@ -102,19 +121,38 @@ function nss_pp_wa( $msg ) {
     return 'https://wa.me/' . $f['wa'] . '?text=' . rawurlencode( $msg );
 }
 
+function nss_pp_city_count() {
+    return count( nss_pp_facts()['cities'] );
+}
+
+/* Full list, plain text: "Delhi, Mumbai, ... and Patna" (FAQ answers). */
 function nss_pp_cities_text() {
     $c = array_keys( nss_pp_facts()['cities'] );
     $last = array_pop( $c );
     return implode( ', ', $c ) . ' and ' . $last;
 }
 
-function nss_pp_cities_links() {
+/* Full list with links where a city page exists. */
+function nss_pp_cities_links( $sep = ', ' ) {
     $out = array();
     foreach ( nss_pp_facts()['cities'] as $city => $path ) {
-        $out[] = '<a href="' . esc_url( home_url( $path ) ) . '">' . esc_html( $city ) . '</a>';
+        $out[] = $path ? '<a href="' . esc_url( home_url( $path ) ) . '">' . esc_html( $city ) . '</a>' : esc_html( $city );
     }
+    if ( ', ' !== $sep ) return implode( $sep, $out );
     $last = array_pop( $out );
     return implode( ', ', $out ) . ' and ' . $last;
+}
+
+/* Short form for one-liners: "21 cities including Delhi, Mumbai, ... and Kolkata". */
+function nss_pp_cities_short( $links = false ) {
+    $cities = nss_pp_facts()['cities'];
+    $top = array_slice( $cities, 0, 6, true );
+    $out = array();
+    foreach ( $top as $city => $path ) {
+        $out[] = ( $links && $path ) ? '<a href="' . esc_url( home_url( $path ) ) . '">' . esc_html( $city ) . '</a>' : ( $links ? esc_html( $city ) : $city );
+    }
+    $last = array_pop( $out );
+    return count( $cities ) . ' cities including ' . implode( ', ', $out ) . ' and ' . $last;
 }
 
 function nss_pp_icon( $name ) {
@@ -234,7 +272,7 @@ function nss_pp_buybox() {
 
         <ul class="nss-keyfacts">
         <?php if ( 'service' === $c['type'] ) : ?>
-            <li><?php echo nss_pp_icon( 'pin' ); ?><span>Doorstep pickup &amp; drop in <?php echo esc_html( nss_pp_cities_text() ); ?></span></li>
+            <li><?php echo nss_pp_icon( 'pin' ); ?><span>Doorstep pickup &amp; drop in <?php echo (int) nss_pp_city_count(); ?> cities across India</span></li>
             <li><?php echo nss_pp_icon( 'quote' ); ?><span>Price confirmed before repair starts</span></li>
             <?php if ( $c['warranty'] ) : ?>
             <li><?php echo nss_pp_icon( 'shield' ); ?><span><?php echo esc_html( $c['warranty'] ); ?> warranty</span></li>
@@ -590,7 +628,7 @@ function nss_render_service_content( $c ) {
             <h2 class="nss-h2">How the repair works</h2>
             <ol class="nss-steps">
                 <li><span class="nss-steps__n">1</span><strong>Tell us the problem</strong><p>WhatsApp or call with your laptop model and what's wrong.</p></li>
-                <li><span class="nss-steps__n">2</span><strong>Pickup or walk in</strong><p>Doorstep pickup in <?php echo nss_pp_cities_links(); ?>, or visit your nearest branch.</p></li>
+                <li><span class="nss-steps__n">2</span><strong>Pickup or walk in</strong><p>Doorstep pickup in <?php echo nss_pp_cities_short( true ); ?>, or visit your nearest branch.</p></li>
                 <li><span class="nss-steps__n">3</span><strong>Check and confirm price</strong><p>A technician checks the laptop and confirms the price. Nothing is repaired without your approval.</p></li>
                 <li><span class="nss-steps__n">4</span><strong>Repair and return</strong><p>We fix and test the laptop, then hand it back or drop it to you.</p></li>
             </ol>
@@ -628,7 +666,7 @@ function nss_render_parts_content( $c ) {
                 </ul>
                 <div class="nss-card__foot">
                     <?php echo nss_pp_icon( 'tool' ); ?>
-                    <p><strong>Need it fitted?</strong> NSS repairs laptops at branches in <?php echo nss_pp_cities_links(); ?>. Ask us about installation when you order.</p>
+                    <p><strong>Need it fitted?</strong> NSS repairs laptops at branches in <?php echo nss_pp_cities_short( true ); ?>. Ask us about installation when you order.</p>
                 </div>
             </aside>
         </div>
@@ -679,7 +717,7 @@ function nss_render_why_nss() {
                 <div class="nss-stat"><strong><?php echo esc_html( $f['rating'] ); ?><span class="nss-stat__star"><?php echo nss_pp_icon( 'star' ); ?></span></strong><span>Google rating from <?php echo esc_html( $f['reviews'] ); ?> reviews</span></div>
                 <div class="nss-stat"><strong><?php echo esc_html( $f['customers'] ); ?></strong><span>customers served</span></div>
                 <div class="nss-stat"><strong><?php echo (int) $f['since']; ?></strong><span>repairing laptops since</span></div>
-                <div class="nss-stat"><strong><?php echo count( $f['cities'] ); ?> cities</strong><span><?php echo nss_pp_cities_links(); ?></span></div>
+                <div class="nss-stat"><strong><?php echo count( $f['cities'] ); ?> cities</strong><span>branches across India</span></div>
             </div>
         </div>
     </section>

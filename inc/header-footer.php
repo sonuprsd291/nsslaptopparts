@@ -367,13 +367,10 @@ function nss_hf_footer_html() {
                     <li><?php echo nss_hf_svg( 'mail', 18 ); ?><a href="mailto:<?php echo esc_attr( $f['email'] ); ?>"><?php echo esc_html( $f['email'] ); ?></a></li>
                     <li><?php echo nss_hf_svg( 'pin', 18 ); ?><a href="<?php echo esc_url( 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode( 'NSS Laptop Parts, ' . $f['address'] ) ); ?>" target="_blank" rel="noopener"><?php echo esc_html( $f['address'] ); ?></a></li>
                 </ul>
-                <p class="nss-footer__h nss-footer__h--sub">Service centres</p>
-                <p class="nss-footer__cities">
-                    <a href="<?php echo esc_url( $h( '/laptop-repair-in-delhi-ncr/' ) ); ?>">Delhi NCR</a> &middot;
-                    <a href="<?php echo esc_url( $h( '/laptop-repair-in-mumbai/' ) ); ?>">Mumbai</a> &middot;
-                    <a href="<?php echo esc_url( $h( '/laptop-repair-in-bangalore/' ) ); ?>">Bangalore</a> &middot;
-                    <a href="<?php echo esc_url( $h( '/laptop-repair-in-pune/' ) ); ?>">Pune</a>
-                </p>
+                <?php if ( function_exists( 'nss_pp_cities_links' ) ) : ?>
+                <p class="nss-footer__h nss-footer__h--sub">Our branches (<?php echo (int) nss_pp_city_count(); ?> cities)</p>
+                <p class="nss-footer__cities"><?php echo nss_pp_cities_links( ' &middot; ' ); ?></p>
+                <?php endif; ?>
             </div>
         </div>
     </div>

@@ -72,11 +72,9 @@ function nss_schema_website_org() {
             'priceRange'  => '₹₹',
             'currenciesAccepted' => 'INR',
             'paymentAccepted'    => 'Cash, Credit Card, UPI',
-            'areaServed'  => array(
-                array( '@type' => 'City', 'name' => 'Pune' ),
-                array( '@type' => 'City', 'name' => 'Mumbai' ),
-                array( '@type' => 'City', 'name' => 'Bangalore' ),
-            ),
+            'areaServed'  => array_map( function ( $city ) {
+                return array( '@type' => 'City', 'name' => $city );
+            }, function_exists( 'nss_pp_facts' ) ? array_keys( nss_pp_facts()['cities'] ) : array( 'Delhi', 'Mumbai', 'Bangalore', 'Pune' ) ),
         ),
     );
 
