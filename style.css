@@ -4,7 +4,7 @@
  Description:  NSS Laptop Parts child theme - SEO, schema & UX enhancements
  Author:       NSS Laptop Service Center
  Template:     miniture
- Version:      3.6.0
+ Version:      3.7.0
  Text Domain:  nss-laptop-parts
 */
 
@@ -1260,4 +1260,37 @@ html.nss-lock #ht-ctc-chat { display: none !important; }
     .nss-cat-help { padding: 14px; }
     .nss-cat-usp { gap: 6px 14px; }
     .nss-cat-usp li { font-size: 13px; }
+}
+
+/* =====================================================
+   SERVICE CENTRES PAGE (inc/service-centres.php)
+   ===================================================== */
+.nss-sc .nss-cat-chips a span { color: var(--nss-muted); font-weight: 400; }
+.nss-sc-region { margin-bottom: 44px; scroll-margin-top: 140px; }
+.nss-sc-region:last-child { margin-bottom: 0; }
+.nss-sc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.nss-sc-card { display: flex; flex-direction: column; gap: 14px; padding: 22px; border: 1px solid var(--nss-line); border-radius: 14px; background: #fff; scroll-margin-top: 140px; }
+.nss-sc-card:target { border-color: var(--nss-red); box-shadow: 0 0 0 3px rgba(220,44,47,.12); }
+.nss-sc-card header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.nss-sc-card h3 { margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--nss-ink); }
+.nss-sc-tag { flex: 0 0 auto; padding: 3px 10px; border-radius: 999px; background: #fdecec; color: var(--nss-red); font-size: 12px; font-weight: 700; }
+.nss-sc-addr { display: flex; gap: 10px; margin: 0; font-size: 14px; line-height: 1.55; }
+.nss-sc-addr .nss-ic { color: var(--nss-red); margin-top: 2px; }
+.nss-sc-addr small { display: block; margin-top: 4px; color: var(--nss-muted); font-size: 13px; }
+.nss-sc-hours { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 12px; border-radius: 10px; background: var(--nss-tint); font-size: 13px; }
+.nss-sc-hours strong { color: var(--nss-ink); }
+.nss-sc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
+.nss-sc-actions .nss-btn { min-height: 44px; padding: 8px 10px; font-size: 14px; }
+.nss-sc-more { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.nss-sc-more p { margin: 0 0 14px; }
+.nss-sc-cities { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.nss-sc-cities li { margin: 0; padding: 7px 14px; border: 1px solid var(--nss-line); border-radius: 999px; background: #fff; font-size: 14px; font-weight: 600; color: var(--nss-ink); }
+.nss-sc-cities small { font-weight: 400; color: var(--nss-muted); }
+.nss-footer__h--sub a { color: inherit !important; }
+@media (max-width: 1024px) {
+    .nss-sc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .nss-sc-more { grid-template-columns: 1fr; gap: 28px; }
+}
+@media (max-width: 600px) {
+    .nss-sc-grid { grid-template-columns: 1fr; }
 }

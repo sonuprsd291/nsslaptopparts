@@ -100,7 +100,8 @@ function nss_hf_menu() {
             array( 't' => 'All refurbished laptops', 'u' => $h( '/refurbished-laptops/' ) ),
         ) ),
         array( 't' => 'Repair Cost', 'u' => $h( '/laptop-repair-cost/' ), 'c' => nss_hf_repair_menu() ),
-        array( 't' => 'Locations', 'u' => '', 'c' => array(
+        array( 't' => 'Locations', 'u' => $h( '/laptop-service-centres/' ), 'c' => array(
+            array( 't' => 'All NSS service centres', 'u' => $h( '/laptop-service-centres/' ) ),
             array( 't' => 'Laptop repair in Delhi NCR', 'u' => $h( '/laptop-repair-in-delhi-ncr/' ) ),
             array( 't' => 'Laptop repair in Mumbai', 'u' => $h( '/laptop-repair-in-mumbai/' ) ),
             array( 't' => 'Laptop repair in Bangalore', 'u' => $h( '/laptop-repair-in-bangalore/' ) ),
@@ -367,9 +368,17 @@ function nss_hf_footer_html() {
                     <li><?php echo nss_hf_svg( 'mail', 18 ); ?><a href="mailto:<?php echo esc_attr( $f['email'] ); ?>"><?php echo esc_html( $f['email'] ); ?></a></li>
                     <li><?php echo nss_hf_svg( 'pin', 18 ); ?><a href="<?php echo esc_url( 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode( 'NSS Laptop Parts, ' . $f['address'] ) ); ?>" target="_blank" rel="noopener"><?php echo esc_html( $f['address'] ); ?></a></li>
                 </ul>
-                <?php if ( function_exists( 'nss_pp_cities_links' ) ) : ?>
-                <p class="nss-footer__h nss-footer__h--sub">Our branches (<?php echo (int) nss_pp_city_count(); ?> cities)</p>
-                <p class="nss-footer__cities"><?php echo nss_pp_cities_links( ' &middot; ' ); ?></p>
+                <?php if ( function_exists( 'nss_sc_centres' ) ) : ?>
+                <p class="nss-footer__h nss-footer__h--sub"><a href="<?php echo esc_url( nss_sc_url() ); ?>">NSS service centres (<?php echo (int) nss_sc_count(); ?>)</a></p>
+                <p class="nss-footer__cities"><?php
+                    $nss_sc_links = array();
+                    foreach ( nss_sc_centres() as $nss_k => $nss_c ) {
+                        $nss_sc_links[] = '<a href="' . esc_url( nss_sc_url( $nss_k ) ) . '">' . esc_html( 'Mumbai' === $nss_c['city'] ? 'Mumbai (' . $nss_c['area'] . ')' : $nss_c['city'] ) . '</a>';
+                    }
+                    echo implode( ' &middot; ', $nss_sc_links );
+                ?></p>
+                <p class="nss-footer__h nss-footer__h--sub">Partner service</p>
+                <p class="nss-footer__cities"><?php echo esc_html( implode( ' · ', nss_sc_partner_cities() ) ); ?></p>
                 <?php endif; ?>
             </div>
         </div>

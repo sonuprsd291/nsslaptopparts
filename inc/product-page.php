@@ -37,25 +37,25 @@ function nss_pp_facts() {
         'customers'     => '50,000+',
         'rating'        => '4.8',
         'reviews'       => '4,000+',
-        /* NSS branch cities (confirmed 2026-11-13). Value = city page path, or '' if none yet.
-           The first six are the ones named in short sentences. */
+        /* All cities NSS serves: cities with an NSS service centre first, then
+           partner cities (see inc/service-centres.php). Value = city page path or ''. */
         'cities'        => array(
             'Delhi'         => '/laptop-repair-in-delhi-ncr/',
-            'Mumbai'        => '/laptop-repair-in-mumbai/',
-            'Bangalore'     => '/laptop-repair-in-bangalore/',
-            'Hyderabad'     => '',
-            'Chennai'       => '',
-            'Kolkata'       => '',
-            'Gurgaon'       => '',
+            'Gurugram'      => '',
             'Noida'         => '',
+            'Mumbai'        => '/laptop-repair-in-mumbai/',
             'Thane'         => '',
             'Pune'          => '/laptop-repair-in-pune/',
             'Vadodara'      => '',
             'Indore'        => '',
-            'Bhopal'        => '',
-            'Lucknow'       => '',
+            'Bangalore'     => '/laptop-repair-in-bangalore/',
+            'Hyderabad'     => '',
+            'Chennai'       => '',
+            'Kolkata'       => '',
             'Jaipur'        => '',
             'Kota'          => '',
+            'Lucknow'       => '',
+            'Bhopal'        => '',
             'Visakhapatnam' => '',
             'Dehradun'      => '',
             'Bhubaneswar'   => '',
@@ -272,7 +272,7 @@ function nss_pp_buybox() {
 
         <ul class="nss-keyfacts">
         <?php if ( 'service' === $c['type'] ) : ?>
-            <li><?php echo nss_pp_icon( 'pin' ); ?><span>Doorstep pickup &amp; drop in <?php echo (int) nss_pp_city_count(); ?> cities across India</span></li>
+            <li><?php echo nss_pp_icon( 'pin' ); ?><span>Doorstep pickup &amp; drop, or walk in at <?php echo (int) nss_sc_count(); ?> NSS service centres</span></li>
             <li><?php echo nss_pp_icon( 'quote' ); ?><span>Price confirmed before repair starts</span></li>
             <?php if ( $c['warranty'] ) : ?>
             <li><?php echo nss_pp_icon( 'shield' ); ?><span><?php echo esc_html( $c['warranty'] ); ?> warranty</span></li>
@@ -628,7 +628,7 @@ function nss_render_service_content( $c ) {
             <h2 class="nss-h2">How the repair works</h2>
             <ol class="nss-steps">
                 <li><span class="nss-steps__n">1</span><strong>Tell us the problem</strong><p>WhatsApp or call with your laptop model and what's wrong.</p></li>
-                <li><span class="nss-steps__n">2</span><strong>Pickup or walk in</strong><p>Doorstep pickup in <?php echo nss_pp_cities_short( true ); ?>, or visit your nearest branch.</p></li>
+                <li><span class="nss-steps__n">2</span><strong>Pickup or walk in</strong><p>Book doorstep pickup, or walk in at one of our <?php echo nss_sc_link(); ?> in <?php echo esc_html( nss_sc_regions_text() ); ?>.</p></li>
                 <li><span class="nss-steps__n">3</span><strong>Check and confirm price</strong><p>A technician checks the laptop and confirms the price. Nothing is repaired without your approval.</p></li>
                 <li><span class="nss-steps__n">4</span><strong>Repair and return</strong><p>We fix and test the laptop, then hand it back or drop it to you.</p></li>
             </ol>
@@ -666,7 +666,7 @@ function nss_render_parts_content( $c ) {
                 </ul>
                 <div class="nss-card__foot">
                     <?php echo nss_pp_icon( 'tool' ); ?>
-                    <p><strong>Need it fitted?</strong> NSS repairs laptops at branches in <?php echo nss_pp_cities_short( true ); ?>. Ask us about installation when you order.</p>
+                    <p><strong>Need it fitted?</strong> NSS has <?php echo nss_sc_link(); ?> in <?php echo esc_html( nss_sc_regions_text() ); ?>, plus partner centres in <?php echo count( nss_sc_partner_cities() ); ?> more cities. Ask us about installation when you order.</p>
                 </div>
             </aside>
         </div>
@@ -717,7 +717,7 @@ function nss_render_why_nss() {
                 <div class="nss-stat"><strong><?php echo esc_html( $f['rating'] ); ?><span class="nss-stat__star"><?php echo nss_pp_icon( 'star' ); ?></span></strong><span>Google rating from <?php echo esc_html( $f['reviews'] ); ?> reviews</span></div>
                 <div class="nss-stat"><strong><?php echo esc_html( $f['customers'] ); ?></strong><span>customers served</span></div>
                 <div class="nss-stat"><strong><?php echo (int) $f['since']; ?></strong><span>repairing laptops since</span></div>
-                <div class="nss-stat"><strong><?php echo count( $f['cities'] ); ?> cities</strong><span>branches across India</span></div>
+                <div class="nss-stat"><strong><?php echo (int) nss_sc_count(); ?> centres</strong><span><?php echo nss_sc_link( 'NSS service centres' ); ?>, plus partners in <?php echo count( nss_sc_partner_cities() ); ?> more cities</span></div>
             </div>
         </div>
     </section>

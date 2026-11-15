@@ -65,7 +65,7 @@ function nss_cat_defaults() {
             'faqs' => array_merge( array(
                 array( 'q' => 'How do I know a part will fit my laptop?', 'a' => 'Send your laptop model number (from the sticker under the laptop) on WhatsApp and we will confirm the right part before you order.' ),
             ), $common_faq, array(
-                array( 'q' => 'Can you fit the part for me?', 'a' => 'Yes. NSS repairs laptops at branches in ' . ( function_exists( 'nss_pp_cities_short' ) ? nss_pp_cities_short() : 'cities across India' ) . '. Ask us about installation when you order.' ),
+                array( 'q' => 'Can you fit the part for me?', 'a' => ( function_exists( 'nss_sc_count' ) ? 'Yes. NSS has ' . nss_sc_count() . ' service centres in ' . nss_sc_regions_text() . ', plus partner centres in ' . count( nss_sc_partner_cities() ) . ' more cities.' : 'Yes.' ) . ' Ask us about installation when you order.' ),
             ) ),
         ),
         'laptop-screens' => array(

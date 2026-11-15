@@ -68,6 +68,12 @@ function nss_schema_website_org() {
                     'opens'     => '10:00',
                     'closes'    => '19:00',
                 ),
+                array(
+                    '@type'     => 'OpeningHoursSpecification',
+                    'dayOfWeek' => array( 'Sunday' ),
+                    'opens'     => '11:00',
+                    'closes'    => '17:00',
+                ),
             ),
             'priceRange'  => '₹₹',
             'currenciesAccepted' => 'INR',

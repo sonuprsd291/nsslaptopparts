@@ -47,7 +47,7 @@ function nss_service_faqs( $product ) {
         array( 'q' => 'How do I book the repair?',
             'a' => 'Send your laptop model and the problem on WhatsApp or call ' . $phone . '. We will arrange a pickup or you can visit your nearest NSS branch.' ),
         array( 'q' => 'Do you offer doorstep pickup?',
-            'a' => 'Yes. We offer doorstep pickup and drop in ' . $cities . '.' ),
+            'a' => function_exists( 'nss_sc_pickup_answer' ) ? nss_sc_pickup_answer() : 'Yes. We offer doorstep pickup and drop in ' . $cities . '.' ),
         array( 'q' => 'How long will the repair take?',
             'a' => 'It depends on the fault and whether the part is in stock. We tell you the expected time when we confirm your price.' ),
         array( 'q' => 'Is there a warranty on the repair?',
