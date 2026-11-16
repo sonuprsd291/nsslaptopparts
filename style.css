@@ -4,7 +4,7 @@
  Description:  NSS Laptop Parts child theme - SEO, schema & UX enhancements
  Author:       NSS Laptop Service Center
  Template:     miniture
- Version:      3.9.8
+ Version:      3.9.9
  Text Domain:  nss-laptop-parts
 */
 
@@ -1617,3 +1617,4 @@ html.nss-lock #ht-ctc-chat { display: none !important; }
 .woocommerce-cart .coupon .coupon-error-notice,
 .woocommerce-cart .coupon #coupon-error-notice { order: 3; flex: 0 0 100%; position: static !important; margin: 2px 0 0 !important; padding: 0 !important; font-size: 13px; color: var(--nss-red) !important; }
 .woocommerce-cart .coupon input.has-error { border-color: var(--nss-red) !important; }
+.woocommerce-cart .cart_totals table.shop_table { display: table !important; width: 100% !important; max-width: none !important; table-layout: fixed; }
