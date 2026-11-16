@@ -220,7 +220,7 @@ function nss_cc_checkout_fields( $fields ) {
     }
     if ( isset( $fields['billing']['billing_company'] ) ) unset( $fields['billing']['billing_company'] );
     if ( isset( $fields['order']['order_comments'] ) ) {
-        $fields['order']['order_comments']['label'] = 'Laptop model or delivery note (optional)';
+        $fields['order']['order_comments']['label'] = 'Laptop model or delivery note';
         $fields['order']['order_comments']['placeholder'] = 'e.g. HP 15s-fq5007TU, or "call before delivery"';
     }
     return $fields;
@@ -273,7 +273,7 @@ function nss_cc_checkout_footer() {
                 var city = $('#billing_city');
                 if (city.length && !city.val()) city.val(po.District).trigger('change');
                 var st = $('#billing_state'), want = norm(po.State);
-                if (st.is('select') && !st.val()) {
+                if (st.is('select')) {
                     st.find('option').each(function(){
                         if (this.value && norm(this.text) === want) { st.val(this.value).trigger('change'); return false; }
                     });
