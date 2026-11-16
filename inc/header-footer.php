@@ -100,17 +100,32 @@ function nss_hf_menu() {
             array( 't' => 'All refurbished laptops', 'u' => $h( '/refurbished-laptops/' ) ),
         ) ),
         array( 't' => 'Repair Cost', 'u' => $h( '/laptop-repair-cost/' ), 'c' => nss_hf_repair_menu() ),
-        array( 't' => 'Locations', 'u' => $h( '/laptop-service-centres/' ), 'c' => array(
-            array( 't' => 'All NSS service centres', 'u' => $h( '/laptop-service-centres/' ) ),
-            array( 't' => 'Laptop repair in Delhi NCR', 'u' => $h( '/laptop-repair-in-delhi-ncr/' ) ),
-            array( 't' => 'Laptop repair in Mumbai', 'u' => $h( '/laptop-repair-in-mumbai/' ) ),
-            array( 't' => 'Laptop repair in Bangalore', 'u' => $h( '/laptop-repair-in-bangalore/' ) ),
-            array( 't' => 'Laptop repair in Pune', 'u' => $h( '/laptop-repair-in-pune/' ) ),
-        ) ),
+        array( 't' => 'Locations', 'u' => $h( '/laptop-service-centres/' ), 'wide' => true, 'c' => nss_hf_locations_menu() ),
         array( 't' => 'Shop', 'u' => $h( '/shop/' ) ),
         array( 't' => 'About', 'u' => $h( '/about-us/' ) ),
         array( 't' => 'Contact', 'u' => $h( '/contact-us/' ) ),
     );
+}
+
+/* Locations dropdown: the 9 NSS service centres, then the city repair pages. */
+function nss_hf_locations_menu() {
+    $h = 'home_url';
+    $items = array();
+    if ( function_exists( 'nss_sc_centres' ) ) {
+        $items[] = array( 'h' => 'NSS service centres' );
+        foreach ( nss_sc_centres() as $key => $c ) {
+            $label = preg_replace( '/^NSS\s+/', '', $c['name'] );
+            $label = str_replace( array( ' West', ' - Dadar', ' - Vashi', ' - Wakad' ), array( '', ' (Dadar)', ' (Vashi)', ' (Wakad)' ), $label );
+            $items[] = array( 't' => $label, 'u' => nss_sc_url( $key ) );
+        }
+        $items[] = array( 't' => 'All centres with addresses', 'u' => nss_sc_url(), 'all' => true );
+        $items[] = array( 'h' => 'Laptop repair by city' );
+    }
+    $items[] = array( 't' => 'Delhi NCR', 'u' => $h( '/laptop-repair-in-delhi-ncr/' ) );
+    $items[] = array( 't' => 'Mumbai', 'u' => $h( '/laptop-repair-in-mumbai/' ) );
+    $items[] = array( 't' => 'Pune', 'u' => $h( '/laptop-repair-in-pune/' ) );
+    $items[] = array( 't' => 'Bangalore', 'u' => $h( '/laptop-repair-in-bangalore/' ) );
+    return $items;
 }
 
 function nss_hf_repair_menu() {
@@ -223,9 +238,13 @@ function nss_hf_header_html() {
                     <button type="button" aria-haspopup="true"><?php echo esc_html( $item['t'] ); ?><?php echo nss_hf_svg( 'down', 14 ); ?></button>
                     <?php endif; ?>
                     <?php if ( $has ) : ?>
-                    <ul class="nss-sub">
+                    <ul class="nss-sub<?php echo ! empty( $item['wide'] ) ? ' nss-sub--wide' : ''; ?>">
                         <?php foreach ( $item['c'] as $sub ) : ?>
-                        <li><a href="<?php echo esc_url( $sub['u'] ); ?>"><?php echo esc_html( $sub['t'] ); ?></a></li>
+                        <?php if ( isset( $sub['h'] ) ) : ?>
+                        <li class="nss-sub__h" role="presentation"><?php echo esc_html( $sub['h'] ); ?></li>
+                        <?php else : ?>
+                        <li<?php echo ! empty( $sub['all'] ) ? ' class="nss-sub__all"' : ''; ?>><a href="<?php echo esc_url( $sub['u'] ); ?>"><?php echo esc_html( $sub['t'] ); ?></a></li>
+                        <?php endif; ?>
                         <?php endforeach; ?>
                     </ul>
                     <?php endif; ?>
@@ -251,7 +270,11 @@ function nss_hf_header_html() {
                     <summary><?php echo esc_html( $item['t'] ); ?><?php echo nss_hf_svg( 'down', 18 ); ?></summary>
                     <ul>
                         <?php foreach ( $item['c'] as $sub ) : ?>
+                        <?php if ( isset( $sub['h'] ) ) : ?>
+                        <li class="nss-drawer__h"><?php echo esc_html( $sub['h'] ); ?></li>
+                        <?php else : ?>
                         <li><a href="<?php echo esc_url( $sub['u'] ); ?>"><?php echo esc_html( $sub['t'] ); ?></a></li>
+                        <?php endif; ?>
                         <?php endforeach; ?>
                     </ul>
                 </details>
