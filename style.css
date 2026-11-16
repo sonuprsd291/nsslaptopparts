@@ -4,7 +4,7 @@
  Description:  NSS Laptop Parts child theme - SEO, schema & UX enhancements
  Author:       NSS Laptop Service Center
  Template:     miniture
- Version:      3.9.2
+ Version:      3.9.3
  Text Domain:  nss-laptop-parts
 */
 
@@ -1588,7 +1588,9 @@ html.nss-lock #ht-ctc-chat { display: none !important; }
     .nss-steps-bar li a { flex-direction: column; align-items: flex-start; gap: 4px; }
     .woocommerce-cart table.cart tr.cart_item { grid-template-columns: 72px minmax(0, 1fr); grid-template-areas: "img name" "img sub" "qty qty"; padding: 12px; }
     .woocommerce-cart table.cart td.product-thumbnail img { width: 72px !important; height: 72px !important; }
+    .woocommerce-cart table.cart.shop_table_responsive tr.cart_item td { text-align: left !important; justify-content: flex-start !important; align-items: flex-start !important; float: none !important; width: auto !important; }
     .woocommerce-cart table.cart td.product-subtotal { text-align: left !important; font-size: 15px; }
+    .woocommerce-cart table.cart td.product-name { font-size: 14px; }
     .woocommerce-cart table.cart td.actions .coupon { max-width: none; }
     .woocommerce-cart .cart_totals, .woocommerce-checkout #order_review,
     .woocommerce-checkout #customer_details .woocommerce-billing-fields,
@@ -1596,7 +1598,8 @@ html.nss-lock #ht-ctc-chat { display: none !important; }
     .woocommerce-checkout .form-row-first, .woocommerce-checkout .form-row-last { width: 100% !important; }
     .nss-cc-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 990; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--nss-line); background: #fff; box-shadow: 0 -10px 24px -18px rgba(0,0,0,.4); }
     .nss-cc-bar span { display: block; font-size: 12px; color: var(--nss-muted); }
-    .nss-cc-bar strong { font-size: 18px; font-weight: 800; color: var(--nss-ink); }
+    .nss-cc-bar strong { font-size: 18px; font-weight: 800; color: var(--nss-ink); white-space: nowrap; }
+    .nss-cc-bar strong * { white-space: nowrap; color: inherit; }
     .nss-cc-bar__btn { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 12px; background: var(--nss-red); color: #fff !important; font-size: 16px; font-weight: 800; text-decoration: none !important; }
     .woocommerce-cart { padding-bottom: 76px; }
     .woocommerce-cart .ht-ctc { bottom: 86px !important; }
