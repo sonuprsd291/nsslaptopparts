@@ -34,6 +34,8 @@ require_once get_stylesheet_directory() . '/inc/header-footer.php';
 require_once get_stylesheet_directory() . '/inc/repair-cost.php';
 require_once get_stylesheet_directory() . '/inc/category-pages.php';
 require_once get_stylesheet_directory() . '/inc/service-centres.php';
+require_once get_stylesheet_directory() . '/inc/shop-page.php';
+require_once get_stylesheet_directory() . '/inc/company-pages.php';
 
 /* Trust badges, booking box and the "Repair Enquiry & FAQs" tab were
  * replaced by the v3 buy box and content in inc/product-page.php. */

@@ -378,6 +378,41 @@ function nss_cat_admin_column_value( $out, $column, $term_id ) {
     return '<strong style="color:' . $color . '">' . $ok . '/' . count( $rows ) . '</strong>';
 }
 
+
+/* One product card. Shared by category pages and the shop page. */
+function nss_cat_card( $p, $i, $base_url ) {
+        $id      = $p->get_id();
+        $price   = (float) $p->get_price();
+        $regular = (float) $p->get_regular_price();
+        $sale    = $regular > $price && $price > 0;
+        $buy     = $p->is_type( 'simple' ) && $p->is_purchasable() && $p->is_in_stock() && $price > 0;
+        $img     = $p->get_image_id() ? wp_get_attachment_image( $p->get_image_id(), 'woocommerce_thumbnail', false, array( 'loading' => $i < 4 ? 'eager' : 'lazy', 'alt' => $p->get_name() ) ) : wc_placeholder_img( 'woocommerce_thumbnail' );
+            ?>
+                    <li class="nss-pcard" data-brand="<?php echo esc_attr( nss_cat_brand_of( $p->get_name() ) ); ?>" data-price="<?php echo esc_attr( $price ); ?>" data-name="<?php echo esc_attr( strtolower( $p->get_name() ) ); ?>" data-order="<?php echo (int) $i; ?>">
+                        <a class="nss-pcard__media" href="<?php echo esc_url( get_permalink( $id ) ); ?>" tabindex="-1" aria-hidden="true">
+                            <?php echo $img; ?>
+                            <?php if ( $sale ) : ?><span class="nss-pcard__badge">-<?php echo (int) round( ( $regular - $price ) / $regular * 100 ); ?>%</span><?php endif; ?>
+                        </a>
+                        <div class="nss-pcard__body">
+                            <h2 class="nss-pcard__title"><a href="<?php echo esc_url( get_permalink( $id ) ); ?>"><?php echo esc_html( $p->get_name() ); ?></a></h2>
+                            <p class="nss-pcard__price">
+                                <?php if ( $price > 0 ) : ?>
+                                <strong><?php echo nss_pp_money( $price ); ?></strong><?php if ( $sale ) : ?> <s><?php echo nss_pp_money( $regular ); ?></s><?php endif; ?>
+                                <?php else : ?>
+                                <strong>Price on request</strong>
+                                <?php endif; ?>
+                            </p>
+                            <p class="nss-pcard__stock<?php echo $p->is_in_stock() ? '' : ' is-out'; ?>"><?php echo $p->is_in_stock() ? 'In stock' : 'Out of stock'; ?></p>
+                            <?php if ( $buy ) : ?>
+                            <a href="<?php echo esc_url( add_query_arg( 'add-to-cart', $id, $base_url ) ); ?>" data-quantity="1" data-product_id="<?php echo (int) $id; ?>" class="nss-pcard__btn add_to_cart_button ajax_add_to_cart" rel="nofollow" aria-label="Add <?php echo esc_attr( $p->get_name() ); ?> to cart">Add to cart</a>
+                            <?php else : ?>
+                            <a href="<?php echo esc_url( get_permalink( $id ) ); ?>" class="nss-pcard__btn nss-pcard__btn--ghost">View details</a>
+                            <?php endif; ?>
+                        </div>
+                    </li>
+    <?php
+}
+
 /* =====================================================
    RENDER
    ===================================================== */
@@ -471,37 +506,7 @@ function nss_cat_render( $term ) {
 
                 <?php if ( $products ) : ?>
                 <ul class="nss-cat-grid" data-nss-grid>
-                    <?php foreach ( $products as $i => $p ) :
-                        $id      = $p->get_id();
-                        $price   = (float) $p->get_price();
-                        $regular = (float) $p->get_regular_price();
-                        $sale    = $regular > $price && $price > 0;
-                        $buy     = $p->is_type( 'simple' ) && $p->is_purchasable() && $p->is_in_stock() && $price > 0;
-                        $img     = $p->get_image_id() ? wp_get_attachment_image( $p->get_image_id(), 'woocommerce_thumbnail', false, array( 'loading' => $i < 4 ? 'eager' : 'lazy', 'alt' => $p->get_name() ) ) : wc_placeholder_img( 'woocommerce_thumbnail' );
-                        ?>
-                    <li class="nss-pcard" data-brand="<?php echo esc_attr( nss_cat_brand_of( $p->get_name() ) ); ?>" data-price="<?php echo esc_attr( $price ); ?>" data-name="<?php echo esc_attr( strtolower( $p->get_name() ) ); ?>" data-order="<?php echo (int) $i; ?>">
-                        <a class="nss-pcard__media" href="<?php echo esc_url( get_permalink( $id ) ); ?>" tabindex="-1" aria-hidden="true">
-                            <?php echo $img; ?>
-                            <?php if ( $sale ) : ?><span class="nss-pcard__badge">-<?php echo (int) round( ( $regular - $price ) / $regular * 100 ); ?>%</span><?php endif; ?>
-                        </a>
-                        <div class="nss-pcard__body">
-                            <h2 class="nss-pcard__title"><a href="<?php echo esc_url( get_permalink( $id ) ); ?>"><?php echo esc_html( $p->get_name() ); ?></a></h2>
-                            <p class="nss-pcard__price">
-                                <?php if ( $price > 0 ) : ?>
-                                <strong><?php echo nss_pp_money( $price ); ?></strong><?php if ( $sale ) : ?> <s><?php echo nss_pp_money( $regular ); ?></s><?php endif; ?>
-                                <?php else : ?>
-                                <strong>Price on request</strong>
-                                <?php endif; ?>
-                            </p>
-                            <p class="nss-pcard__stock<?php echo $p->is_in_stock() ? '' : ' is-out'; ?>"><?php echo $p->is_in_stock() ? 'In stock' : 'Out of stock'; ?></p>
-                            <?php if ( $buy ) : ?>
-                            <a href="<?php echo esc_url( add_query_arg( 'add-to-cart', $id, get_term_link( $term ) ) ); ?>" data-quantity="1" data-product_id="<?php echo (int) $id; ?>" class="nss-pcard__btn add_to_cart_button ajax_add_to_cart" rel="nofollow" aria-label="Add <?php echo esc_attr( $p->get_name() ); ?> to cart">Add to cart</a>
-                            <?php else : ?>
-                            <a href="<?php echo esc_url( get_permalink( $id ) ); ?>" class="nss-pcard__btn nss-pcard__btn--ghost">View details</a>
-                            <?php endif; ?>
-                        </div>
-                    </li>
-                    <?php endforeach; ?>
+                    <?php foreach ( $products as $i => $p ) nss_cat_card( $p, $i, get_term_link( $term ) ); ?>
                 </ul>
                 <?php else : ?>
                 <div class="nss-rc-empty">
