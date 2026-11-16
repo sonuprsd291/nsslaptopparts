@@ -4,7 +4,7 @@
  Description:  NSS Laptop Parts child theme - SEO, schema & UX enhancements
  Author:       NSS Laptop Service Center
  Template:     miniture
- Version:      3.9.5
+ Version:      3.9.6
  Text Domain:  nss-laptop-parts
 */
 
@@ -1589,9 +1589,10 @@ html.nss-lock #ht-ctc-chat { display: none !important; }
     .nss-steps-bar li a { flex-direction: column; align-items: flex-start; gap: 4px; }
     .woocommerce-cart table.cart tr.cart_item { grid-template-columns: 72px minmax(0, 1fr); grid-template-areas: "img name" "img sub" "qty qty"; padding: 12px; }
     .woocommerce-cart table.cart td.product-thumbnail img { width: 72px !important; height: 72px !important; }
-    .woocommerce-cart table.cart.shop_table_responsive tr.cart_item td, .woocommerce-cart table.cart.shop_table_responsive tr.cart_item td > a { display: block !important; text-align: left !important; }
+    .woocommerce-cart table.cart.shop_table_responsive tr.cart_item td:not(.product-price):not(.product-remove), .woocommerce-cart table.cart.shop_table_responsive tr.cart_item td > a:not(.remove) { display: block !important; text-align: left !important; }
+    .woocommerce-cart table.cart.shop_table_responsive tr.cart_item td.product-price, .woocommerce-cart table.cart.shop_table_responsive tr.cart_item td.product-remove { display: none !important; }
     .woocommerce-cart table.cart td.product-quantity .quantity { margin: 0 !important; }
-    .woocommerce-cart table.cart td.product-name a.remove { display: inline-block !important; }
+    .woocommerce-cart table.cart td.product-name a.remove { display: inline-block !important; float: none !important; }
     .woocommerce-cart table.cart.shop_table_responsive tr.cart_item td { text-align: left !important; justify-content: flex-start !important; align-items: flex-start !important; float: none !important; width: auto !important; }
     .woocommerce-cart table.cart td.product-subtotal { text-align: left !important; font-size: 15px; }
     .woocommerce-cart table.cart td.product-name { font-size: 14px; }
