@@ -109,11 +109,13 @@ add_filter( 'rank_math/sitemap/entry', 'nss_seo_sitemap_entry', 20, 3 );
 function nss_seo_sitemap_entry( $url, $type, $object ) {
     if ( 'post' === $type && is_object( $object ) ) {
         if ( isset( $object->post_type ) && 'elementor-hf' === $object->post_type ) return false;
-        if ( isset( $object->post_name ) && 'wishlist' === $object->post_name ) return false;
+        if ( isset( $object->post_name ) && in_array( $object->post_name, array( 'wishlist', 'cart', 'checkout', 'my-account' ), true ) ) return false;
         if ( isset( $object->post_name ) && isset( $object->post_type ) && 'product' === $object->post_type
             && isset( nss_seo_duplicate_products()[ $object->post_name ] ) ) return false;
     }
     if ( 'term' === $type && is_object( $object ) && ! empty( $object->slug ) && isset( $object->taxonomy ) && 'product_cat' === $object->taxonomy ) {
+        /* Slugs with a special hyphen do not open (404) until renamed */
+        if ( false !== stripos( $object->slug, '%e2%80%9' ) ) return false;
         $p = get_page_by_path( $object->slug, OBJECT, 'product' );
         if ( $p && 'publish' === $p->post_status ) return false;
     }

@@ -205,7 +205,7 @@ function nss_generate_meta_desc() {
 add_filter( 'rank_math/frontend/title', 'nss_fix_title', 20 );
 function nss_fix_title( $title ) {
     if ( is_front_page() && ( $title === 'Home - NSS Laptop Parts' || $title === 'Home' ) ) {
-        return 'NSS Laptop Parts — Buy Genuine Laptop Spare Parts Online India';
+        return 'Buy Genuine Laptop Parts Online in India | NSS Laptop Parts';
     }
     return $title;
 }
