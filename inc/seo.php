@@ -90,7 +90,25 @@ function nss_fix_meta_description( $desc ) {
     if ( preg_match( '/<[a-z][\s\S]*>/i', $desc ) ) {
         $desc = wp_strip_all_tags( $desc );
     }
-    return $desc;
+    return nss_meta_fit( $desc );
+}
+
+/* Google shows about 155-160 characters. Keep whole sentences that fit;
+   otherwise cut at a word. */
+function nss_meta_fit( $desc, $max = 158 ) {
+    $desc = trim( preg_replace( '/\s+/', ' ', (string) $desc ) );
+    $len  = function_exists( 'mb_strlen' ) ? mb_strlen( $desc ) : strlen( $desc );
+    if ( $len <= $max ) return $desc;
+    $out = '';
+    foreach ( preg_split( '/(?<=[.!?])\s+/', $desc ) as $sentence ) {
+        $try = '' === $out ? $sentence : $out . ' ' . $sentence;
+        if ( ( function_exists( 'mb_strlen' ) ? mb_strlen( $try ) : strlen( $try ) ) > $max ) break;
+        $out = $try;
+    }
+    if ( ( function_exists( 'mb_strlen' ) ? mb_strlen( $out ) : strlen( $out ) ) >= 90 ) return $out;
+    $cut = function_exists( 'mb_substr' ) ? mb_substr( $desc, 0, $max - 1 ) : substr( $desc, 0, $max - 1 );
+    $sp  = strrpos( $cut, ' ' );
+    return rtrim( $sp ? substr( $cut, 0, $sp ) : $cut, ' ,;:-' ) . '.';
 }
 
 /* First ~155 characters of a page's own text, cut at a word. */
