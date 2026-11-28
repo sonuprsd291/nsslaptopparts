@@ -454,6 +454,7 @@ function nss_hf_buffer_start() {
 function nss_hf_inject( $html ) {
     try {
         $html = nss_hf_rewrite_whatsapp( $html );
+        if ( function_exists( 'nss_seo_ensure_h1' ) ) $html = nss_seo_ensure_h1( $html );
         return nss_hf_inject_parts( $html );
     } catch ( Throwable $e ) {
         return $html;

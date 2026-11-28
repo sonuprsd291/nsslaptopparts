@@ -71,19 +71,19 @@ function nss_fix_og_type( $type ) {
    ===================================================== */
 add_filter( 'rank_math/frontend/description', 'nss_fix_meta_description', 20 );
 function nss_fix_meta_description( $desc ) {
-    $bad_patterns = array(
-        'Craft Own Furniture',
-        'HP Service Center Camp',
-        'MG Road',
-        'Free Pickup & Delivery',   /* only bad when it's the generic contaminated one */
-        'miniture',
-    );
-    $desc = (string) $desc;
-    if ( '' === trim( $desc ) ) return nss_generate_meta_desc();
-    foreach ( $bad_patterns as $bad ) {
-        if ( stripos( $desc, $bad ) !== false && ! nss_is_product() ) {
-            /* Contaminated — generate a clean fallback */
-            return nss_generate_meta_desc();
+    /* Contaminated text from the old theme or old site. 'Free Pickup & Delivery'
+       is only bad on non-product pages; the location text is bad everywhere. */
+    $bad_everywhere = array( 'Craft Own Furniture', 'HP Service Center Camp', 'Camp & MG Road', 'Camp &amp; MG Road', 'MG Road', 'miniture' );
+    $bad_pages      = array( 'Free Pickup & Delivery' );
+    $desc = trim( (string) $desc );
+    /* Empty, or a placeholder such as "Home" */
+    if ( strlen( $desc ) < 40 ) return nss_generate_meta_desc();
+    foreach ( $bad_everywhere as $bad ) {
+        if ( stripos( $desc, $bad ) !== false ) return nss_generate_meta_desc();
+    }
+    if ( ! nss_is_product() ) {
+        foreach ( $bad_pages as $bad ) {
+            if ( stripos( $desc, $bad ) !== false ) return nss_generate_meta_desc();
         }
     }
     /* Strip raw HTML tags that may have been saved (AI-generated content bug) */
@@ -91,6 +91,22 @@ function nss_fix_meta_description( $desc ) {
         $desc = wp_strip_all_tags( $desc );
     }
     return $desc;
+}
+
+/* First ~155 characters of a page's own text, cut at a word. */
+function nss_meta_from_content( $post_id ) {
+    $text = (string) get_post_field( 'post_excerpt', $post_id );
+    if ( '' === trim( $text ) ) {
+        $raw = (string) get_post_field( 'post_content', $post_id );
+        $raw = preg_replace( '#\[[^\]]+\]#', ' ', $raw );
+        $text = wp_strip_all_tags( $raw );
+    }
+    $text = trim( preg_replace( '/\s+/', ' ', html_entity_decode( $text, ENT_QUOTES, 'UTF-8' ) ) );
+    if ( strlen( $text ) < 60 ) return '';
+    if ( strlen( $text ) <= 155 ) return $text;
+    $cut = substr( $text, 0, 155 );
+    $sp  = strrpos( $cut, ' ' );
+    return rtrim( substr( $cut, 0, $sp ? $sp : 155 ), ' ,;:-' ) . '.';
 }
 
 function nss_generate_meta_desc() {
@@ -111,6 +127,22 @@ function nss_generate_meta_desc() {
     }
     if ( nss_is_shop() ) {
         return 'NSS Laptop Parts — Buy genuine laptop batteries, screens, keyboards, chargers & accessories online. All major brands. Fast India delivery.';
+    }
+    /* Repair-cost hub and brand pages */
+    if ( function_exists( 'nss_rc_current_key' ) && ( $key = nss_rc_current_key() ) ) {
+        if ( 'hub' === $key ) {
+            return 'Laptop repair prices for HP, Dell, Lenovo, Asus, Acer, MacBook, Surface and MSI. ' . nss_rc_city_phrase() . '. Call or WhatsApp NSS.';
+        }
+        $b = nss_rc_brands();
+        $label = isset( $b[ $key ]['label'] ) ? $b[ $key ]['label'] : '';
+        return $label . ' laptop repair prices for battery, screen, keyboard, motherboard, charging and more. ' . nss_rc_city_phrase() . '. Call or WhatsApp NSS.';
+    }
+    /* Policy and other pages: their own text */
+    if ( is_singular() ) {
+        $from = nss_meta_from_content( get_queried_object_id() );
+        if ( '' !== $from ) return $from;
+        $t = wp_strip_all_tags( get_the_title( get_queried_object_id() ) );
+        if ( '' !== $t ) return $t . ' - NSS Laptop Parts, the parts division of NSS Laptop Service Center. Genuine laptop parts, repairs and refurbished laptops, delivered across India.';
     }
     return 'NSS Laptop Parts — Genuine laptop spare parts and accessories. All major brands. Fast delivery across India.';
 }
