@@ -199,3 +199,30 @@ function nss_seo_ensure_h1( $html ) {
     }
     return $done ? $head . $body : $html;
 }
+
+/* =====================================================
+   9. TEXT CORRECTIONS ON ELEMENTOR PAGES
+   Built in Elementor, so their text is not editable through the REST API.
+   Exact-string corrections, applied in the page buffer, page by page.
+   ===================================================== */
+function nss_seo_text_corrections() {
+    return array(
+        /* /shipping-return/ : return window is 7 days sitewide */
+        'shipping-return' => array(
+            'reported within 3 days of delivery' => 'reported within 7 days of delivery',
+        ),
+        /* /laptop-repair-in-bangalore/ : Bangalore is served by a partner centre */
+        'laptop-repair-in-bangalore' => array(
+            'NSS Laptop Service Center Bangalore' => 'NSS laptop repair in Bangalore, through our partner service centre',
+            'Absolutely! You can visit our nearest branch without an appointment. Call ahead for faster service.' => 'Bangalore repairs are handled by an NSS partner service centre. Call or WhatsApp us first and we will share the address, or book doorstep pickup.',
+        ),
+    );
+}
+function nss_seo_apply_text_corrections( $html ) {
+    if ( ! is_string( $html ) || '' === $html || ! is_page() ) return $html;
+    $o = get_queried_object();
+    if ( ! $o || empty( $o->post_name ) ) return $html;
+    $all = nss_seo_text_corrections();
+    if ( empty( $all[ $o->post_name ] ) ) return $html;
+    return strtr( $html, $all[ $o->post_name ] );
+}
