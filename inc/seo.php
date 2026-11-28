@@ -99,9 +99,14 @@ function nss_meta_from_content( $post_id ) {
     if ( '' === trim( $text ) ) {
         $raw = (string) get_post_field( 'post_content', $post_id );
         $raw = preg_replace( '#\[[^\]]+\]#', ' ', $raw );
+        $raw = preg_replace( '#<(h[1-6])[^>]*>.*?</\1>#is', ' ', $raw ); /* headings are not sentences */
         $text = wp_strip_all_tags( $raw );
     }
     $text = trim( preg_replace( '/\s+/', ' ', html_entity_decode( $text, ENT_QUOTES, 'UTF-8' ) ) );
+    /* Start at the first real sentence (6+ words), skipping crumbs like "Home" or "1. Introduction" */
+    $parts = preg_split( '/(?<=[.!?])\s+/', $text );
+    while ( $parts && str_word_count( $parts[0] ) < 6 ) array_shift( $parts );
+    $text = trim( implode( ' ', $parts ) );
     if ( strlen( $text ) < 60 ) return '';
     if ( strlen( $text ) <= 155 ) return $text;
     $cut = substr( $text, 0, 155 );
@@ -118,7 +123,17 @@ function nss_generate_meta_desc() {
         if ( ! $product ) return get_bloginfo( 'description' );
         $name  = $product->get_name();
         $brand = nss_get_product_brand( $product );
-        return "Buy " . $name . ( $brand ? " from $brand" : '' ) . " at NSS Laptop Parts. Genuine part, fast shipping, compatibility support. Order online.";
+        $price = (float) $product->get_price();
+        $from  = $price > 0 ? " from \u{20B9}" . number_format( $price, 0, '.', ',' ) : '';
+        $type  = function_exists( 'nss_pp_type' ) ? nss_pp_type( $product ) : 'part';
+        if ( 'service' === $type ) {
+            $part = function_exists( 'nss_pp_service_label' ) ? strtolower( nss_pp_service_label( $name, $brand ) ) : 'laptop';
+            return trim( ( $brand ? $brand . ' ' : '' ) . 'laptop ' . $part . ' repair' ) . $from . '. Doorstep pickup or walk in at ' . ( function_exists( 'nss_sc_count' ) ? nss_sc_count() : 9 ) . ' NSS service centres. Book on WhatsApp.';
+        }
+        if ( 'refurb' === $type ) {
+            return 'Buy ' . $name . $from . '. Checked by NSS technicians, free delivery across India, Cash on Delivery and 7-day return.';
+        }
+        return 'Buy ' . $name . $from . ' at NSS Laptop Parts. Free delivery across India, Cash on Delivery, 7-day return. Send your model number to confirm fit.';
     }
     if ( nss_is_product_category() ) {
         $term = get_queried_object();

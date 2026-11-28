@@ -142,6 +142,13 @@ function nss_seo_search_heading( $title ) {
     $q = trim( get_search_query() );
     return '' === $q ? 'Search results' : 'Search results for "' . $q . '"';
 }
+/* The theme's banner shows the shop page's title on search results. */
+add_filter( 'the_title', 'nss_seo_search_banner_title', 30, 2 );
+function nss_seo_search_banner_title( $title, $id = 0 ) {
+    if ( is_admin() || ! is_search() || ! function_exists( 'wc_get_page_id' ) ) return $title;
+    if ( (int) $id !== (int) wc_get_page_id( 'shop' ) ) return $title;
+    return nss_seo_search_heading( $title );
+}
 add_filter( 'rank_math/frontend/title', 'nss_seo_search_title', 45 );
 function nss_seo_search_title( $title ) {
     if ( ! is_search() ) return $title;
@@ -160,6 +167,11 @@ function nss_seo_ensure_h1( $html ) {
     if ( ! is_string( $html ) || '' === $html ) return $html;
     if ( is_admin() || is_feed() || ! ( is_singular() || is_tax() || is_post_type_archive() ) ) return $html;
     if ( preg_match( '/<h1[\s>]/i', $html ) ) return $html;
+
+    /* The page title in the theme's breadcrumb banner, when there is one */
+    $n = 0;
+    $out = preg_replace( '#<(h[2-6]|div)(\s[^>]*class="[^"]*kitify-breadcrumbs__title[^"]*"[^>]*)>(.*?)</\1>#is', '<h1$2>$3</h1>', $html, 1, $n );
+    if ( $n ) return $out;
 
     $start = stripos( $html, 'site-content' );
     if ( false === $start ) $start = stripos( $html, '<main' );
