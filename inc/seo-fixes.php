@@ -95,6 +95,10 @@ function nss_seo_redirects() {
 /* =====================================================
    5. SITEMAP
    ===================================================== */
+/* The sitemap is small (about 300 URLs); build it fresh so these rules
+   and new pages show up without clearing Rank Math's cache by hand. */
+add_filter( 'rank_math/sitemap/enable_caching', '__return_false' );
+
 add_filter( 'rank_math/sitemap/exclude_post_type', 'nss_seo_sitemap_types', 20, 2 );
 function nss_seo_sitemap_types( $exclude, $type ) {
     if ( in_array( $type, array( 'elementor-hf', 'elementor_library', 'e-floating-buttons', 'shopengine-template', 'elementskit_template', 'elementskit_content' ), true ) ) return true;
