@@ -73,7 +73,7 @@ add_filter( 'rank_math/frontend/description', 'nss_fix_meta_description', 20 );
 function nss_fix_meta_description( $desc ) {
     /* Contaminated text from the old theme or old site. 'Free Pickup & Delivery'
        is only bad on non-product pages; the location text is bad everywhere. */
-    $bad_everywhere = array( 'Craft Own Furniture', 'HP Service Center Camp', 'Camp & MG Road', 'Camp &amp; MG Road', 'MG Road', 'miniture' );
+    $bad_everywhere = array( 'available with professional service and genuine parts', 'Craft Own Furniture', 'HP Service Center Camp', 'Camp & MG Road', 'Camp &amp; MG Road', 'MG Road', 'miniture' );
     $bad_pages      = array( 'Free Pickup & Delivery' );
     $desc = trim( (string) $desc );
     /* Empty, or a placeholder such as "Home" */
@@ -106,12 +106,25 @@ function nss_meta_from_content( $post_id ) {
     /* Start at the first real sentence (6+ words), skipping crumbs like "Home" or "1. Introduction" */
     $parts = preg_split( '/(?<=[.!?])\s+/', $text );
     while ( $parts && str_word_count( $parts[0] ) < 6 ) array_shift( $parts );
-    $text = trim( implode( ' ', $parts ) );
-    if ( strlen( $text ) < 60 ) return '';
+    $text = trim( preg_replace( '/^(Home\s+)+/i', '', implode( ' ', $parts ) ) );
+    if ( strlen( $text ) < 60 || false !== strpos( substr( $text, 0, 155 ), '|' ) ) return '';
     if ( strlen( $text ) <= 155 ) return $text;
     $cut = substr( $text, 0, 155 );
     $sp  = strrpos( $cut, ' ' );
     return rtrim( substr( $cut, 0, $sp ? $sp : 155 ), ' ,;:-' ) . '.';
+}
+
+/* Descriptions for pages whose saved text was missing or unusable. */
+function nss_page_meta_map() {
+    return array(
+        'privacy-policy'              => 'How NSS Laptop Parts collects, uses and protects your personal data when you browse, order parts or book a laptop repair.',
+        'terms-conditions'            => 'Terms for buying laptop parts and repair services from NSS Laptop Parts: orders, pricing, payments, delivery, returns and warranty.',
+        'return-refund-policy'        => 'Return a laptop part within 7 days of delivery. What can be returned, how to raise a request and when your refund is paid.',
+        'shipping-return'             => 'Free delivery across India, dispatch in 1-3 business days, Cash on Delivery and a 7-day return on laptop parts from NSS.',
+        'shipping-policy'             => 'Free delivery across India on laptop parts. Orders dispatch in 1-3 business days, and Cash on Delivery is available.',
+        'disclaimer'                  => 'Disclaimer for NSS Laptop Parts: product information, brand names, prices and the limits of our liability.',
+        'laptop-repair-services-mumbai' => 'Laptop repair and genuine laptop parts in Mumbai. Walk in at NSS Dadar West, Thane or Navi Mumbai, or book doorstep pickup.',
+    );
 }
 
 function nss_generate_meta_desc() {
@@ -151,6 +164,12 @@ function nss_generate_meta_desc() {
         $b = nss_rc_brands();
         $label = isset( $b[ $key ]['label'] ) ? $b[ $key ]['label'] : '';
         return $label . ' laptop repair prices for battery, screen, keyboard, motherboard, charging and more. ' . nss_rc_city_phrase() . '. Call or WhatsApp NSS.';
+    }
+    /* Pages with written descriptions */
+    if ( is_page() ) {
+        $o = get_queried_object();
+        $map = nss_page_meta_map();
+        if ( $o && isset( $map[ $o->post_name ] ) ) return $map[ $o->post_name ];
     }
     /* Policy and other pages: their own text */
     if ( is_singular() ) {

@@ -165,6 +165,13 @@ function nss_seo_search_title( $title ) {
    ===================================================== */
 function nss_seo_ensure_h1( $html ) {
     if ( ! is_string( $html ) || '' === $html ) return $html;
+    /* Product search: the banner shows the shop title; show the search instead. */
+    if ( is_search() ) {
+        $label = esc_html( nss_seo_search_heading( '' ) );
+        $html = preg_replace_callback( '#(<(h[1-6]|div)\s[^>]*class="[^"]*kitify-breadcrumbs__title[^"]*"[^>]*>)(.*?)(</\2>)#is', function ( $m ) use ( $label ) {
+            return $m[1] . $label . $m[4];
+        }, $html, 1 );
+    }
     if ( is_admin() || is_feed() || ! ( is_singular() || is_tax() || is_post_type_archive() ) ) return $html;
     if ( preg_match( '/<h1[\s>]/i', $html ) ) return $html;
 
