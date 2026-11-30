@@ -457,6 +457,8 @@ function nss_hf_inject( $html ) {
         $html = nss_hf_rewrite_call_number( $html );
         if ( function_exists( 'nss_seo_ensure_h1' ) ) $html = nss_seo_ensure_h1( $html );
         if ( function_exists( 'nss_seo_apply_text_corrections' ) ) $html = nss_seo_apply_text_corrections( $html );
+        if ( function_exists( 'nss_home_seo_buffer' ) ) $html = nss_home_seo_buffer( $html );
+        $html = nss_hf_fix_links( $html );
         return nss_hf_inject_parts( $html );
     } catch ( Throwable $e ) {
         return $html;
@@ -521,6 +523,39 @@ function nss_hf_rewrite_call_number( $html ) {
     return implode( '', $parts );
 }
 
+/* Links in Elementor content that point at an old or redirecting address. */
+function nss_hf_fix_links( $html ) {
+    if ( ! is_string( $html ) || '' === $html ) return $html;
+    return preg_replace(
+        array( '#(href="(?:https?://(?:www\.)?nsslaptopparts\.in)?)/laptop-batterie/"#i', '#(href="(?:https?://(?:www\.)?nsslaptopparts\.in)?)/shop"#i' ),
+        array( '$1/laptop-batteries/"', '$1/shop/"' ),
+        $html
+    );
+}
+
+/* The old theme footer is hidden by CSS once ours is in place; drop it from
+   the page so its demo links and headings are not in the HTML at all. */
+function nss_hf_remove_old_footer( $html ) {
+    $marker = '<footer itemtype="https://schema.org/WPFooter"';
+    $start  = strpos( $html, $marker );
+    if ( false === $start ) return $html;
+    $pos = $start + strlen( $marker );
+    $depth = 1;
+    while ( $depth > 0 ) {
+        $open  = stripos( $html, '<footer', $pos );
+        $close = stripos( $html, '</footer>', $pos );
+        if ( false === $close ) return $html; /* unbalanced: leave the page alone */
+        if ( false !== $open && $open < $close ) {
+            $depth++;
+            $pos = $open + 7;
+        } else {
+            $depth--;
+            $pos = $close + 9;
+        }
+    }
+    return substr( $html, 0, $start ) . substr( $html, $pos );
+}
+
 function nss_hf_inject_parts( $html ) {
     $parts = isset( $GLOBALS['nss_hf_parts'] ) ? $GLOBALS['nss_hf_parts'] : null;
     if ( ! $parts || '' === $parts['header'] ) return $html;
@@ -548,6 +583,7 @@ function nss_hf_inject_parts( $html ) {
     if ( ! $fdone ) {
         $pos = strripos( $html, '</body>' );
         if ( false !== $pos ) $html = substr( $html, 0, $pos ) . $footer . substr( $html, $pos );
+        return $html;
     }
-    return $html;
+    return nss_hf_remove_old_footer( $html );
 }

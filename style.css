@@ -4,7 +4,7 @@
  Description:  NSS Laptop Parts child theme - SEO, schema & UX enhancements
  Author:       NSS Laptop Service Center
  Template:     miniture
- Version:      3.9.9
+ Version:      3.10.0
  Text Domain:  nss-laptop-parts
 */
 
@@ -1618,3 +1618,24 @@ html.nss-lock #ht-ctc-chat { display: none !important; }
 .woocommerce-cart .coupon #coupon-error-notice { order: 3; flex: 0 0 100%; position: static !important; margin: 2px 0 0 !important; padding: 0 !important; font-size: 13px; color: var(--nss-red) !important; }
 .woocommerce-cart .coupon input.has-error { border-color: var(--nss-red) !important; }
 .woocommerce-cart .cart_totals table.shop_table { display: table !important; width: 100% !important; max-width: none !important; table-layout: fixed; }
+
+/* =====================================================
+   HOMEPAGE SEO BLOCK (inc/home-seo.php)
+   ===================================================== */
+.nss-home-seo { padding: 56px 0; border-top: 1px solid var(--nss-line); background: #fff; }
+.nss-home-seo .nss-h2 { margin: 0 0 16px; }
+.nss-home-seo__intro { max-width: 860px; }
+.nss-home-seo__intro p { margin: 0 0 12px; font-size: 15px; line-height: 1.7; color: var(--nss-muted); }
+.nss-home-seo__cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 28px 0 48px; }
+.nss-home-seo__cols > div { padding: 22px; border: 1px solid var(--nss-line); border-radius: 14px; background: var(--nss-tint); }
+.nss-home-seo__cols h3 { margin: 0 0 12px; font-size: 1.05rem; font-weight: 700; color: var(--nss-ink); }
+.nss-home-seo__cols ul { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 16px; }
+.nss-home-seo__cols li { margin: 0 0 8px; break-inside: avoid; font-size: 14px; }
+.nss-home-seo__cols a { color: var(--nss-ink) !important; text-decoration: none !important; }
+.nss-home-seo__cols a:hover { color: var(--nss-red) !important; text-decoration: underline !important; }
+.nss-home-seo .nss-faq-list { max-width: 860px; }
+@media (max-width: 1024px) { .nss-home-seo__cols { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) {
+    .nss-home-seo { padding: 40px 0; }
+    .nss-home-seo__cols { grid-template-columns: 1fr; }
+}

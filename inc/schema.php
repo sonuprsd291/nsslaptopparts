@@ -38,7 +38,7 @@ function nss_schema_website_org() {
         ),
         array(
             '@context'    => 'https://schema.org',
-            '@type'       => array( 'Organization', 'LocalBusiness' ),
+            '@type'       => array( 'Organization', 'ComputerStore' ),
             '@id'         => home_url( '/#organization' ),
             'name'        => 'NSS Laptop Parts',
             'alternateName' => 'NSS Laptop Parts',
