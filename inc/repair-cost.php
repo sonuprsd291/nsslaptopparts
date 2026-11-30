@@ -314,7 +314,7 @@ function nss_rc_render( $key ) {
                         $img = $r['product']->get_image_id() ? wp_get_attachment_image_url( $r['product']->get_image_id(), 'thumbnail' ) : '';
                         $on_sale = $r['regular'] > $r['price'] && $r['price'] > 0; ?>
                     <a class="nss-rc-item" role="listitem" href="<?php echo esc_url( $r['url'] ); ?>">
-                        <?php if ( $img ) : ?><img src="<?php echo esc_url( $img ); ?>" alt="" width="56" height="56" loading="lazy"><?php else : ?><span class="nss-rc-item__ph"><?php echo nss_pp_icon( 'tool' ); ?></span><?php endif; ?>
+                        <?php if ( $img ) : ?><img src="<?php echo esc_url( $img ); ?>" alt="<?php echo esc_attr( $r['product']->get_name() ); ?>" width="56" height="56" loading="lazy"><?php else : ?><span class="nss-rc-item__ph"><?php echo nss_pp_icon( 'tool' ); ?></span><?php endif; ?>
                         <span class="nss-rc-item__name"><?php echo esc_html( $r['label'] ); ?><small><?php echo esc_html( $b['label'] ); ?> laptop</small></span>
                         <span class="nss-rc-item__price">
                             <?php if ( $r['price'] > 0 ) : ?>

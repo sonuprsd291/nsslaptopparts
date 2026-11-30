@@ -465,6 +465,7 @@ function nss_hf_inject_steps( $html ) {
         if ( function_exists( 'nss_seo_ensure_h1' ) ) $html = nss_seo_ensure_h1( $html );
         if ( function_exists( 'nss_seo_apply_text_corrections' ) ) $html = nss_seo_apply_text_corrections( $html );
         if ( function_exists( 'nss_home_seo_buffer' ) ) $html = nss_home_seo_buffer( $html );
+        if ( function_exists( 'nss_seo_fix_alts' ) ) $html = nss_seo_fix_alts( $html );
         $html = nss_hf_fix_links( $html );
         return nss_hf_inject_parts( $html );
     } catch ( Throwable $e ) {

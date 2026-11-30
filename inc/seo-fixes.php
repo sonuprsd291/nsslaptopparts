@@ -226,3 +226,97 @@ function nss_seo_apply_text_corrections( $html ) {
     if ( empty( $all[ $o->post_name ] ) ) return $html;
     return strtr( $html, $all[ $o->post_name ] );
 }
+
+/* =====================================================
+   10. DESCRIPTION LENGTH (all pages)
+   Last filter on the meta description: keep whole sentences that fit in
+   about 158 characters (what Google shows).
+   ===================================================== */
+add_filter( 'rank_math/frontend/description', 'nss_seo_desc_overrides', 98 );
+function nss_seo_desc_overrides( $desc ) {
+    if ( is_page() ) {
+        $o = get_queried_object();
+        $map = array(
+            'laptop-repair-in-bangalore' => 'Laptop repair in Bangalore through an NSS partner service centre. All brands, genuine parts, doorstep pickup. Call or WhatsApp NSS for the address.',
+        );
+        if ( $o && isset( $map[ $o->post_name ] ) ) return $map[ $o->post_name ];
+    }
+    return $desc;
+}
+add_filter( 'rank_math/frontend/description', 'nss_seo_desc_fit', 99 );
+function nss_seo_desc_fit( $desc ) {
+    return function_exists( 'nss_meta_fit' ) && is_string( $desc ) ? nss_meta_fit( $desc ) : $desc;
+}
+
+/* =====================================================
+   11. IMAGE ALT TEXT (all pages)
+   Images with no alt, or a file name as alt, get one from (in order):
+   the homepage map, the link the image sits in, a readable file name,
+   or the page title. Called from the page buffer.
+   ===================================================== */
+function nss_seo_label_from_url( $href ) {
+    $path = trim( (string) parse_url( $href, PHP_URL_PATH ), '/' );
+    if ( '' === $path ) return '';
+    $seg = rawurldecode( basename( $path ) );
+    if ( in_array( $seg, array( 'shop', 'cart', 'checkout' ), true ) ) return 'shop' === $seg ? 'Shop laptop parts' : '';
+    $seg = preg_replace( '/[-_]+/', ' ', $seg );
+    return ucfirst( trim( $seg ) );
+}
+function nss_seo_label_from_file( $src ) {
+    $f = basename( (string) parse_url( $src, PHP_URL_PATH ) );
+    $f = preg_replace( '/\.(jpe?g|png|webp|gif|svg|avif)$/i', '', $f );
+    $f = preg_replace( '/-\d+x\d+$/', '', $f );                       /* WordPress size suffix */
+    if ( preg_match( '/^(untitled|new[-_ ]?project|whatsapp|img|dsc|screenshot|image|photo|n\d+$|m11_|\d+$)/i', $f ) ) return '';
+    $f = preg_replace( '/[-_]+/', ' ', $f );
+    $f = trim( preg_replace( '/\s+\d+$/', '', $f ) );
+    return strlen( $f ) >= 4 ? ucfirst( $f ) : '';
+}
+function nss_seo_set_alt( $tag, $alt ) {
+    $alt = esc_attr( $alt );
+    if ( preg_match( '#\salt="[^"]*"#i', $tag ) ) return preg_replace( '#\salt="[^"]*"#i', ' alt="' . $alt . '"', $tag, 1 );
+    return preg_replace( '#^<img\b#i', '<img alt="' . $alt . '"', $tag, 1 );
+}
+function nss_seo_img_needs_alt( $tag ) {
+    if ( ! preg_match( '#\salt="([^"]*)"#i', $tag, $a ) ) return true;
+    return function_exists( 'nss_home_alt_is_bad' ) ? nss_home_alt_is_bad( $a[1] ) : '' === trim( $a[1] );
+}
+function nss_seo_fix_alts( $html ) {
+    if ( ! is_string( $html ) || '' === $html || is_admin() ) return $html;
+    $map = function_exists( 'nss_home_alt_map' ) ? nss_home_alt_map() : array();
+
+    /* Pass 1: images inside a link -> the link's destination */
+    $out = preg_replace_callback( '#(<a\b[^>]*\shref="([^"]*)"[^>]*>)(.{0,800}?)(</a>)#is', function ( $m ) use ( $map ) {
+        if ( false === stripos( $m[3], '<img' ) ) return $m[0];
+        $href = $m[2];
+        $inner = preg_replace_callback( '#<img\b[^>]*>#i', function ( $i ) use ( $href, $map ) {
+            $tag = $i[0];
+            if ( ! nss_seo_img_needs_alt( $tag ) ) return $tag;
+            $src = preg_match( '#\s(?:src|data-src)="([^"]*)"#i', $tag, $s ) ? $s[1] : '';
+            foreach ( $map as $needle => $label ) {
+                if ( '' !== $src && false !== stripos( $src, $needle ) ) return nss_seo_set_alt( $tag, $label );
+            }
+            $label = nss_seo_label_from_url( $href );
+            if ( '' === $label || '#' === $href ) $label = nss_seo_label_from_file( $src );
+            return '' !== $label ? nss_seo_set_alt( $tag, $label ) : $tag;
+        }, $m[3] );
+        return is_string( $inner ) ? $m[1] . $inner . $m[4] : $m[0];
+    }, $html );
+    if ( is_string( $out ) && '' !== $out ) $html = $out;
+
+    /* Pass 2: any image still without a usable alt */
+    $title = is_singular() ? wp_strip_all_tags( get_the_title( get_queried_object_id() ) ) : '';
+    $out = preg_replace_callback( '#<img\b[^>]*>#i', function ( $i ) use ( $map, $title ) {
+        $tag = $i[0];
+        if ( ! nss_seo_img_needs_alt( $tag ) ) return $tag;
+        $src = preg_match( '#\s(?:src|data-src)="([^"]*)"#i', $tag, $s ) ? $s[1] : '';
+        if ( '' === $src || 0 === strpos( $src, 'data:' ) ) return $tag;
+        foreach ( $map as $needle => $label ) {
+            if ( false !== stripos( $src, $needle ) ) return nss_seo_set_alt( $tag, $label );
+        }
+        $label = nss_seo_label_from_file( $src );
+        if ( '' === $label ) $label = $title;
+        return '' !== $label ? nss_seo_set_alt( $tag, $label ) : $tag;
+    }, $html );
+    if ( is_string( $out ) && '' !== $out ) $html = $out;
+    return $html;
+}

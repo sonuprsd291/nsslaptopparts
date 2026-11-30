@@ -22,14 +22,33 @@ function nss_cat_root_slug() {
     return 'laptop-parts';
 }
 
+/* Category trees that use this template. */
+function nss_cat_root_slugs() {
+    return array( 'laptop-parts', 'refurbished-laptops', 'macbook-spare-parts' );
+}
+
+/* The root term (one of nss_cat_root_slugs) a term belongs to, or null. */
+function nss_cat_root_for( $term ) {
+    if ( ! $term || empty( $term->term_id ) ) return null;
+    foreach ( nss_cat_root_slugs() as $slug ) {
+        $root = get_term_by( 'slug', $slug, 'product_cat' );
+        if ( ! $root || is_wp_error( $root ) ) continue;
+        if ( (int) $root->term_id === (int) $term->term_id || term_is_ancestor_of( $root, $term, 'product_cat' ) ) return $root;
+    }
+    return null;
+}
+
+function nss_cat_is_refurb( $term ) {
+    $r = nss_cat_root_for( $term );
+    return $r && 'refurbished-laptops' === $r->slug;
+}
+
 /* =====================================================
    WHICH CATEGORIES USE THE NEW TEMPLATE
    ===================================================== */
 function nss_cat_in_tree( $term ) {
     if ( ! $term || empty( $term->term_id ) || 'product_cat' !== $term->taxonomy ) return false;
-    if ( nss_cat_root_slug() === $term->slug ) return true;
-    $root = get_term_by( 'slug', nss_cat_root_slug(), 'product_cat' );
-    return $root && term_is_ancestor_of( $root, $term, 'product_cat' );
+    return null !== nss_cat_root_for( $term );
 }
 
 function nss_cat_current_term() {
@@ -67,6 +86,27 @@ function nss_cat_defaults() {
             ), $common_faq, array(
                 array( 'q' => 'Can you fit the part for me?', 'a' => ( function_exists( 'nss_sc_count' ) ? 'Yes. NSS has ' . nss_sc_count() . ' service centres in ' . nss_sc_regions_text() . ', plus partner centres in ' . count( nss_sc_partner_cities() ) . ' more cities.' : 'Yes.' ) . ' Ask us about installation when you order.' ),
             ) ),
+        ),
+        'refurbished-laptops' => array(
+            'intro' => 'Refurbished business laptops from HP, Dell, Lenovo, Apple and Microsoft at a fraction of the new price. Tell us your budget and what you need it for, and we will suggest the right laptop.',
+            'guide' => '<h2>Buying a refurbished laptop: what to check</h2>'
+                . '<p>A refurbished laptop is a used machine that has been checked, cleaned and prepared for resale. Business models like the Dell Latitude, HP EliteBook and Lenovo ThinkPad are built to last, which makes them good value second time round.</p>'
+                . '<h3>Choose by what you will use it for</h3><ul><li><strong>Office work, browsing and classes:</strong> Intel Core i3 or i5, 8 GB RAM and an SSD are enough.</li><li><strong>Heavier multitasking or design work:</strong> Core i5 or i7, 16 GB RAM and a 512 GB SSD or more.</li><li><strong>Battery life and weight:</strong> check the screen size and the generation of the processor; newer generations use less power.</li></ul>'
+                . '<h3>What to ask before you buy</h3><p>Ask about the battery health, the warranty period and what is included in the box. Send us your questions on WhatsApp before you order.</p>',
+            'faqs' => array_merge( array(
+                array( 'q' => 'Which refurbished laptop should I buy?', 'a' => 'Tell us your budget and what you will use the laptop for on WhatsApp, and we will suggest models that fit.' ),
+                array( 'q' => 'Is there a warranty on refurbished laptops?', 'a' => 'Yes. The warranty depends on the laptop and is shown on each product page. Ask us if you need it confirmed before you order.' ),
+            ), $common_faq ),
+        ),
+        'macbook-spare-parts' => array(
+            'intro' => 'Replacement parts for MacBook Air and MacBook Pro: screens, batteries, keyboards, chargers and logic boards. MacBook parts are matched by the A-number on the bottom case, so check it before you order.',
+            'guide' => '<h2>Buying MacBook parts: what to check</h2>'
+                . '<p>MacBook parts are matched by the <strong>model number (A-number)</strong> printed on the bottom case, for example A1466 or A2337, and by the year. The same MacBook name can cover several A-numbers with different parts.</p>'
+                . '<h3>Find your MacBook model</h3><ul><li>Read the small print on the bottom case: the A-number starts with "Model A".</li><li>On the Mac, open Apple menu > About This Mac to see the model name and year.</li></ul>'
+                . '<h3>Original or compatible?</h3><p>Original parts are made for Apple. Compatible parts are made to the same specification by other manufacturers and usually cost less. Ask us which options are available for your model.</p>',
+            'faqs' => array_merge( array(
+                array( 'q' => 'How do I know a part fits my MacBook?', 'a' => 'Send the A-number from the bottom case on WhatsApp and we will confirm the right part before you order.' ),
+            ), $common_faq ),
         ),
         'laptop-screens' => array(
             'intro' => 'Replacement LCD and LED laptop screens and display assemblies. Screens differ by size, resolution, connector, refresh rate and touch support, so check your screen\'s part number before ordering.',
@@ -251,8 +291,10 @@ function nss_cat_auto_description( $term ) {
     $name = strtolower( nss_cat_name( $term ) );
     $d = 'Buy ' . $name . ' online';
     if ( $products ) $d .= ': ' . count( $products ) . ' ' . ( 1 === count( $products ) ? 'product' : 'products' ) . ( $range[0] ? ' from ₹' . number_format( $range[0] ) : '' );
-    $d .= '. Free delivery across India, Cash on Delivery, 7-day return. Not sure it fits? Ask us on WhatsApp.';
-    return $d;
+    $d .= nss_cat_is_refurb( $term )
+        ? '. Free delivery across India, Cash on Delivery, 7-day return. Ask us which model suits you.'
+        : '. Free delivery across India, Cash on Delivery, 7-day return. Not sure it fits? Ask us on WhatsApp.';
+    return function_exists( 'nss_meta_fit' ) ? nss_meta_fit( $d ) : $d;
 }
 
 /* =====================================================
@@ -420,10 +462,13 @@ function nss_cat_render( $term ) {
     $products = nss_cat_products( $term );
     $range    = nss_cat_price_range( $products );
     $f        = function_exists( 'nss_pp_facts' ) ? nss_pp_facts() : array( 'wa' => '919711308884', 'phone_tel' => '+919711308884', 'phone_display' => '+91 97113 08884' );
-    $wa       = 'https://wa.me/' . $f['wa'] . '?text=' . rawurlencode( 'Hi NSS, I am looking for a ' . strtolower( nss_cat_name( $term ) ) . ' part. My laptop model is: ' );
+    $refurb   = nss_cat_is_refurb( $term );
+    $wa       = 'https://wa.me/' . $f['wa'] . '?text=' . rawurlencode( $refurb
+        ? 'Hi NSS, I am looking for a refurbished laptop. My budget and use: '
+        : 'Hi NSS, I am looking for a ' . strtolower( nss_cat_name( $term ) ) . ' part. My laptop model is: ' );
     /* Chips: root shows its sections; a section shows its own sub-categories
        (or the other sections if it has none); a sub-category shows its siblings. */
-    $root = get_term_by( 'slug', nss_cat_root_slug(), 'product_cat' );
+    $root = nss_cat_root_for( $term );
     if ( ! $root || $term->term_id === $root->term_id ) {
         $chips_parent = $term;
     } elseif ( (int) $term->parent === (int) $root->term_id ) {
@@ -464,7 +509,11 @@ function nss_cat_render( $term ) {
                     </div>
                     <a class="nss-cat-help" href="<?php echo esc_url( $wa ); ?>" target="_blank" rel="noopener">
                         <span class="nss-cat-help__ic"><?php echo nss_pp_wa_svg( 22 ); ?></span>
+                        <?php if ( $refurb ) : ?>
+                        <span><strong>Not sure which laptop to pick?</strong>Tell us your budget and what you'll use it for. We'll suggest the right model.</span>
+                        <?php else : ?>
                         <span><strong>Not sure which part fits?</strong>Send your laptop model number. We'll confirm the right part before you order.</span>
+                        <?php endif; ?>
                         <span class="nss-cat-help__go" aria-hidden="true">&rarr;</span>
                     </a>
                 </div>
