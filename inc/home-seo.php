@@ -231,6 +231,16 @@ function nss_home_fix_alts( $html ) {
     }, $html );
 }
 
+add_action( 'template_redirect', 'nss_home_seo_prerender', 98 );
+function nss_home_seo_prerender() {
+    if ( ! is_front_page() || is_admin() ) return;
+    try {
+        $GLOBALS['nss_home_seo_block'] = nss_home_seo_html();
+    } catch ( Throwable $e ) {
+        $GLOBALS['nss_home_seo_block'] = '';
+    }
+}
+
 function nss_home_seo_buffer( $html ) {
     if ( ! is_string( $html ) || '' === $html || ! is_front_page() ) return $html;
 
@@ -252,8 +262,10 @@ function nss_home_seo_buffer( $html ) {
     $new = nss_home_fix_alts( $html );
     if ( is_string( $new ) && '' !== $new ) $html = $new;
 
-    /* Indexable content block, just above the site footer */
-    $block = nss_home_seo_html();
+    /* Indexable content block, just above the site footer. Pre-rendered at
+       template_redirect: ob_start() is not allowed inside the page buffer. */
+    $block = isset( $GLOBALS['nss_home_seo_block'] ) ? (string) $GLOBALS['nss_home_seo_block'] : '';
+    if ( '' === $block ) return $html;
     $done  = 0;
     $new   = preg_replace_callback( '/<footer itemtype="https:\/\/schema\.org\/WPFooter"/', function ( $m ) use ( $block ) {
         return $block . $m[0];
