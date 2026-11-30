@@ -452,6 +452,13 @@ function nss_hf_buffer_start() {
 }
 
 function nss_hf_inject( $html ) {
+    $original = $html;
+    $out = nss_hf_inject_steps( $html );
+    /* Never send an empty page: if any step failed (e.g. a regex returned null), send the original. */
+    return ( is_string( $out ) && strlen( $out ) > 0.5 * strlen( (string) $original ) ) ? $out : $original;
+}
+
+function nss_hf_inject_steps( $html ) {
     try {
         $html = nss_hf_rewrite_whatsapp( $html );
         $html = nss_hf_rewrite_call_number( $html );

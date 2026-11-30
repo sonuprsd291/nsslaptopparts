@@ -234,12 +234,14 @@ function nss_home_fix_alts( $html ) {
 function nss_home_seo_buffer( $html ) {
     if ( ! is_string( $html ) || '' === $html || ! is_front_page() ) return $html;
 
-    /* H1: the main search, not an unverifiable superlative */
-    $html = preg_replace(
-        '~(<h1\b[^>]*>)\s*India(?:&rsquo;|&#8217;|\x{2019}|\')s Most Trusted Laptop Parts Store.*?</h1>~isu',
+    /* H1: the main search, not an unverifiable superlative.
+       No /u flag: one invalid UTF-8 byte anywhere would make preg fail. */
+    $new = preg_replace(
+        '~(<h1\b[^>]*>)\s*India(?:&rsquo;|&#8217;|\xE2\x80\x99|\')s Most Trusted Laptop Parts Store.*?</h1>~is',
         '$1Buy Genuine Laptop Parts Online in India &ndash; <br>Screens, Batteries, Keyboards &amp; More</h1>',
         $html, 1
     );
+    if ( is_string( $new ) && '' !== $new ) $html = $new;
 
     /* Demo banner titles left over from the theme */
     $html = strtr( $html, array(
@@ -247,14 +249,16 @@ function nss_home_seo_buffer( $html ) {
         '>Digital Photo Frames<'      => '>Genuine laptop parts<',
     ) );
 
-    $html = nss_home_fix_alts( $html );
+    $new = nss_home_fix_alts( $html );
+    if ( is_string( $new ) && '' !== $new ) $html = $new;
 
     /* Indexable content block, just above the site footer */
     $block = nss_home_seo_html();
     $done  = 0;
-    $html  = preg_replace_callback( '/<footer itemtype="https:\/\/schema\.org\/WPFooter"/', function ( $m ) use ( $block ) {
+    $new   = preg_replace_callback( '/<footer itemtype="https:\/\/schema\.org\/WPFooter"/', function ( $m ) use ( $block ) {
         return $block . $m[0];
     }, $html, 1, $done );
+    if ( is_string( $new ) && '' !== $new ) $html = $new; else $done = 0;
     if ( ! $done ) {
         $pos = strripos( $html, '</body>' );
         if ( false !== $pos ) $html = substr( $html, 0, $pos ) . $block . substr( $html, $pos );
