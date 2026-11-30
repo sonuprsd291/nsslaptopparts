@@ -512,7 +512,7 @@ function nss_hf_rewrite_call_number( $html ) {
     foreach ( $parts as $i => $chunk ) {
         if ( 1 === $i % 2 ) continue; /* a <script> block */
         /* tel: links in any common format */
-        $chunk = preg_replace( '#tel:(?:\+|%2B)?(?:91)?[\s\-]*0?9560[\s\-]?998[\s\-]?071#i', 'tel:+919711308884', $chunk );
+        $chunk = preg_replace( '#tel:(?:\+|%2B)?(?:91)?(?:[\s\-]|%20)*0?9560(?:[\s\-]|%20)?998(?:[\s\-]|%20)?071#i', 'tel:+919711308884', $chunk );
         /* displayed number, with or without the country code */
         $chunk = preg_replace( '#\+91[\s\-]?0?95609[\s\-]?98071#', '+91 97113 08884', $chunk );
         $chunk = preg_replace( '#(?<![\d+])0?95609[\s\-]?98071(?!\d)#', '97113 08884', $chunk );
