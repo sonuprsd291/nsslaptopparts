@@ -319,7 +319,7 @@ function nss_sc_render() {
             </div>
         </section>
 
-        <?php if ( function_exists( 'nss_render_final_cta' ) ) nss_render_final_cta( array( 'type' => 'service', 'wa' => $wa, 'tel' => 'tel:' . ( isset( $f['phone_tel'] ) ? $f['phone_tel'] : '+919560998071' ) ) ); ?>
+        <?php if ( function_exists( 'nss_render_final_cta' ) ) nss_render_final_cta( array( 'type' => 'service', 'wa' => $wa, 'tel' => 'tel:' . ( isset( $f['phone_tel'] ) ? $f['phone_tel'] : '+919711308884' ) ) ); ?>
     </div>
     <?php
 }

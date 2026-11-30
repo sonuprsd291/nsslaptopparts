@@ -239,7 +239,7 @@ function nss_rc_money( $n ) {
 }
 
 function nss_rc_ctx( $key ) {
-    $f = function_exists( 'nss_pp_facts' ) ? nss_pp_facts() : array( 'wa' => '919711308884', 'phone_tel' => '+919560998071', 'phone_display' => '+91 95609 98071' );
+    $f = function_exists( 'nss_pp_facts' ) ? nss_pp_facts() : array( 'wa' => '919711308884', 'phone_tel' => '+919711308884', 'phone_display' => '+91 97113 08884' );
     $label = 'hub' === $key ? 'laptop' : nss_rc_brands()[ $key ]['label'];
     $msg = 'Hi NSS, I need a ' . $label . ' laptop repair. My laptop model is: ';
     return array(

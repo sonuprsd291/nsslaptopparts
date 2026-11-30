@@ -30,8 +30,8 @@ if ( ! defined( 'ABSPATH' ) ) exit;
    ===================================================== */
 function nss_pp_facts() {
     return array(
-        'phone_display' => '+91 95609 98071',
-        'phone_tel'     => '+919560998071',
+        'phone_display' => '+91 97113 08884',
+        'phone_tel'     => '+919711308884',
         'wa'            => '919711308884',
         'since'         => 2012,
         'customers'     => '50,000+',

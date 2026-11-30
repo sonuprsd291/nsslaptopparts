@@ -33,7 +33,7 @@ function nss_logo_url() {
 
 function nss_service_faqs( $product ) {
     if ( ! $product instanceof WC_Product ) return array();
-    $phone = function_exists( 'nss_pp_facts' ) ? nss_pp_facts()['phone_display'] : '+91 95609 98071';
+    $phone = function_exists( 'nss_pp_facts' ) ? nss_pp_facts()['phone_display'] : '+91 97113 08884';
     $cities = function_exists( 'nss_pp_cities_text' ) ? nss_pp_cities_text() : 'our branch cities';
     $brand = function_exists( 'nss_get_product_brand' ) ? nss_get_product_brand( $product ) : '';
     $label = function_exists( 'nss_pp_service_label' ) ? strtolower( nss_pp_service_label( $product->get_name(), $brand ) ) : 'repair';

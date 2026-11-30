@@ -419,7 +419,7 @@ function nss_cat_card( $p, $i, $base_url ) {
 function nss_cat_render( $term ) {
     $products = nss_cat_products( $term );
     $range    = nss_cat_price_range( $products );
-    $f        = function_exists( 'nss_pp_facts' ) ? nss_pp_facts() : array( 'wa' => '919711308884', 'phone_tel' => '+919560998071', 'phone_display' => '+91 95609 98071' );
+    $f        = function_exists( 'nss_pp_facts' ) ? nss_pp_facts() : array( 'wa' => '919711308884', 'phone_tel' => '+919711308884', 'phone_display' => '+91 97113 08884' );
     $wa       = 'https://wa.me/' . $f['wa'] . '?text=' . rawurlencode( 'Hi NSS, I am looking for a ' . strtolower( nss_cat_name( $term ) ) . ' part. My laptop model is: ' );
     /* Chips: root shows its sections; a section shows its own sub-categories
        (or the other sections if it has none); a sub-category shows its siblings. */

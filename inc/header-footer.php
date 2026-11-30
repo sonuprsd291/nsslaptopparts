@@ -50,7 +50,7 @@ function nss_hf_cart_count_html() {
 
 function nss_hf_facts() {
     $f = function_exists( 'nss_pp_facts' ) ? nss_pp_facts() : array(
-        'phone_display' => '+91 95609 98071', 'phone_tel' => '+919560998071', 'wa' => '919711308884',
+        'phone_display' => '+91 97113 08884', 'phone_tel' => '+919711308884', 'wa' => '919711308884',
         'since' => 2012, 'customers' => '50,000+', 'rating' => '4.8', 'reviews' => '4,000+', 'cities' => array(),
     );
     $f['email']   = 'support@nsslaptopparts.in';
@@ -454,6 +454,7 @@ function nss_hf_buffer_start() {
 function nss_hf_inject( $html ) {
     try {
         $html = nss_hf_rewrite_whatsapp( $html );
+        $html = nss_hf_rewrite_call_number( $html );
         if ( function_exists( 'nss_seo_ensure_h1' ) ) $html = nss_seo_ensure_h1( $html );
         if ( function_exists( 'nss_seo_apply_text_corrections' ) ) $html = nss_seo_apply_text_corrections( $html );
         return nss_hf_inject_parts( $html );
@@ -465,8 +466,8 @@ function nss_hf_inject( $html ) {
 /*
  * One WhatsApp number for the whole site. Rewrites WhatsApp links and the
  * Click to Chat plugin's number wherever they appear in the page (Elementor
- * content, plugins, theme). Only WhatsApp contexts are touched: tel: links
- * and the displayed call number are left alone.
+ * content, plugins, theme). Only WhatsApp contexts are touched here; call
+ * links are handled by nss_hf_rewrite_call_number().
  */
 function nss_hf_whatsapp_numbers() {
     return array(
@@ -497,6 +498,27 @@ function nss_hf_rewrite_whatsapp( $html ) {
         $html = str_replace( $link, 'https://wa.me/' . $new, $html );
     }
     return $html;
+}
+
+/*
+ * One call number for every website CTA: 97113 08884.
+ * The brand number (95609 98071) stays only in structured data (JSON-LD),
+ * so <script> blocks are left untouched. Covers tel: links and the number
+ * as displayed in Elementor content, plugins and the theme.
+ */
+function nss_hf_rewrite_call_number( $html ) {
+    if ( ! is_string( $html ) || '' === $html || false === strpos( preg_replace( '/\D+/', '', $html ), '9560998071' ) ) return $html;
+    $parts = preg_split( '#(<script\b[^>]*>.*?</script>)#is', $html, -1, PREG_SPLIT_DELIM_CAPTURE );
+    foreach ( $parts as $i => $chunk ) {
+        if ( 1 === $i % 2 ) continue; /* a <script> block */
+        /* tel: links in any common format */
+        $chunk = preg_replace( '#tel:(?:\+|%2B)?(?:91)?[\s\-]*0?9560[\s\-]?998[\s\-]?071#i', 'tel:+919711308884', $chunk );
+        /* displayed number, with or without the country code */
+        $chunk = preg_replace( '#\+91[\s\-]?0?95609[\s\-]?98071#', '+91 97113 08884', $chunk );
+        $chunk = preg_replace( '#(?<![\d+])0?95609[\s\-]?98071(?!\d)#', '97113 08884', $chunk );
+        $parts[ $i ] = $chunk;
+    }
+    return implode( '', $parts );
 }
 
 function nss_hf_inject_parts( $html ) {
