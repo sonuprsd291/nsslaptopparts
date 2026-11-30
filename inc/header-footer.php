@@ -87,7 +87,7 @@ function nss_hf_menu() {
         array( 't' => 'Laptop Parts', 'u' => $h( '/laptop-parts/' ), 'c' => array(
             array( 't' => 'Laptop Screens', 'u' => $h( '/laptop-screens/' ) ),
             array( 't' => 'Laptop Keyboards', 'u' => $h( '/laptop-keyboards/' ) ),
-            array( 't' => 'Laptop Batteries', 'u' => $h( '/laptop-batterie/' ) ),
+            array( 't' => 'Laptop Batteries', 'u' => $h( '/laptop-batteries/' ) ),
             array( 't' => 'Chargers & Adapters', 'u' => $h( '/laptop-chargers-adapters/' ) ),
             array( 't' => 'Motherboards', 'u' => $h( '/laptop-motherboards/' ) ),
             array( 't' => 'Hinges & Body Parts', 'u' => $h( '/laptop-hinges-body-parts/' ) ),
@@ -334,7 +334,7 @@ function nss_hf_footer_html() {
         'Shop' => array(
             'Laptop screens'      => $h( '/laptop-screens/' ),
             'Laptop keyboards'    => $h( '/laptop-keyboards/' ),
-            'Laptop batteries'    => $h( '/laptop-batterie/' ),
+            'Laptop batteries'    => $h( '/laptop-batteries/' ),
             'Chargers & adapters' => $h( '/laptop-chargers-adapters/' ),
             'Motherboards'        => $h( '/laptop-motherboards/' ),
             'Refurbished laptops' => $h( '/refurbished-laptops/' ),

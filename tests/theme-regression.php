@@ -126,3 +126,11 @@ $org = output_of( 'nss_schema_website_org' );
 check( str_contains( $org, '9560998071' ) && str_contains( $org, 'New Delhi' ) && ! str_contains( $org, '9999999999' ), 'Business schema matches published contact details' );
 echo "All regression checks passed.\n";
 check( 'Touchpad' === nss_pp_service_label( 'HP Laptop Touchpad Cost', 'HP' ), 'Brand removal is whole-word (HP does not eat touchpad)' );
+
+/* Guard: nothing called from the page buffer may use ob_start() (PHP fatal, blank page). */
+$buf_src = file_get_contents( __DIR__ . '/../inc/home-seo.php' );
+if ( preg_match( '/function nss_home_seo_buffer\(.*?\n}\n/s', $buf_src, $mm ) && false !== strpos( $mm[0], 'nss_home_seo_html(' ) ) {
+    fwrite( STDERR, "FAIL: nss_home_seo_buffer calls nss_home_seo_html() (uses ob_start) inside the page buffer\n" );
+    exit( 1 );
+}
+echo "PASS: homepage buffer does not render templates with ob_start()\n";
