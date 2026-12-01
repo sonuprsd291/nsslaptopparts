@@ -927,3 +927,33 @@ function nss_pp_desc_collapse() {
 </script>
     <?php
 }
+
+/* Google reviews (Trustindex "Widgets for Google Reviews" plugin) in the
+ * Reviews tab of repair-cost (service) products. Does nothing until the
+ * plugin is active and connected. Native WooCommerce reviews stay below.
+ * Keep the plugin's rich-snippet / schema option OFF: Google does not allow
+ * third-party business reviews as Product review markup. */
+function nss_pp_gbp_shortcode() {
+    return apply_filters( 'nss_gbp_reviews_shortcode', '[trustindex no-registration=google]' );
+}
+function nss_pp_gbp_ready() {
+    return shortcode_exists( 'trustindex' );
+}
+add_filter( 'woocommerce_product_tabs', 'nss_pp_gbp_tab', 98 );
+function nss_pp_gbp_tab( $tabs ) {
+    global $product;
+    if ( ! nss_pp_gbp_ready() || ! $product || ! is_object( $product ) || 'service' !== nss_pp_type( $product ) ) return $tabs;
+    $tabs['reviews'] = array_merge( isset( $tabs['reviews'] ) ? $tabs['reviews'] : array( 'priority' => 30 ), array(
+        'title'    => 'Customer Reviews',
+        'callback' => 'nss_pp_gbp_tab_content',
+    ) );
+    return $tabs;
+}
+function nss_pp_gbp_tab_content() {
+    echo '<div class="nss-gbp">';
+    echo '<h2 class="nss-gbp__title">What customers say about NSS on Google</h2>';
+    echo '<p class="nss-gbp__sub">Reviews from our Google Business Profile, covering all repair services.</p>';
+    echo do_shortcode( nss_pp_gbp_shortcode() );
+    echo '</div>';
+    if ( comments_open() || get_comments_number() ) comments_template();
+}
