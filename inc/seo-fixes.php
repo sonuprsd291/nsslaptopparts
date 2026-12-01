@@ -344,3 +344,20 @@ function nss_seo_price_shortcode( $atts ) {
 }
 /* Shortcodes also in the short description. */
 add_filter( 'woocommerce_short_description', 'do_shortcode', 11 );
+
+/* [nss_price] outside the description tab: product getters (feeds, schema,
+ * REST "view" context) and a final pass over the page HTML for Rank Math
+ * meta / Open Graph / JSON-LD, which read the raw excerpt. */
+add_filter( 'woocommerce_product_get_description', 'nss_seo_price_in_text', 10, 2 );
+add_filter( 'woocommerce_product_get_short_description', 'nss_seo_price_in_text', 10, 2 );
+function nss_seo_price_in_text( $text, $product = null ) {
+    if ( ! is_string( $text ) || false === strpos( $text, '[nss_price' ) || ! $product || ! is_object( $product ) ) return $text;
+    return str_replace( '[nss_price]', nss_seo_price_shortcode( array( 'id' => $product->get_id() ) ), $text );
+}
+function nss_seo_price_buffer( $html ) {
+    if ( ! is_string( $html ) || false === strpos( $html, '[nss_price]' ) ) return $html;
+    $price = '';
+    if ( function_exists( 'is_product' ) && is_product() ) $price = nss_seo_price_shortcode( array( 'id' => get_queried_object_id() ) );
+    if ( '' === $price ) $price = 'an upfront price';
+    return str_replace( '[nss_price]', $price, $html );
+}
