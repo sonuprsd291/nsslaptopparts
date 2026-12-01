@@ -1653,7 +1653,9 @@ html.nss-lock #ht-ctc-chat { display: none !important; }
     color: var(--nss-ink) !important; letter-spacing: -.01em; margin: 40px 0 14px !important;
 }
 .nova-woocommerce-tabs #panel_description > h2:first-child,
-.nova-woocommerce-tabs #panel_description > h1:first-child { font-size: clamp(24px, 2.6vw, 32px) !important; padding-bottom: 14px; border-bottom: 1px solid var(--nss-line); margin-bottom: 18px !important; }
+.nova-woocommerce-tabs #panel_description > h1:first-child,
+.nova-woocommerce-tabs #panel_description .nss-desc-body > h2:first-child,
+.nova-woocommerce-tabs #panel_description .nss-desc-body > h1:first-child { font-size: clamp(24px, 2.6vw, 32px) !important; padding-bottom: 14px; border-bottom: 1px solid var(--nss-line); margin-bottom: 18px !important; }
 .nova-woocommerce-tabs #panel_description h3 {
     font-size: 19px !important; line-height: 1.35 !important; font-weight: 700 !important;
     color: var(--nss-ink) !important; margin: 30px 0 10px !important; padding-left: 12px; border-left: 3px solid var(--nss-red);
