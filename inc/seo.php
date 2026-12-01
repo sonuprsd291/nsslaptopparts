@@ -108,7 +108,7 @@ function nss_meta_fit( $desc, $max = 158 ) {
     if ( ( function_exists( 'mb_strlen' ) ? mb_strlen( $out ) : strlen( $out ) ) >= 90 ) return $out;
     $cut = function_exists( 'mb_substr' ) ? mb_substr( $desc, 0, $max - 1 ) : substr( $desc, 0, $max - 1 );
     $sp  = strrpos( $cut, ' ' );
-    return rtrim( $sp ? substr( $cut, 0, $sp ) : $cut, ' ,;:-' ) . '.';
+    return rtrim( $sp ? substr( $cut, 0, $sp ) : $cut, ' ,;:-' ) . "\u{2026}";
 }
 
 /* First ~155 characters of a page's own text, cut at a word. */
