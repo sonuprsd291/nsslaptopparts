@@ -41,7 +41,7 @@ def series_line(part, t):
     if part=='laptop-battery':
         if has(t,'tablet','detachable'): return 'the battery sits behind the bonded screen, so the display is lifted off first and refitted with new adhesive'
         if has(t,'apple_silicon','intel_mac'): return 'the battery is glued to the top case; we remove it safely and fit a new pack with fresh adhesive strips'
-        if 'gaming' in t: return 'a high-capacity battery that wears faster when the laptop is gamed on while plugged in'
+        if 'gaming' in t: return 'a high-capacity battery; heat from long gaming sessions is a common reason it wears out early'
         if 'business' in t: return 'a long-life battery built for all-day use; a new one restores full working-day backup'
         if 'convertible' in t: return 'a thin battery under the keyboard deck, reached by opening the bottom case'
         if has(t,'thin','premium'): return 'a slim battery fixed under the palm rest, replaced with care around the thin chassis'
@@ -99,7 +99,7 @@ def series_line(part, t):
         if 'older_mac' in t: return 'a removable SSD or hard drive on 2012-2015 models, so an SSD upgrade is possible'
         if 'intel_mac' in t: return 'soldered storage on most models from 2016, while 2013-2015 models take a removable SSD'
         if 'surface_laptop' in t or 'tablet' in t:
-            return 'a removable M.2 2230 SSD on newer models, with soldered storage on older ones'
+            return 'a removable M.2 2230 SSD on newer models (Surface Pro 7+ and later, Surface Laptop 3 and later), with soldered storage on older ones'
         if 'detachable' in t: return 'soldered or M.2 storage depending on the generation'
         if 'gaming' in t: return 'two M.2 slots on most models, so a second SSD can be added'
         return 'an M.2 SSD slot, plus a 2.5 inch bay on some models'
@@ -119,7 +119,7 @@ def series_line(part, t):
         if 'apple_silicon' in t: return 'USB-C or MagSafe 3 charging, where the port board or charging IC is the usual fault'
         if 'intel_mac' in t: return 'MagSafe 2 or USB-C charging, with port and charging IC repairs'
         if has(t,'tablet','detachable','surface_laptop'): return 'the Surface Connect port and USB-C, where port damage stops charging'
-        if 'gaming' in t: return 'a high-wattage barrel charger (150 W to 280 W) whose DC jack wears with use'
+        if 'gaming' in t: return 'a high-wattage barrel charger whose DC jack loosens with use'
         if 'business' in t: return 'USB-C charging on newer models and barrel chargers on older ones'
         return 'a barrel or USB-C charging port, repaired or replaced'
     if part=='laptop-headphone-jack':
@@ -235,9 +235,9 @@ def build(b, p):
     h.append("<ol>"+''.join(f"<li>{esc(x)}</li>" for x in [s0]+steps[1:])+"</ol>")
     if pa['phys']:
         h.append(f"<h3>Original or compatible {esc(br['short'])} {esc(pa['noun'])}?</h3>")
-        h.append(f"<p>We fit original {esc(br['short'])} parts or high-quality compatible parts made to the same specification, and tell you which options exist for your model and the warranty on each before you choose.</p>")
+        h.append(f"<p>Both options are available for most {esc(br['short'])} models. We tell you which {esc(pa['noun'])} parts exist for your exact model, with the price and warranty of each, before you choose.</p>")
     h.append(f"<h3>{esc(srv)} near you</h3>")
-    h.append("<p>Walk in at an NSS service centre in Delhi, Gurugram, Noida, Mumbai (Dadar), Thane, Navi Mumbai, Pune, Vadodara or Indore, or book doorstep pickup. Send your "+esc(br['dev'])+" model number on WhatsApp at +91 97113 08884 for the exact price and warranty.</p>")
+    h.append("<p>Bring your "+esc(br['dev'])+" to an NSS service centre in Delhi NCR, Mumbai, Pune, Vadodara or Indore, or book doorstep pickup, and send the model number on WhatsApp (+91 97113 08884) for an exact quote.</p>")
     desc='\n'.join(h)
     short=f"{srv} from [nss_price]. {note.split(';')[0].split(', so')[0].split(', while')[0].split(', and')[0].rstrip('.')}. Price confirmed after a check, with doorstep pickup or walk-in at 9 NSS centres."
     title, focus = title_and_kw(b,p)
