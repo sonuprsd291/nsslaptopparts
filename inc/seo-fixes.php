@@ -320,3 +320,27 @@ function nss_seo_fix_alts( $html ) {
     if ( is_string( $out ) && '' !== $out ) $html = $out;
     return $html;
 }
+
+/* =====================================================
+   12. [nss_price] SHORTCODE
+   Current price of the product being viewed (or id="123"), e.g. "₹2,499".
+   Used inside repair-cost product descriptions so the copy always shows
+   the live price as the team updates it.
+   ===================================================== */
+add_shortcode( 'nss_price', 'nss_seo_price_shortcode' );
+function nss_seo_price_shortcode( $atts ) {
+    $atts = shortcode_atts( array( 'id' => 0 ), $atts, 'nss_price' );
+    $id = (int) $atts['id'];
+    if ( ! $id ) {
+        global $product;
+        if ( $product && is_object( $product ) && method_exists( $product, 'get_id' ) ) $id = $product->get_id();
+        if ( ! $id ) $id = get_the_ID();
+    }
+    $p = $id && function_exists( 'wc_get_product' ) ? wc_get_product( $id ) : null;
+    if ( ! $p ) return '';
+    $price = (float) $p->get_price();
+    if ( $price <= 0 ) return 'a price confirmed after diagnosis';
+    return "\u{20B9}" . number_format( $price, 0, '.', ',' );
+}
+/* Shortcodes also in the short description. */
+add_filter( 'woocommerce_short_description', 'do_shortcode', 11 );
