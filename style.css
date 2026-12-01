@@ -4,7 +4,7 @@
  Description:  NSS Laptop Parts child theme - SEO, schema & UX enhancements
  Author:       NSS Laptop Service Center
  Template:     miniture
- Version:      3.10.3
+ Version:      3.10.4
  Text Domain:  nss-laptop-parts
 */
 
@@ -1683,4 +1683,24 @@ html.nss-lock #ht-ctc-chat { display: none !important; }
     .nova-woocommerce-tabs #panel_description, .nova-woocommerce-tabs #panel_description p { font-size: 15px; line-height: 1.7; }
     .nova-woocommerce-tabs #panel_description h2 { margin-top: 30px !important; }
     .nova-woocommerce-tabs #panel_description h3 { font-size: 17px !important; margin-top: 24px !important; }
+}
+
+/* Collapsible description (inc/product-page.php nss_pp_desc_collapse) */
+.nova-woocommerce-tabs #panel_description.nss-desc .nss-desc-body > *:first-child { margin-top: 0 !important; }
+.nova-woocommerce-tabs #panel_description.nss-desc.is-collapsed .nss-desc-body { max-height: 420px; overflow: hidden; position: relative; }
+.nova-woocommerce-tabs #panel_description.nss-desc.is-collapsed .nss-desc-body::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 140px; pointer-events: none;
+    background: linear-gradient(180deg, rgba(255,255,255,0) 0%, #fff 90%);
+}
+.nova-woocommerce-tabs #panel_description .nss-desc-toggle {
+    display: inline-flex; align-items: center; gap: 8px; margin: 8px 0 0; padding: 11px 20px;
+    background: #fff; color: var(--nss-ink); border: 1px solid var(--nss-ink); border-radius: 999px;
+    font-size: 15px; font-weight: 600; line-height: 1; cursor: pointer; transition: background .15s, color .15s;
+}
+.nova-woocommerce-tabs #panel_description .nss-desc-toggle:hover { background: var(--nss-ink); color: #fff; }
+.nova-woocommerce-tabs #panel_description .nss-desc-toggle svg { transition: transform .2s; }
+.nova-woocommerce-tabs #panel_description .nss-desc-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+@media (max-width: 767px) {
+    .nova-woocommerce-tabs #panel_description.nss-desc.is-collapsed .nss-desc-body { max-height: 360px; }
+    .nova-woocommerce-tabs #panel_description .nss-desc-toggle { width: 100%; justify-content: center; }
 }

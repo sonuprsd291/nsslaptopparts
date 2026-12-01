@@ -894,3 +894,36 @@ function nss_pp_footer() {
     nss_sticky_cta_mobile();
 }
 
+
+/* Collapsible product description: shows a preview with a "Read more" toggle.
+ * The full text stays in the page HTML, so search engines still see all of it. */
+add_action( 'wp_footer', 'nss_pp_desc_collapse', 30 );
+function nss_pp_desc_collapse() {
+    if ( ! function_exists( 'is_product' ) || ! is_product() ) return;
+    ?>
+<script>
+(function(){
+  var p = document.getElementById('panel_description');
+  if (!p || p.getAttribute('data-nss-collapse') || (p.textContent || '').length < 900) return;
+  p.setAttribute('data-nss-collapse', '1');
+  var inner = document.createElement('div');
+  inner.className = 'nss-desc-body';
+  while (p.firstChild) inner.appendChild(p.firstChild);
+  p.appendChild(inner);
+  p.classList.add('nss-desc', 'is-collapsed');
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'nss-desc-toggle';
+  b.setAttribute('aria-expanded', 'false');
+  b.innerHTML = '<span>Read full description</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  p.appendChild(b);
+  b.addEventListener('click', function(){
+    var open = p.classList.toggle('is-collapsed') === false;
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    b.firstChild.textContent = open ? 'Show less' : 'Read full description';
+    if (!open) { var y = p.getBoundingClientRect().top + window.pageYOffset - 120; window.scrollTo({ top: y, behavior: 'smooth' }); }
+  });
+})();
+</script>
+    <?php
+}
