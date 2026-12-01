@@ -4,7 +4,7 @@
  Description:  NSS Laptop Parts child theme - SEO, schema & UX enhancements
  Author:       NSS Laptop Service Center
  Template:     miniture
- Version:      3.10.2
+ Version:      3.10.3
  Text Domain:  nss-laptop-parts
 */
 
@@ -1643,44 +1643,44 @@ html.nss-lock #ht-ctc-chat { display: none !important; }
 /* =====================================================
    PRODUCT DESCRIPTION TAB - readable article typography
    ===================================================== */
-.nova-woocommerce-tabs .tabs-content { max-width: 780px; }
-.woocommerce-Tabs-panel--description { color: #333; font-size: 16px; line-height: 1.75; }
-.woocommerce-Tabs-panel--description > *:first-child { margin-top: 0 !important; }
-.woocommerce-Tabs-panel--description p { margin: 0 0 16px; color: #333; font-size: 16px; line-height: 1.75; }
-.woocommerce-Tabs-panel--description h1,
-.woocommerce-Tabs-panel--description h2 {
+.nova-woocommerce-tabs .tabs-content, .nova-woocommerce-tabs #panel_description { max-width: 780px; margin-left: auto; margin-right: auto; }
+.nova-woocommerce-tabs #panel_description { color: #333; font-size: 16px; line-height: 1.75; }
+.nova-woocommerce-tabs #panel_description > *:first-child { margin-top: 0 !important; }
+.nova-woocommerce-tabs #panel_description p { margin: 0 0 16px; color: #333; font-size: 16px; line-height: 1.75; }
+.nova-woocommerce-tabs #panel_description h1,
+.nova-woocommerce-tabs #panel_description h2 {
     font-size: clamp(22px, 2.2vw, 28px) !important; line-height: 1.25 !important; font-weight: 700 !important;
     color: var(--nss-ink) !important; letter-spacing: -.01em; margin: 40px 0 14px !important;
 }
-.woocommerce-Tabs-panel--description > h2:first-child,
-.woocommerce-Tabs-panel--description > h1:first-child { font-size: clamp(24px, 2.6vw, 32px) !important; padding-bottom: 14px; border-bottom: 1px solid var(--nss-line); margin-bottom: 18px !important; }
-.woocommerce-Tabs-panel--description h3 {
+.nova-woocommerce-tabs #panel_description > h2:first-child,
+.nova-woocommerce-tabs #panel_description > h1:first-child { font-size: clamp(24px, 2.6vw, 32px) !important; padding-bottom: 14px; border-bottom: 1px solid var(--nss-line); margin-bottom: 18px !important; }
+.nova-woocommerce-tabs #panel_description h3 {
     font-size: 19px !important; line-height: 1.35 !important; font-weight: 700 !important;
     color: var(--nss-ink) !important; margin: 30px 0 10px !important; padding-left: 12px; border-left: 3px solid var(--nss-red);
 }
-.woocommerce-Tabs-panel--description h4 { font-size: 16px !important; font-weight: 700 !important; color: var(--nss-ink) !important; margin: 22px 0 8px !important; }
-.woocommerce-Tabs-panel--description ul,
-.woocommerce-Tabs-panel--description ol { margin: 0 0 20px !important; padding: 0 !important; list-style: none !important; }
-.woocommerce-Tabs-panel--description ul li { position: relative; padding: 0 0 0 26px; margin: 0 0 8px; color: #333; }
-.woocommerce-Tabs-panel--description ul li::before {
+.nova-woocommerce-tabs #panel_description h4 { font-size: 16px !important; font-weight: 700 !important; color: var(--nss-ink) !important; margin: 22px 0 8px !important; }
+.nova-woocommerce-tabs #panel_description ul,
+.nova-woocommerce-tabs #panel_description ol { margin: 0 0 20px !important; padding: 0 !important; list-style: none !important; }
+.nova-woocommerce-tabs #panel_description ul li { position: relative; padding: 0 0 0 26px; margin: 0 0 8px; color: #333; }
+.nova-woocommerce-tabs #panel_description ul li::before {
     content: ""; position: absolute; left: 4px; top: .62em; width: 8px; height: 8px; border-radius: 50%; background: var(--nss-red);
 }
-.woocommerce-Tabs-panel--description ol { counter-reset: nssd; }
-.woocommerce-Tabs-panel--description ol li { counter-increment: nssd; position: relative; padding: 0 0 0 40px; margin: 0 0 12px; min-height: 28px; color: #333; }
-.woocommerce-Tabs-panel--description ol li::before {
+.nova-woocommerce-tabs #panel_description ol { counter-reset: nssd; }
+.nova-woocommerce-tabs #panel_description ol li { counter-increment: nssd; position: relative; padding: 0 0 0 40px; margin: 0 0 12px; min-height: 28px; color: #333; }
+.nova-woocommerce-tabs #panel_description ol li::before {
     content: counter(nssd); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%;
     background: var(--nss-tint); border: 1px solid var(--nss-line); color: var(--nss-ink); font-weight: 700; font-size: 14px;
     display: flex; align-items: center; justify-content: center;
 }
-.woocommerce-Tabs-panel--description strong { color: var(--nss-ink); }
-.woocommerce-Tabs-panel--description a { color: var(--nss-red) !important; text-decoration: underline; text-underline-offset: 2px; }
-.woocommerce-Tabs-panel--description table { width: 100%; border-collapse: collapse; margin: 0 0 20px; font-size: 15px; }
-.woocommerce-Tabs-panel--description th,
-.woocommerce-Tabs-panel--description td { border: 1px solid var(--nss-line); padding: 10px 12px; text-align: left; }
-.woocommerce-Tabs-panel--description th { background: var(--nss-tint); color: var(--nss-ink); }
-.woocommerce-Tabs-panel--description blockquote { margin: 0 0 20px; padding: 14px 18px; background: var(--nss-tint); border-left: 3px solid var(--nss-red); border-radius: 0 var(--nss-radius) var(--nss-radius) 0; }
+.nova-woocommerce-tabs #panel_description strong { color: var(--nss-ink); }
+.nova-woocommerce-tabs #panel_description a { color: var(--nss-red) !important; text-decoration: underline; text-underline-offset: 2px; }
+.nova-woocommerce-tabs #panel_description table { width: 100%; border-collapse: collapse; margin: 0 0 20px; font-size: 15px; }
+.nova-woocommerce-tabs #panel_description th,
+.nova-woocommerce-tabs #panel_description td { border: 1px solid var(--nss-line); padding: 10px 12px; text-align: left; }
+.nova-woocommerce-tabs #panel_description th { background: var(--nss-tint); color: var(--nss-ink); }
+.nova-woocommerce-tabs #panel_description blockquote { margin: 0 0 20px; padding: 14px 18px; background: var(--nss-tint); border-left: 3px solid var(--nss-red); border-radius: 0 var(--nss-radius) var(--nss-radius) 0; }
 @media (max-width: 767px) {
-    .woocommerce-Tabs-panel--description, .woocommerce-Tabs-panel--description p { font-size: 15px; line-height: 1.7; }
-    .woocommerce-Tabs-panel--description h2 { margin-top: 30px !important; }
-    .woocommerce-Tabs-panel--description h3 { font-size: 17px !important; margin-top: 24px !important; }
+    .nova-woocommerce-tabs #panel_description, .nova-woocommerce-tabs #panel_description p { font-size: 15px; line-height: 1.7; }
+    .nova-woocommerce-tabs #panel_description h2 { margin-top: 30px !important; }
+    .nova-woocommerce-tabs #panel_description h3 { font-size: 17px !important; margin-top: 24px !important; }
 }
