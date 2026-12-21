@@ -97,6 +97,7 @@ $actions = output_of( 'nss_pp_actions' );
 check( strpos( $actions, 'Book repair' ) < strpos( $actions, 'nss-prepay-link' ), 'Repair page keeps booking first, Buy now as a secondary link' );
 check( ! str_contains( $actions, 'nss-act--buy' ) && ! str_contains( $actions, 'nss-act--cart' ), 'Repair page has no primary cart or buy button' );
 check( str_contains( $actions, 'nss_buy_now=42' ), 'Repair Buy now link goes to direct checkout' );
+check( str_contains( $actions, 'pay starting price &#8377;4,999' ), 'Repair Buy now says it charges the starting price' );
 $GLOBALS['test_purchasable'] = false;
 check( ! str_contains( output_of( 'nss_pp_actions' ), 'nss-prepay-link' ), 'Hide Buy now when the repair listing cannot be bought' );
 unset( $GLOBALS['test_purchasable'] );

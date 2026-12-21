@@ -416,7 +416,7 @@ function nss_pp_actions() {
             <a href="<?php echo esc_attr( $c['tel'] ); ?>" class="nss-act nss-act--ghost"><?php echo nss_pp_icon( 'phone' ); ?> Call us</a>
         </div>
         <?php if ( nss_pp_can_prepay( $c ) ) : ?>
-        <p class="nss-actions__prepay">Already sure? <a href="<?php echo esc_url( nss_pp_buy_now_url( $c ) ); ?>" class="nss-prepay-link" rel="nofollow">Buy now and pay online (<?php echo nss_pp_money( $c['price'] ); ?>)</a>. We'll still call to confirm your model before starting.</p>
+        <p class="nss-actions__prepay">Already sure? <a href="<?php echo esc_url( nss_pp_buy_now_url( $c ) ); ?>" class="nss-prepay-link" rel="nofollow">Buy now: pay starting price <?php echo nss_pp_money( $c['price'] ); ?></a>. We'll call to confirm your model, and agree any extra cost with you before starting.</p>
         <?php endif; ?>
         <?php else : ?>
         <button type="button" class="nss-act nss-act--wa" data-nss-open="enquiry"><?php echo nss_pp_icon( 'quote' ); ?> <?php echo esc_html( $copy[2] ); ?></button>
