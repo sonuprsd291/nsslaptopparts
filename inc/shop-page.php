@@ -43,7 +43,7 @@ function nss_shop_seo_title( $title ) {
 add_filter( 'rank_math/frontend/description', 'nss_shop_seo_description', 26 );
 function nss_shop_seo_description( $desc ) {
     if ( ! nss_shop_is_page() || nss_shop_meta_saved( 'rank_math_description' ) ) return $desc;
-    return 'Shop laptop spare parts, MacBook parts and refurbished laptops online. Free delivery across India, Cash on Delivery and 7-day return. Ask us on WhatsApp if you are not sure which part fits.';
+    return 'Shop laptop spare parts, MacBook parts and refurbished laptops online. Free delivery across India, Cash on Delivery and 7-day replacement. Ask us on WhatsApp if you are not sure which part fits.';
 }
 
 /* Section chips shown under the shop heading. Only terms that exist are shown. */
@@ -95,7 +95,7 @@ function nss_shop_render() {
                         <ul class="nss-cat-usp">
                             <li><?php echo nss_pp_icon( 'truck' ); ?> Free delivery across India</li>
                             <li><?php echo nss_pp_icon( 'cash' ); ?> Cash on Delivery</li>
-                            <li><?php echo nss_pp_icon( 'return' ); ?> 7-day return</li>
+                            <li><?php echo nss_pp_icon( 'return' ); ?> 7-day replacement</li>
                         </ul>
                     </div>
                     <a class="nss-cat-help" href="<?php echo esc_url( $wa ); ?>" target="_blank" rel="noopener">

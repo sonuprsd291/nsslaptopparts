@@ -284,7 +284,7 @@ function nss_pp_buybox() {
             <?php endif; ?>
             <li><?php echo nss_pp_icon( 'truck' ); ?><span>Free delivery across India</span></li>
             <li><?php echo nss_pp_icon( 'cash' ); ?><span>Cash on Delivery available</span></li>
-            <li><?php echo nss_pp_icon( 'return' ); ?><span>7-day return</span></li>
+            <li><?php echo nss_pp_icon( 'return' ); ?><span>7-day replacement</span></li>
             <?php if ( $c['warranty'] ) : ?>
             <li><?php echo nss_pp_icon( 'shield' ); ?><span><?php echo esc_html( $c['warranty'] ); ?> warranty</span></li>
             <?php endif; ?>
@@ -676,7 +676,7 @@ function nss_render_parts_content( $c ) {
                 <ul class="nss-list nss-list--icons">
                     <li><?php echo nss_pp_icon( 'truck' ); ?><span><strong>Free delivery</strong> across India</span></li>
                     <li><?php echo nss_pp_icon( 'cash' ); ?><span><strong>Cash on Delivery</strong> available</span></li>
-                    <li><?php echo nss_pp_icon( 'return' ); ?><span><strong>7-day return</strong> from delivery</span></li>
+                    <li><?php echo nss_pp_icon( 'return' ); ?><span><strong>7-day replacement</strong> for faulty parts</span></li>
                     <li><?php echo nss_pp_icon( 'shield' ); ?><span><strong>Warranty:</strong> <?php echo $c['warranty'] ? esc_html( $c['warranty'] ) : 'ask us for this part'; ?></span></li>
                 </ul>
                 <div class="nss-card__foot">
@@ -711,7 +711,7 @@ function nss_render_refurb_content( $c ) {
                 <ul class="nss-list nss-list--icons">
                     <li><?php echo nss_pp_icon( 'truck' ); ?><span><strong>Free delivery</strong> across India</span></li>
                     <li><?php echo nss_pp_icon( 'cash' ); ?><span><strong>Cash on Delivery</strong> available</span></li>
-                    <li><?php echo nss_pp_icon( 'return' ); ?><span><strong>7-day return</strong> from delivery</span></li>
+                    <li><?php echo nss_pp_icon( 'return' ); ?><span><strong>7-day replacement</strong> for faulty parts</span></li>
                     <li><?php echo nss_pp_icon( 'shield' ); ?><span><strong>Warranty:</strong> <?php echo $c['warranty'] ? esc_html( $c['warranty'] ) : 'ask us for this laptop'; ?></span></li>
                 </ul>
                 <a class="nss-btn nss-btn--wa nss-btn--block" href="<?php echo esc_url( $c['wa'] ); ?>" target="_blank" rel="noopener"><?php echo nss_pp_wa_svg( 18 ); ?> Ask about this laptop</a>

@@ -51,7 +51,7 @@ function nss_cc_trust( $context ) {
             <li><?php echo nss_pp_icon( 'shield' ); ?> Secure payment: UPI, cards, netbanking</li>
             <li><?php echo nss_pp_icon( 'cash' ); ?> Cash on Delivery available</li>
             <li><?php echo nss_pp_icon( 'truck' ); ?> Free delivery across India</li>
-            <li><?php echo nss_pp_icon( 'return' ); ?> 7-day return from delivery</li>
+            <li><?php echo nss_pp_icon( 'return' ); ?> 7-day replacement for faulty parts</li>
         </ul>
         <a class="nss-cc-help" href="<?php echo esc_url( $wa ); ?>" target="_blank" rel="noopener"><?php echo nss_pp_wa_svg( 16 ); ?> Questions? WhatsApp us or call <?php echo esc_html( $f['phone_display'] ); ?></a>
     </div>

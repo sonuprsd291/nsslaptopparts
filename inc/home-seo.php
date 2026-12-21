@@ -4,7 +4,7 @@
  *
  * The homepage is built in Elementor, so its layout stays as it is. This file
  * corrects what search engines read from it:
- *  - H1 that names the main search ("genuine laptop parts online in India")
+ *  - H1 that names the main search ("laptop parts online in India")
  *  - demo banner titles and image alt text (file names, empty alts)
  *  - meta description and structured data (no blog-article schema on a shop
  *    homepage; a store entity; FAQPage for the FAQ block)
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 add_filter( 'rank_math/frontend/description', 'nss_home_description', 50 );
 function nss_home_description( $desc ) {
     if ( ! is_front_page() ) return $desc;
-    return 'Buy genuine laptop parts online in India: screens, batteries, keyboards, chargers and motherboards for HP, Dell, Lenovo, Apple and more. Free delivery, COD.';
+    return 'Buy laptop parts online in India: screens, batteries, keyboards, chargers and motherboards for HP, Dell, Lenovo, Apple and more. Free delivery, COD.';
 }
 
 /* =====================================================
@@ -71,8 +71,8 @@ function nss_home_faqs() {
             'a' => 'Check the model number on the sticker under your laptop or on the battery, then search for it or browse by part. If you are not sure, send the model number on WhatsApp (' . $wa . ') and we will confirm the exact part before you order.',
         ),
         array(
-            'q' => 'Do you sell genuine laptop parts?',
-            'a' => 'We supply original (OEM) parts and high-quality compatible parts for HP, Dell, Lenovo, Asus, Acer, Apple, Microsoft Surface, MSI and other brands. Every part is checked before dispatch. Ask us if you need an original part specifically.',
+            'q' => 'Are your laptop parts original or compatible?',
+            'a' => 'We sell both original (OEM) parts and compatible replacement parts for HP, Dell, Lenovo, Asus, Acer, Apple, Microsoft Surface, MSI and other brands. Every part is checked before dispatch. If you need an original part, ask us on WhatsApp before you order and we will tell you which one a listing is.',
         ),
         array(
             'q' => 'Is delivery free, and can I pay cash on delivery?',
@@ -127,10 +127,10 @@ function nss_home_seo_html() {
     ?>
     <section class="nss-page-content nss-home-seo" aria-labelledby="nss-home-seo-h">
         <div class="nss-wrap">
-            <h2 class="nss-h2" id="nss-home-seo-h">Genuine laptop parts, repairs and refurbished laptops</h2>
+            <h2 class="nss-h2" id="nss-home-seo-h">Laptop parts, repairs and refurbished laptops</h2>
             <div class="nss-home-seo__intro">
                 <p>NSS Laptop Parts is the parts division of NSS Laptop Service Center, repairing laptops since <?php echo (int) $f['since']; ?>. We sell laptop screens, batteries, keyboards, chargers, motherboards, hinges and body parts for HP, Dell, Lenovo, Asus, Acer, Apple MacBook, Microsoft Surface and MSI, along with refurbished laptops.</p>
-                <p>Every order ships free across India, with Cash on Delivery and a 7-day return. Send your laptop model number on WhatsApp and a technician confirms the right part before you pay. Prefer a repair? Walk in at one of our <?php echo (int) $n; ?> service centres or book doorstep pickup. <?php echo esc_html( $f['customers'] ); ?> customers, rated <?php echo esc_html( $f['rating'] ); ?> on Google from <?php echo esc_html( $f['reviews'] ); ?> reviews.</p>
+                <p>Every order ships free across India, with Cash on Delivery and 7-day replacement for faulty or wrong parts. Send your laptop model number on WhatsApp and a technician confirms the right part before you pay. Prefer a repair? Walk in at one of our <?php echo (int) $n; ?> service centres or book doorstep pickup. <?php echo esc_html( $f['customers'] ); ?> customers, rated <?php echo esc_html( $f['rating'] ); ?> on Google from <?php echo esc_html( $f['reviews'] ); ?> reviews.</p>
             </div>
 
             <div class="nss-home-seo__cols">
@@ -185,10 +185,10 @@ function nss_home_seo_html() {
 function nss_home_alt_map() {
     return array(
         'm11_slide_01'        => 'NSS laptop service store',
-        'm11_slide_02'        => 'Genuine laptop spare parts online',
+        'm11_slide_02'        => 'Laptop spare parts online',
         'm11_slide_03'        => 'Laptop repair and parts across India',
         'm11_b_01'            => 'Laptop spare parts',
-        'm11_b_02'            => 'Buy genuine laptop parts online',
+        'm11_b_02'            => 'Buy laptop parts online',
         'battery.jpg'         => 'Laptop batteries',
         'keyboard.jpg'        => 'Laptop keyboards',
         'adapter-1-1'         => 'Laptop chargers and adapters',
@@ -248,7 +248,7 @@ function nss_home_seo_buffer( $html ) {
        No /u flag: one invalid UTF-8 byte anywhere would make preg fail. */
     $new = preg_replace(
         '~(<h1\b[^>]*>)\s*India(?:&rsquo;|&#8217;|\xE2\x80\x99|\')s Most Trusted Laptop Parts Store.*?</h1>~is',
-        '$1Buy Genuine Laptop Parts Online in India &ndash; <br>Screens, Batteries, Keyboards &amp; More</h1>',
+        '$1Buy Laptop Parts Online in India &ndash; <br>Screens, Batteries, Keyboards &amp; More</h1>',
         $html, 1
     );
     if ( is_string( $new ) && '' !== $new ) $html = $new;
@@ -256,7 +256,7 @@ function nss_home_seo_buffer( $html ) {
     /* Demo banner titles left over from the theme */
     $html = strtr( $html, array(
         '>Smart Home in Electronics<' => '>Laptop spare parts<',
-        '>Digital Photo Frames<'      => '>Genuine laptop parts<',
+        '>Digital Photo Frames<'      => '>Laptop parts<',
     ) );
 
     $new = nss_home_fix_alts( $html );

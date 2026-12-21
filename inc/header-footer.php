@@ -196,7 +196,7 @@ function nss_hf_header_html() {
         <ul class="nss-topbar__usp">
             <li><?php echo nss_hf_svg( 'truck', 15 ); ?> Free delivery across India</li>
             <li><?php echo nss_hf_svg( 'cash', 15 ); ?> Cash on Delivery</li>
-            <li><?php echo nss_hf_svg( 'return', 15 ); ?> 7-day return</li>
+            <li><?php echo nss_hf_svg( 'return', 15 ); ?> 7-day replacement</li>
             <li class="nss-topbar__rating"><?php echo nss_hf_svg( 'star', 14 ); ?> <?php echo esc_html( $f['rating'] ); ?> on Google &middot; <?php echo esc_html( $f['reviews'] ); ?> reviews</li>
         </ul>
         <div class="nss-topbar__links">
@@ -357,7 +357,7 @@ function nss_hf_footer_html() {
         <div class="nss-container nss-trust">
             <div class="nss-trust__item"><?php echo nss_hf_svg( 'truck', 26 ); ?><div><strong>Free delivery</strong><span>Across India</span></div></div>
             <div class="nss-trust__item"><?php echo nss_hf_svg( 'cash', 26 ); ?><div><strong>Cash on Delivery</strong><span>Pay when it arrives</span></div></div>
-            <div class="nss-trust__item"><?php echo nss_hf_svg( 'return', 26 ); ?><div><strong>7-day return</strong><span>From delivery</span></div></div>
+            <div class="nss-trust__item"><?php echo nss_hf_svg( 'return', 26 ); ?><div><strong>7-day replacement</strong><span>Faulty or wrong parts</span></div></div>
             <div class="nss-trust__item"><?php echo nss_hf_svg( 'star', 26 ); ?><div><strong><?php echo esc_html( $f['rating'] ); ?> on Google</strong><span><?php echo esc_html( $f['reviews'] ); ?> reviews</span></div></div>
         </div>
     </div>

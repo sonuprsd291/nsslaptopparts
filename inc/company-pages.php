@@ -116,7 +116,7 @@ function nss_co_render_about() {
                         <li><strong>Technicians, not just a store.</strong> Parts are matched by people who repair laptops every day.</li>
                         <li><strong>Fit checked before you pay.</strong> Send your model number on WhatsApp and we confirm the part.</li>
                         <li><strong>Tested before dispatch.</strong> Every part is checked before it is packed.</li>
-                        <li><strong>Easy on your wallet.</strong> Free delivery across India, Cash on Delivery and a 7-day return.</li>
+                        <li><strong>Easy on your wallet.</strong> Free delivery across India, Cash on Delivery and 7-day replacement for faulty parts.</li>
                     </ul>
                 </div>
             </div>
@@ -155,7 +155,7 @@ function nss_co_render_about() {
                     <li><span class="nss-steps__n">1</span><strong>Find your model number</strong><p>It is on the sticker under the laptop or on the battery.</p></li>
                     <li><span class="nss-steps__n">2</span><strong>We confirm the part</strong><p>Send it on WhatsApp. We check the part fits before you order.</p></li>
                     <li><span class="nss-steps__n">3</span><strong>Order online</strong><p>Pay online or choose Cash on Delivery.</p></li>
-                    <li><span class="nss-steps__n">4</span><strong>Free delivery</strong><p>Shipped free across India, with a 7-day return from delivery.</p></li>
+                    <li><span class="nss-steps__n">4</span><strong>Free delivery</strong><p>Shipped free across India, with a 7-day replacement for faulty parts.</p></li>
                 </ol>
             </div>
         </section>

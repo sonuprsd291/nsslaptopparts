@@ -44,6 +44,7 @@ With PHP 8 available:
 ```sh
 php tests/theme-regression.php
 php tests/merchant-feed.php
+php tests/policy-pages.php
 ```
 
 The standalone checks exercise product callbacks before the loop, missing products, canonical/robots behavior, FAQ parity, homepage corrections, and social metadata cleanup. They do not replace live WordPress, Elementor, or checkout testing.

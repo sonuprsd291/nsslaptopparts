@@ -292,8 +292,8 @@ function nss_cat_auto_description( $term ) {
     $d = 'Buy ' . $name . ' online';
     if ( $products ) $d .= ': ' . count( $products ) . ' ' . ( 1 === count( $products ) ? 'product' : 'products' ) . ( $range[0] ? ' from ₹' . number_format( $range[0] ) : '' );
     $d .= nss_cat_is_refurb( $term )
-        ? '. Free delivery across India, Cash on Delivery, 7-day return. Ask us which model suits you.'
-        : '. Free delivery across India, Cash on Delivery, 7-day return. Not sure it fits? Ask us on WhatsApp.';
+        ? '. Free delivery across India, Cash on Delivery, 7-day replacement. Ask us which model suits you.'
+        : '. Free delivery across India, Cash on Delivery, 7-day replacement. Not sure it fits? Ask us on WhatsApp.';
     return function_exists( 'nss_meta_fit' ) ? nss_meta_fit( $d ) : $d;
 }
 
@@ -504,7 +504,7 @@ function nss_cat_render( $term ) {
                         <ul class="nss-cat-usp">
                             <li><?php echo nss_pp_icon( 'truck' ); ?> Free delivery across India</li>
                             <li><?php echo nss_pp_icon( 'cash' ); ?> Cash on Delivery</li>
-                            <li><?php echo nss_pp_icon( 'return' ); ?> 7-day return</li>
+                            <li><?php echo nss_pp_icon( 'return' ); ?> 7-day replacement</li>
                         </ul>
                     </div>
                     <a class="nss-cat-help" href="<?php echo esc_url( $wa ); ?>" target="_blank" rel="noopener">

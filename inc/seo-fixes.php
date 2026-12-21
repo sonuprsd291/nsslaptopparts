@@ -237,7 +237,7 @@ function nss_seo_desc_overrides( $desc ) {
     if ( is_page() ) {
         $o = get_queried_object();
         $map = array(
-            'laptop-repair-in-bangalore' => 'Laptop repair in Bangalore through an NSS partner service centre. All brands, genuine parts, doorstep pickup. Call or WhatsApp NSS for the address.',
+            'laptop-repair-in-bangalore' => 'Laptop repair in Bangalore through an NSS partner service centre. All brands, quality-checked parts, doorstep pickup. Call or WhatsApp NSS for the address.',
         );
         if ( $o && isset( $map[ $o->post_name ] ) ) return $map[ $o->post_name ];
     }

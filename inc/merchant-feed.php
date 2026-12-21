@@ -127,7 +127,15 @@ function nss_mf_items( $product, $mode = 'parts' ) {
     return $item ? array( $item ) : array();
 }
 
+/* Products held out of the feed until their listing is corrected. */
+function nss_mf_excluded_ids() {
+    return array(
+        8451, /* titled "HP Pavilion Keyboard" but its URL and photos are an Acer Aspire keyboard */
+    );
+}
+
 function nss_mf_eligible( $product, $mode = 'parts' ) {
+    if ( in_array( (int) $product->get_id(), nss_mf_excluded_ids(), true ) ) return false;
     if ( 'publish' !== $product->get_status() ) return false;
     if ( '' !== (string) $product->get_post_password() ) return false;
     if ( in_array( $product->get_catalog_visibility(), array( 'hidden', 'search' ), true ) ) return false;
@@ -156,7 +164,7 @@ function nss_mf_item( $p, $parent, $mode = 'parts' ) {
     if ( '' === $desc ) $desc = nss_mf_text( $base->get_short_description() ) ?: $title;
 
     $item = array(
-        'g:id'            => (string) ( $p->get_sku() ?: $p->get_id() ),
+        'g:id'            => (string) $p->get_id(), /* plain WooCommerce ID: checkout URL ?add-to-cart={id} */
         'g:title'         => nss_mf_cut( nss_mf_text( $title ), 150 ),
         'g:description'   => nss_mf_cut( $desc, 5000 ),
         'g:link'          => $p->get_permalink(),
@@ -176,7 +184,7 @@ function nss_mf_item( $p, $parent, $mode = 'parts' ) {
     if ( 'backorder' === $item['g:availability'] ) {
         $item['g:availability_date'] = gmdate( 'c', time() + 7 * 86400 );
     }
-    if ( $parent ) $item['g:item_group_id'] = (string) ( $parent->get_sku() ?: $parent->get_id() );
+    if ( $parent ) $item['g:item_group_id'] = (string) $parent->get_id();
 
     $brand = nss_mf_brand( $base );
     if ( '' !== $brand ) $item['g:brand'] = $brand;

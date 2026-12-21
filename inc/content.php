@@ -6,7 +6,7 @@ function nss_homepage_content( $content ) {
     if ( ! is_front_page() || is_admin() ) return $content;
     $content = str_replace(
         array( 'Craft Own Furniture', 'Your new forever favorites are here', 'Feel free to choose one that resonates with your personal style or customize one to fit your specific smart home setup.', 'Discovery now', 'The Perpetual ChronoSculpt', 'FutureWear Timepiece Odyssey', 'EmpowerHer Suits', 'Classic Elegance for Women', 'Feel free to adapt or modify them to suit your specific collection or branding.', "Naming a collection of women's suit jackets can help convey the style and identity of your brand." ),
-        array( 'Laptop Parts & Accessories', 'Find parts that fit your laptop', 'Share your laptop model with our team for help finding compatible parts.', 'Explore laptop parts', 'Genuine Laptop Parts', 'Parts for Everyday Repairs', 'Laptop Parts & Accessories', 'Compatible Parts for Your Laptop', 'Find compatible batteries, screens, keyboards, and more.', 'Share your laptop model with our team for help choosing the right part.' ),
+        array( 'Laptop Parts & Accessories', 'Find parts that fit your laptop', 'Share your laptop model with our team for help finding compatible parts.', 'Explore laptop parts', 'Laptop Parts for All Brands', 'Parts for Everyday Repairs', 'Laptop Parts & Accessories', 'Compatible Parts for Your Laptop', 'Find compatible batteries, screens, keyboards, and more.', 'Share your laptop model with our team for help choosing the right part.' ),
         $content
     );
     // Promote the existing introductory heading, preserving its design.

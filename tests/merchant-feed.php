@@ -45,6 +45,7 @@ $rp = nss_mf_items( new WC_Product( array( 'slug' => 'hp-screen-replacement-cost
 t( 1 === count( $rp ) && 'repair-service' === $rp[0]['g:custom_label_0'], 'Repair-cost listings in repairs feed, labelled repair-service' );
 t( array() === nss_mf_items( new WC_Product( array() ), 'repairs' ), 'Parts excluded from repairs feed' );
 t( 'part' === $i['g:custom_label_0'], 'Parts labelled part' );
+t( '10' === $i['g:id'], 'g:id is the plain WooCommerce ID' );
 t( array() === nss_mf_items( new WC_Product( array( 'regular' => '', 'price' => '' ) ) ), 'Unpriced products excluded' );
 class NoImg extends WC_Product { function get_image_id() { return 0; } function get_gallery_image_ids() { return array(); } }
 t( array() === nss_mf_items( new NoImg( array() ) ), 'Products without an image excluded' );

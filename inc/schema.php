@@ -26,7 +26,7 @@ function nss_schema_website_org() {
             '@id'             => home_url( '/#website' ),
             'url'             => home_url( '/' ),
             'name'            => 'NSS Laptop Parts',
-            'description'     => 'Genuine laptop parts, batteries, screens, keyboards and accessories for all major brands. Fast delivery across India.',
+            'description'     => 'Laptop parts, batteries, screens, keyboards and accessories for all major brands. Fast delivery across India.',
             'potentialAction' => array(
                 '@type'       => 'SearchAction',
                 'target'      => array(
@@ -50,7 +50,7 @@ function nss_schema_website_org() {
                 'height'  => 141,
             ),
             'image'       => nss_logo_url(),
-            'description' => 'NSS Laptop Service Center provides professional laptop repair, genuine spare parts, and service across multiple cities in India.',
+            'description' => 'NSS Laptop Service Center provides professional laptop repair, spare parts and service across multiple cities in India.',
             'telephone'   => '+91-9560998071',
             'email'       => 'support@nsslaptopparts.in',
             'address'     => array(

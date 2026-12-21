@@ -138,16 +138,16 @@ function nss_page_meta_map() {
         'privacy-policy'              => 'How NSS Laptop Parts collects, uses and protects your personal data when you browse, order parts or book a laptop repair.',
         'terms-conditions'            => 'Terms for buying laptop parts and repair services from NSS Laptop Parts: orders, pricing, payments, delivery, returns and warranty.',
         'return-refund-policy'        => 'Return a laptop part within 7 days of delivery. What can be returned, how to raise a request and when your refund is paid.',
-        'shipping-return'             => 'Free delivery across India, dispatch in 1-3 business days, Cash on Delivery and a 7-day return on laptop parts from NSS.',
+        'shipping-return'             => 'Free delivery across India, dispatch in 1-3 business days, Cash on Delivery and 7-day replacement for faulty parts on laptop parts from NSS.',
         'shipping-policy'             => 'Free delivery across India on laptop parts. Orders dispatch in 1-3 business days, and Cash on Delivery is available.',
         'disclaimer'                  => 'Disclaimer for NSS Laptop Parts: product information, brand names, prices and the limits of our liability.',
-        'laptop-repair-services-mumbai' => 'Laptop repair and genuine laptop parts in Mumbai. Walk in at NSS Dadar West, Thane or Navi Mumbai, or book doorstep pickup.',
+        'laptop-repair-services-mumbai' => 'Laptop repair and laptop parts in Mumbai. Walk in at NSS Dadar West, Thane or Navi Mumbai, or book doorstep pickup.',
     );
 }
 
 function nss_generate_meta_desc() {
     if ( is_front_page() ) {
-        return 'Buy genuine laptop parts online in India — batteries, screens, keyboards, chargers & more. All major brands. Fast shipping. NSS Laptop Parts.';
+        return 'Buy laptop parts online in India — batteries, screens, keyboards, chargers & more. All major brands. Fast shipping. NSS Laptop Parts.';
     }
     if ( nss_is_product() ) {
         $product = nss_get_current_product();
@@ -162,17 +162,17 @@ function nss_generate_meta_desc() {
             return trim( ( $brand ? $brand . ' ' : '' ) . 'laptop ' . $part . ' repair' ) . $from . '. Doorstep pickup or walk in at ' . ( function_exists( 'nss_sc_count' ) ? nss_sc_count() : 9 ) . ' NSS service centres. Book on WhatsApp.';
         }
         if ( 'refurb' === $type ) {
-            return 'Buy ' . $name . $from . '. Checked by NSS technicians, free delivery across India, Cash on Delivery and 7-day return.';
+            return 'Buy ' . $name . $from . '. Checked by NSS technicians, free delivery across India, Cash on Delivery and 7-day replacement.';
         }
-        return 'Buy ' . $name . $from . ' at NSS Laptop Parts. Free delivery across India, Cash on Delivery, 7-day return. Send your model number to confirm fit.';
+        return 'Buy ' . $name . $from . ' at NSS Laptop Parts. Free delivery across India, Cash on Delivery, 7-day replacement. Send your model number to confirm fit.';
     }
     if ( nss_is_product_category() ) {
         $term = get_queried_object();
         if ( function_exists( 'nss_cat_in_tree' ) && nss_cat_in_tree( $term ) ) return nss_cat_auto_description( $term );
-        return 'Shop ' . $term->name . ' at NSS Laptop Parts. Genuine parts for all major laptop brands. Fast India-wide delivery.';
+        return 'Shop ' . $term->name . ' at NSS Laptop Parts. Parts for all major laptop brands. Fast India-wide delivery.';
     }
     if ( nss_is_shop() ) {
-        return 'NSS Laptop Parts — Buy genuine laptop batteries, screens, keyboards, chargers & accessories online. All major brands. Fast India delivery.';
+        return 'NSS Laptop Parts — Buy laptop batteries, screens, keyboards, chargers & accessories online. All major brands. Fast India delivery.';
     }
     /* Repair-cost hub and brand pages */
     if ( function_exists( 'nss_rc_current_key' ) && ( $key = nss_rc_current_key() ) ) {
@@ -194,9 +194,9 @@ function nss_generate_meta_desc() {
         $from = nss_meta_from_content( get_queried_object_id() );
         if ( '' !== $from ) return $from;
         $t = wp_strip_all_tags( get_the_title( get_queried_object_id() ) );
-        if ( '' !== $t ) return $t . ' - NSS Laptop Parts, the parts division of NSS Laptop Service Center. Genuine laptop parts, repairs and refurbished laptops, delivered across India.';
+        if ( '' !== $t ) return $t . ' - NSS Laptop Parts, the parts division of NSS Laptop Service Center. Laptop parts, repairs and refurbished laptops, delivered across India.';
     }
-    return 'NSS Laptop Parts — Genuine laptop spare parts and accessories. All major brands. Fast delivery across India.';
+    return 'NSS Laptop Parts — Laptop spare parts and accessories. All major brands. Fast delivery across India.';
 }
 
 /* =====================================================
@@ -205,7 +205,7 @@ function nss_generate_meta_desc() {
 add_filter( 'rank_math/frontend/title', 'nss_fix_title', 20 );
 function nss_fix_title( $title ) {
     if ( is_front_page() && ( $title === 'Home - NSS Laptop Parts' || $title === 'Home' ) ) {
-        return 'Buy Genuine Laptop Parts Online in India | NSS Laptop Parts';
+        return 'Buy Laptop Parts Online in India | NSS Laptop Parts';
     }
     return $title;
 }
