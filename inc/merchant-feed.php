@@ -8,9 +8,9 @@
  * - Published, priced, visible products only. Repair-cost listings (nss_is_cost_page)
  *   are services, which Shopping does not allow, so they are left out.
  * - Variable products send one item per variation, grouped by item_group_id.
- * - The XML is cached in uploads for NSS_MF_TTL seconds and rebuilt on the next
- *   request after that, so Merchant Center's daily fetch always gets fresh prices
- *   and stock without rebuilding on every hit.
+ * - Dynamic: built from live WooCommerce data. A short cache (NSS_MF_TTL, 1 hour)
+ *   is cleared the moment a product is added, edited, trashed, deleted, or its
+ *   stock changes (orders, refunds, admin edits), so every fetch reflects the store.
  * - Shipping and returns are set at account level in Merchant Center, not here.
  *
  * @package nss-laptop-parts
@@ -19,7 +19,7 @@
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 if ( ! defined( 'NSS_MF_PATH' ) ) define( 'NSS_MF_PATH', 'google-merchant-feed.xml' );
-if ( ! defined( 'NSS_MF_TTL' ) )  define( 'NSS_MF_TTL', 6 * 3600 );
+if ( ! defined( 'NSS_MF_TTL' ) )  define( 'NSS_MF_TTL', 3600 );
 
 /* Served on wp_loaded: WooCommerce is ready, and no redirect, page buffer or
  * template hook from the rest of the theme has run yet. */
@@ -52,10 +52,20 @@ function nss_mf_cache_file() {
     return empty( $up['basedir'] ) ? '' : trailingslashit( $up['basedir'] ) . 'nss-feeds/google-merchant.xml';
 }
 
-/* Clear the cache when a product changes, so edits show up on the next fetch. */
+/* Clear the cache on any product or stock change, so the next fetch is rebuilt live. */
 add_action( 'woocommerce_update_product', 'nss_mf_flush' );
 add_action( 'woocommerce_new_product', 'nss_mf_flush' );
 add_action( 'woocommerce_update_product_variation', 'nss_mf_flush' );
+add_action( 'woocommerce_product_set_stock', 'nss_mf_flush' );
+add_action( 'woocommerce_variation_set_stock', 'nss_mf_flush' );
+add_action( 'woocommerce_product_set_stock_status', 'nss_mf_flush' );
+add_action( 'woocommerce_variation_set_stock_status', 'nss_mf_flush' );
+add_action( 'woocommerce_delete_product', 'nss_mf_flush' );
+add_action( 'woocommerce_trash_product', 'nss_mf_flush' );
+add_action( 'transition_post_status', 'nss_mf_flush_on_status', 10, 3 );
+function nss_mf_flush_on_status( $new, $old, $post ) {
+    if ( $new !== $old && isset( $post->post_type ) && in_array( $post->post_type, array( 'product', 'product_variation' ), true ) ) nss_mf_flush();
+}
 function nss_mf_flush() {
     $file = nss_mf_cache_file();
     if ( $file && file_exists( $file ) ) @unlink( $file );

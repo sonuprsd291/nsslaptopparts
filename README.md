@@ -24,7 +24,7 @@ Miniture child theme for https://www.nsslaptopparts.in/.
 ## Google Merchant Center feed
 
 `inc/merchant-feed.php` serves a Google Shopping XML feed at
-`https://www.nsslaptopparts.in/google-merchant-feed.xml`. Add it in Merchant Center as a product source with "Enter a link to your file". Repair-cost service listings, unpriced products and products without an image are left out. The file is cached in `uploads/nss-feeds/` for 6 hours and cleared whenever a product is saved. Shipping and returns are set in Merchant Center.
+`https://www.nsslaptopparts.in/google-merchant-feed.xml`. Add it in Merchant Center as a product source with "Enter a link to your file". Repair-cost service listings, unpriced products and products without an image are left out. It is built live from WooCommerce. A 1-hour cache in `uploads/nss-feeds/` is cleared whenever a product is added, edited, trashed or its stock changes. Shipping and returns are set in Merchant Center.
 
 ## Deploy
 
