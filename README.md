@@ -21,6 +21,11 @@ Miniture child theme for https://www.nsslaptopparts.in/.
 - Homepage corrections for imported demo copy, the main H1, and invalid category card links. These apply at render time without overwriting Elementor data. Category links resolve existing terms, with product search as a fallback.
 - The existing Kitify shop/category title is promoted to an H1. Child styles load after Miniture's main stylesheet. WooCommerce controls its own script execution order.
 
+## Google Merchant Center feed
+
+`inc/merchant-feed.php` serves a Google Shopping XML feed at
+`https://www.nsslaptopparts.in/google-merchant-feed.xml`. Add it in Merchant Center as a product source with "Enter a link to your file". Repair-cost service listings, unpriced products and products without an image are left out. The file is cached in `uploads/nss-feeds/` for 6 hours and cleared whenever a product is saved. Shipping and returns are set in Merchant Center.
+
 ## Deploy
 
 Push to `main` to use the configured Hostinger auto-deploy.
@@ -38,6 +43,7 @@ With PHP 8 available:
 
 ```sh
 php tests/theme-regression.php
+php tests/merchant-feed.php
 ```
 
 The standalone checks exercise product callbacks before the loop, missing products, canonical/robots behavior, FAQ parity, homepage corrections, and social metadata cleanup. They do not replace live WordPress, Elementor, or checkout testing.
