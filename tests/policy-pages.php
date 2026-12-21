@@ -15,4 +15,5 @@ t( false === strpos( $out, 'not responsible' ) && false !== strpos( $out, 'withi
 $GLOBALS['slug'] = 'shipping-policy';
 $ship = nss_policy_content( 'old' );
 t( false !== strpos( $ship, 'free on every order' ) && false !== strpos( $ship, 'Cash on Delivery' ) && false !== strpos( $ship, '1&ndash;3 business days' ), 'Shipping policy states free delivery, COD, dispatch time' );
+t( false === strpos( nss_policy_shipping_meta( 'We are not responsible for any damages' ), 'not responsible' ), 'Shipping meta description replaced' );
 exit( $fail ? 1 : 0 );

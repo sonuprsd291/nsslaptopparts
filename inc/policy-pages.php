@@ -54,3 +54,15 @@ function nss_policy_content( $content ) {
     if ( is_page( 'shipping-policy' ) ) return nss_policy_shipping_html();
     return strtr( $content, nss_policy_replacements() );
 }
+
+/* Shipping page meta: Rank Math reads the saved page text, which still had the
+ * old "not responsible for transit damage" line. */
+function nss_policy_shipping_meta( $desc ) {
+    if ( function_exists( 'is_page' ) && is_page( 'shipping-policy' ) ) {
+        return 'Free delivery across India on every order. Dispatch in 1-3 business days, Cash on Delivery available, and damaged parcels replaced or refunded.';
+    }
+    return $desc;
+}
+add_filter( 'rank_math/frontend/description', 'nss_policy_shipping_meta', 30 );
+add_filter( 'rank_math/opengraph/facebook/og_description', 'nss_policy_shipping_meta', 30 );
+add_filter( 'rank_math/opengraph/twitter/twitter_description', 'nss_policy_shipping_meta', 30 );
