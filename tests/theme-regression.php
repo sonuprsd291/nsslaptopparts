@@ -23,6 +23,8 @@ class WC_Product {
     function get_short_description() { return ''; }
     function get_gallery_image_ids() { return array(); }
     function is_in_stock() { return true; }
+    function is_type( $t ) { return 'simple' === $t; }
+    function is_purchasable() { return $GLOBALS['test_purchasable'] ?? true; }
     function get_review_count() { return 0; }
     function get_average_rating() { return 0; }
     function get_regular_price() { return $GLOBALS['test_regular'] ?? '5999'; }
@@ -91,6 +93,13 @@ foreach ( $faq['mainEntity'] as $item ) {
 }
 $page = output_of( 'nss_keyword_content_section' ) . output_of( 'nss_pp_buybox' );
 check( str_contains( $page, 'wa.me/919711308884' ), 'Service page offers a WhatsApp booking without a cart button' );
+$actions = output_of( 'nss_pp_actions' );
+check( strpos( $actions, 'Book repair' ) < strpos( $actions, 'nss-prepay-link' ), 'Repair page keeps booking first, Buy now as a secondary link' );
+check( ! str_contains( $actions, 'nss-act--buy' ) && ! str_contains( $actions, 'nss-act--cart' ), 'Repair page has no primary cart or buy button' );
+check( str_contains( $actions, 'nss_buy_now=42' ), 'Repair Buy now link goes to direct checkout' );
+$GLOBALS['test_purchasable'] = false;
+check( ! str_contains( output_of( 'nss_pp_actions' ), 'nss-prepay-link' ), 'Hide Buy now when the repair listing cannot be bought' );
+unset( $GLOBALS['test_purchasable'] );
 check( ! preg_match( '/3-month|24.48|10\\+ years|10,000\\+|within 2 hours/i', $page ), 'No unverified claims in product copy' );
 check( str_contains( $page, 'You save &#8377;1,000 (17%)' ), 'Saving uses the real regular price' );
 check( ! str_contains( $page, 'warranty</span>' ), 'Warranty line hidden when no warranty is set' );

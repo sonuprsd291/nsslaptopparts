@@ -322,6 +322,18 @@ function nss_pp_can_buy( $c ) {
         && $c['price'] > 0;
 }
 
+/* Repair-cost (service) pages stay lead-first: the booking form and call
+ * are the main actions. Pay-online is offered only as a quiet secondary
+ * link for visitors who already know they want the repair. */
+function nss_pp_can_prepay( $c ) {
+    $p = $c['product'];
+    return 'service' === $c['type']
+        && $p->is_type( 'simple' )
+        && $p->is_purchasable()
+        && $p->is_in_stock()
+        && $c['price'] > 0;
+}
+
 function nss_pp_buy_now_url( $c ) {
     return add_query_arg( 'nss_buy_now', $c['product']->get_id(), get_permalink( $c['product']->get_id() ) );
 }
@@ -403,6 +415,9 @@ function nss_pp_actions() {
             <button type="button" class="nss-act nss-act--wa" data-nss-open="enquiry"><?php echo nss_pp_wa_svg( 18 ); ?> Book repair</button>
             <a href="<?php echo esc_attr( $c['tel'] ); ?>" class="nss-act nss-act--ghost"><?php echo nss_pp_icon( 'phone' ); ?> Call us</a>
         </div>
+        <?php if ( nss_pp_can_prepay( $c ) ) : ?>
+        <p class="nss-actions__prepay">Already sure? <a href="<?php echo esc_url( nss_pp_buy_now_url( $c ) ); ?>" class="nss-prepay-link" rel="nofollow">Buy now and pay online (<?php echo nss_pp_money( $c['price'] ); ?>)</a>. We'll still call to confirm your model before starting.</p>
+        <?php endif; ?>
         <?php else : ?>
         <button type="button" class="nss-act nss-act--wa" data-nss-open="enquiry"><?php echo nss_pp_icon( 'quote' ); ?> <?php echo esc_html( $copy[2] ); ?></button>
         <?php endif; ?>
