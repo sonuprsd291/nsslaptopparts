@@ -181,6 +181,10 @@
 .nss-actions__note .nss-ic { width: 15px; height: 15px; color: var(--nss-ok); }
 .nss-actions--service .nss-actions__note,
 .nss-actions[data-buy="0"] .nss-actions__note { display: none; }
+/* Repair pages: optional pay-online link, kept below the lead actions */
+.nss-actions__prepay { margin: 0; font-size: 13px; line-height: 1.5; color: var(--nss-muted); }
+.nss-actions__prepay a { color: var(--nss-ink) !important; font-weight: 600; text-decoration: underline !important; text-underline-offset: 2px; }
+.nss-actions__prepay a:hover { color: var(--nss-red) !important; }
 
 /* =====================================================
    ENQUIRY POPUP (hosts the existing Fluent Form)
