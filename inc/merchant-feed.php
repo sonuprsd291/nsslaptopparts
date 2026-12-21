@@ -6,7 +6,9 @@
  *   https://www.nsslaptopparts.in/google-merchant-feed.xml
  *
  * - Published, priced, visible products only. Repair-cost listings (nss_is_cost_page)
- *   are services, which Shopping does not allow, so they are left out.
+ *   are served separately at /google-merchant-feed-repairs.xml (custom_label_0
+ *   "repair-service"). Shopping does not allow services, so keep them in their own
+ *   Merchant Center source that can be deleted alone if Google flags them.
  * - Variable products send one item per variation, grouped by item_group_id.
  * - Dynamic: built from live WooCommerce data. A short cache (NSS_MF_TTL, 1 hour)
  *   is cleared the moment a product is added, edited, trashed, deleted, or its
@@ -19,6 +21,9 @@
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 if ( ! defined( 'NSS_MF_PATH' ) ) define( 'NSS_MF_PATH', 'google-merchant-feed.xml' );
+/* Repair-cost listings, kept in their own feed so they can be removed from
+ * Merchant Center in one step if Google disapproves them as services. */
+if ( ! defined( 'NSS_MF_REPAIRS_PATH' ) ) define( 'NSS_MF_REPAIRS_PATH', 'google-merchant-feed-repairs.xml' );
 if ( ! defined( 'NSS_MF_TTL' ) )  define( 'NSS_MF_TTL', 3600 );
 
 /* Served on wp_loaded: WooCommerce is ready, and no redirect, page buffer or
@@ -27,11 +32,13 @@ add_action( 'wp_loaded', 'nss_mf_maybe_serve', 0 );
 function nss_mf_maybe_serve() {
     if ( is_admin() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) return;
     $path = trim( (string) parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ), '/' );
-    if ( NSS_MF_PATH !== $path || ! function_exists( 'wc_get_products' ) ) return;
+    $modes = array( NSS_MF_PATH => 'parts', NSS_MF_REPAIRS_PATH => 'repairs' );
+    if ( ! isset( $modes[ $path ] ) || ! function_exists( 'wc_get_products' ) ) return;
+    $mode = $modes[ $path ];
 
-    $file = nss_mf_cache_file();
+    $file = nss_mf_cache_file( $mode );
     if ( ! $file || ! is_readable( $file ) || ( time() - filemtime( $file ) ) > NSS_MF_TTL ) {
-        $xml = nss_mf_build();
+        $xml = nss_mf_build( $mode );
         if ( $file ) {
             wp_mkdir_p( dirname( $file ) );
             file_put_contents( $file . '.tmp', $xml );
@@ -47,9 +54,10 @@ function nss_mf_maybe_serve() {
     exit;
 }
 
-function nss_mf_cache_file() {
+function nss_mf_cache_file( $mode = 'parts' ) {
     $up = wp_upload_dir( null, false );
-    return empty( $up['basedir'] ) ? '' : trailingslashit( $up['basedir'] ) . 'nss-feeds/google-merchant.xml';
+    $name = 'repairs' === $mode ? 'google-merchant-repairs.xml' : 'google-merchant.xml';
+    return empty( $up['basedir'] ) ? '' : trailingslashit( $up['basedir'] ) . 'nss-feeds/' . $name;
 }
 
 /* Clear the cache on any product or stock change, so the next fetch is rebuilt live. */
@@ -67,13 +75,15 @@ function nss_mf_flush_on_status( $new, $old, $post ) {
     if ( $new !== $old && isset( $post->post_type ) && in_array( $post->post_type, array( 'product', 'product_variation' ), true ) ) nss_mf_flush();
 }
 function nss_mf_flush() {
-    $file = nss_mf_cache_file();
-    if ( $file && file_exists( $file ) ) @unlink( $file );
+    foreach ( array( 'parts', 'repairs' ) as $mode ) {
+        $file = nss_mf_cache_file( $mode );
+        if ( $file && file_exists( $file ) ) @unlink( $file );
+    }
 }
 
 /* ---------- build ---------- */
 
-function nss_mf_build() {
+function nss_mf_build( $mode = 'parts' ) {
     if ( function_exists( 'set_time_limit' ) ) @set_time_limit( 300 );
     $out  = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
     $out .= '<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel>' . "\n";
@@ -91,7 +101,7 @@ function nss_mf_build() {
         foreach ( $ids as $id ) {
             $product = wc_get_product( $id );
             if ( ! $product ) continue;
-            foreach ( nss_mf_items( $product ) as $item ) $out .= nss_mf_item_xml( $item );
+            foreach ( nss_mf_items( $product, $mode ) as $item ) $out .= nss_mf_item_xml( $item );
         }
         $page++;
         if ( function_exists( 'wp_cache_flush_runtime' ) ) wp_cache_flush_runtime(); /* keep memory flat on big catalogues */
@@ -101,32 +111,32 @@ function nss_mf_build() {
 }
 
 /** Feed items for one product (several for a variable product). */
-function nss_mf_items( $product ) {
-    if ( ! nss_mf_eligible( $product ) ) return array();
+function nss_mf_items( $product, $mode = 'parts' ) {
+    if ( ! nss_mf_eligible( $product, $mode ) ) return array();
     if ( $product->is_type( 'variable' ) ) {
         $items = array();
         foreach ( $product->get_children() as $vid ) {
             $v = wc_get_product( $vid );
             if ( ! $v || 'publish' !== $v->get_status() ) continue;
-            $item = nss_mf_item( $v, $product );
+            $item = nss_mf_item( $v, $product, $mode );
             if ( $item ) $items[] = $item;
         }
         return $items;
     }
-    $item = nss_mf_item( $product, null );
+    $item = nss_mf_item( $product, null, $mode );
     return $item ? array( $item ) : array();
 }
 
-function nss_mf_eligible( $product ) {
+function nss_mf_eligible( $product, $mode = 'parts' ) {
     if ( 'publish' !== $product->get_status() ) return false;
     if ( '' !== (string) $product->get_post_password() ) return false;
     if ( in_array( $product->get_catalog_visibility(), array( 'hidden', 'search' ), true ) ) return false;
-    if ( function_exists( 'nss_is_cost_page' ) && nss_is_cost_page( $product ) ) return false;
-    return true;
+    $is_repair = function_exists( 'nss_is_cost_page' ) && nss_is_cost_page( $product );
+    return 'repairs' === $mode ? $is_repair : ! $is_repair;
 }
 
 /** One feed item, or null when the product can't be listed (no price, no image). */
-function nss_mf_item( $p, $parent ) {
+function nss_mf_item( $p, $parent, $mode = 'parts' ) {
     $base  = $parent ?: $p;
     $regular = (float) $p->get_regular_price();
     $active  = (float) $p->get_price();
@@ -180,6 +190,8 @@ function nss_mf_item( $p, $parent ) {
 
     $type = nss_mf_product_type( $base );
     if ( '' !== $type ) $item['g:product_type'] = $type;
+
+    $item['g:custom_label_0'] = 'repairs' === $mode ? 'repair-service' : 'part';
 
     $weight = (float) $p->get_weight();
     if ( $weight > 0 ) $item['g:shipping_weight'] = $weight . ' ' . get_option( 'woocommerce_weight_unit', 'kg' );

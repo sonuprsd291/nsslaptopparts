@@ -40,7 +40,11 @@ t( 'Lenovo' === $i['g:brand'] && 'no' === $i['g:identifier_exists'], 'Brand infe
 t( 'https://x.in/img/7.jpg' === $i['g:image_link'] && 'https://x.in/img/8.jpg' === $i['g:additional_image_link#0'], 'Main and gallery images' );
 t( 'Laptop Parts > Laptop Screens' === $i['g:product_type'], 'product_type from category path' );
 t( 'Fits IdeaPad & more' === $i['g:description'], 'Description stripped of tags, shortcodes and entities' );
-t( array() === nss_mf_items( new WC_Product( array( 'slug' => 'hp-screen-replacement-cost' ) ) ), 'Repair-cost service listings excluded' );
+t( array() === nss_mf_items( new WC_Product( array( 'slug' => 'hp-screen-replacement-cost' ) ) ), 'Repair-cost listings excluded from parts feed' );
+$rp = nss_mf_items( new WC_Product( array( 'slug' => 'hp-screen-replacement-cost', 'name' => 'HP Screen Replacement Cost' ) ), 'repairs' );
+t( 1 === count( $rp ) && 'repair-service' === $rp[0]['g:custom_label_0'], 'Repair-cost listings in repairs feed, labelled repair-service' );
+t( array() === nss_mf_items( new WC_Product( array() ), 'repairs' ), 'Parts excluded from repairs feed' );
+t( 'part' === $i['g:custom_label_0'], 'Parts labelled part' );
 t( array() === nss_mf_items( new WC_Product( array( 'regular' => '', 'price' => '' ) ) ), 'Unpriced products excluded' );
 class NoImg extends WC_Product { function get_image_id() { return 0; } function get_gallery_image_ids() { return array(); } }
 t( array() === nss_mf_items( new NoImg( array() ) ), 'Products without an image excluded' );
