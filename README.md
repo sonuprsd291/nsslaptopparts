@@ -28,7 +28,7 @@ Miniture child theme for https://www.nsslaptopparts.in/.
 
 ## Deploy
 
-Push to `main` to use the configured Hostinger auto-deploy.
+Push to `main` to deploy. `.github/workflows/deploy.yml` runs the PHP checks, uploads the theme over FTP (secrets FTP_SERVER, FTP_USER, FTP_PASSWORD) and checks the live version and the Merchant feed. It can also be run by hand from the Actions tab.
 
 The active live child theme directory verified on 6 November 2026 is:
 
