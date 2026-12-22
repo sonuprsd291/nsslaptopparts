@@ -189,7 +189,7 @@ function nss_hf_header_html() {
     $q    = get_search_query();
     ob_start();
     ?>
-<style id="nss-hf-switch">.kitify-site-wrapper>.elementor-location-header,.kitify-site-wrapper>[data-elementor-type="header"],#colophon,.elementor-location-footer{display:none!important}</style>
+<style id="nss-hf-switch">.kitify-site-wrapper>.elementor-location-header,.kitify-site-wrapper>[data-elementor-type="header"],#colophon,.nova-footer,.elementor-location-footer{display:none!important}</style>
 <a class="nss-skip" href="#nss-main-start">Skip to content</a>
 <div class="nss-topbar" role="note">
     <div class="nss-container nss-topbar__in">

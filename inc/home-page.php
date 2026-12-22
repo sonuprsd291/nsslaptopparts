@@ -333,7 +333,7 @@ function nss_home_render() {
             <div class="nss-wrap nss-mac__grid">
                 <div>
                     <h2>MacBook parts by model number</h2>
-                    <p>Screens, batteries, keyboards, chargers and logic boards. Your A-number is printed on the bottom case.</p>
+                    <p>Screens, batteries, keyboards, chargers and logic boards. The model number, such as A1466, is printed on the bottom case.</p>
                     <a class="nss-hlink" href="<?php echo esc_url( $macbook ); ?>">See all MacBook parts</a>
                 </div>
                 <ul class="nss-models">
@@ -352,7 +352,7 @@ function nss_home_render() {
             <div class="nss-wrap">
                 <div class="nss-hhead">
                     <h2>Refurbished laptops</h2>
-                    <p>Used business laptops, checked and cleaned before sale. Tell us your budget and we will suggest one.</p>
+                    <p>Used laptops, checked and cleaned before sale. Tell us your budget and we will suggest one.</p>
                     <?php if ( $refurb ) : ?><a href="<?php echo esc_url( $refurb ); ?>">See all refurbished laptops</a><?php endif; ?>
                 </div>
                 <?php nss_home_cards( $d['refurb'] ); ?>
