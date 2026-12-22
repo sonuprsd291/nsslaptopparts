@@ -58,7 +58,7 @@ function nss_policy_shipping_return_html() {
     $ship    = esc_url( home_url( '/shipping-policy/' ) );
     $returns = esc_url( home_url( '/return-refund-policy/' ) );
     $contact = esc_url( home_url( '/contact-us/' ) );
-    return '<p>A summary of how we deliver orders and handle returns. The full terms are in our <a href="' . $ship . '">Shipping Policy</a> and <a href="' . $returns . '">Return &amp; Refund Policy</a>.</p>'
+    return '<h1>Shipping &amp; Return</h1><p>A summary of how we deliver orders and handle returns. The full terms are in our <a href="' . $ship . '">Shipping Policy</a> and <a href="' . $returns . '">Return &amp; Refund Policy</a>.</p>'
         . '<h2>Shipping</h2>'
         . '<ul><li>Delivery is free on every order to any serviceable PIN code in India.</li><li>Orders are dispatched within 1&ndash;3 business days, Monday to Saturday, excluding public holidays.</li><li>Delivery time after dispatch depends on your location and our courier partner.</li><li>Pay online by UPI, card or netbanking, or choose Cash on Delivery.</li><li>We ship only within India.</li></ul>'
         . '<h2>What you can return</h2>'

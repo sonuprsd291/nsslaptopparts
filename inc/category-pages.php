@@ -304,6 +304,8 @@ function nss_cat_seo_title( $title ) {
 function nss_cat_auto_title( $term ) {
     $copy = nss_cat_copy( $term );
     if ( $copy ) return $copy['title'];
+    /* The homepage already uses "Buy Laptop Parts Online in India". */
+    if ( 'laptop-parts' === $term->slug ) return 'Laptop Spare Parts: Prices for All Brands | NSS Laptop Parts';
     $t = 'Buy ' . nss_cat_name( $term ) . ' Online in India | NSS Laptop Parts';
     if ( strlen( $t ) > 62 ) $t = nss_cat_name( $term ) . ' | NSS Laptop Parts';
     return $t;

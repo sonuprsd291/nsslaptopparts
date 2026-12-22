@@ -257,6 +257,10 @@ function nss_home_seo_buffer( $html ) {
     $html = strtr( $html, array(
         '>Smart Home in Electronics<' => '>Laptop spare parts<',
         '>Digital Photo Frames<'      => '>Laptop parts<',
+        /* We sell original and compatible parts, so no "genuine" claim. Customer reviews keep their own words. */
+        'a full range of genuine laptop spare parts online' => 'a full range of original and compatible laptop spare parts online',
+        '100% Genuine &amp; Tested Parts' => 'Quality-Checked Parts',
+        '100% Genuine & Tested Parts'     => 'Quality-Checked Parts',
     ) );
 
     $new = nss_home_fix_alts( $html );
