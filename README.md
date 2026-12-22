@@ -26,6 +26,10 @@ Miniture child theme for https://www.nsslaptopparts.in/.
 `inc/merchant-feed.php` serves a Google Shopping XML feed at
 `https://www.nsslaptopparts.in/google-merchant-feed.xml`. Add it in Merchant Center as a product source with "Enter a link to your file". Repair-cost listings are served separately at `https://www.nsslaptopparts.in/google-merchant-feed-repairs.xml` (custom_label_0 `repair-service`), so they can be removed from Merchant Center as one source if Google disapproves them as services. Unpriced products and products without an image are left out of both. It is built live from WooCommerce. A 1-hour cache in `uploads/nss-feeds/` is cleared whenever a product is added, edited, trashed or its stock changes. Shipping and returns are set in Merchant Center.
 
+## GA4 conversion tracking
+
+`inc/ga4-tracking.php` and `js/nss-ga4.js` load the GA4 tag (G-6PQ9KJQV75) and send `generate_lead` (enquiry form saved), `whatsapp_click`, `call_click` and `purchase` (order received page, once per order). Customer details go only in Google's `user_data` field as SHA-256 hashes, never in event parameters. They are attached when the visitor has sent a form, placed an order or is signed in, and GA4 uses them only when "User-provided data collection" is on in the property. Logged-in shop staff are not tracked. Do not add a second GA4 tag through a plugin, or events will be counted twice.
+
 ## Deploy
 
 Push to `main` to deploy. `.github/workflows/deploy.yml` runs the PHP checks, uploads the theme over FTP (secrets FTP_SERVER, FTP_USER, FTP_PASSWORD) and checks the live version and the Merchant feed. It can also be run by hand from the Actions tab.
@@ -45,6 +49,7 @@ With PHP 8 available:
 php tests/theme-regression.php
 php tests/merchant-feed.php
 php tests/policy-pages.php
+php tests/ga4-tracking.php
 ```
 
 The standalone checks exercise product callbacks before the loop, missing products, canonical/robots behavior, FAQ parity, homepage corrections, and social metadata cleanup. They do not replace live WordPress, Elementor, or checkout testing.

@@ -10,6 +10,7 @@
  *    order is confirmed until full payment), and no "images are illustrative".
  *  - Any page: transit damage is covered by the 7-day replacement, matching the
  *    Return & Refund policy, instead of "not responsible".
+ *  - Privacy policy: states what inc/ga4-tracking.php sends to Google.
  *
  * @package nss-laptop-parts
  */
@@ -48,10 +49,18 @@ function nss_policy_shipping_html() {
         . '<p>NSS Laptop Parts, A-357, Ground Floor, Gulab Bagh, Uttam Nagar, New Delhi 110059. Phone and WhatsApp +91 97113 08884, email support@nsslaptopparts.in. <a href="' . $contact . '">Contact us</a>.</p>';
 }
 
+function nss_policy_analytics_html() {
+    return '<h5><strong>Analytics and ad measurement</strong></h5>'
+        . '<p>We use Google Analytics to understand how visitors use our website and which pages lead to enquiries and orders. It records page visits, WhatsApp and call button clicks, enquiry form submissions and purchases.</p>'
+        . '<p>When you send us an enquiry, place an order or are signed in to your account, we may share your email address, phone number and name with Google in hashed (scrambled) form, along with your city, state and PIN code. This helps us measure our website and advertising. Google may match it with Google accounts, as described in <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">how Google uses information from sites that use its services</a>.</p>'
+        . '<p>The hashed details are kept in your browser for up to 90 days so that later visits can be linked to your enquiry or order. You can clear them at any time by clearing this site\'s data in your browser. You can opt out of Google Analytics with <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">Google\'s browser add-on</a>, or email support@nsslaptopparts.in to ask us to delete your data.</p>';
+}
+
 add_filter( 'the_content', 'nss_policy_content', 20 );
 function nss_policy_content( $content ) {
     if ( ! is_string( $content ) || ! function_exists( 'is_page' ) || ! is_page() ) return $content;
     if ( is_page( 'shipping-policy' ) ) return nss_policy_shipping_html();
+    if ( is_page( 'privacy-policy' ) ) $content .= nss_policy_analytics_html();
     return strtr( $content, nss_policy_replacements() );
 }
 
