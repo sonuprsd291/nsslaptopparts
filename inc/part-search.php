@@ -61,7 +61,9 @@ function nss_search_query( $q ) {
    too, show the results page, so the visitor can check the match. */
 add_filter( 'woocommerce_redirect_single_search_result', 'nss_search_redirect' );
 function nss_search_redirect( $go ) {
-    return isset( $_GET['nss_part'] ) && '' !== $_GET['nss_part'] ? false : $go;
+    if ( isset( $_GET['nss_part'] ) && '' !== $_GET['nss_part'] ) return false;
+    /* More parts are listed for this model than the one the search found. */
+    return $go && count( nss_mc_fits( nss_mc_model_in( nss_mc_clean( get_search_query( false ) ) ) ) ) > 1 ? false : $go;
 }
 
 add_filter( 'template_include', 'nss_search_template', 99 );
@@ -107,7 +109,12 @@ function nss_search_results( $q, $slug ) {
     $products = nss_search_products( wp_list_pluck( $wp_query->posts, 'ID' ) );
     $total    = (int) $wp_query->found_posts;
     $close    = '';
-    if ( ! $products && '' !== nss_search_shorter( $q ) ) {
+    /* Parts listed for this model, also when the shop search misses them. */
+    $clean    = nss_mc_clean( $q );
+    $model    = nss_mc_model_in( $clean );
+    $part     = '' !== $slug ? $slug : nss_mc_part_in( $clean );
+    $fit      = '' !== $model ? nss_mc_fits( $model, $part ) : array();
+    if ( ! $products && ! $fit && '' !== nss_search_shorter( $q ) ) {
         $args = array( 'post_type' => 'product', 'post_status' => 'publish', 's' => nss_search_shorter( $q ), 'posts_per_page' => NSS_SEARCH_LIMIT, 'fields' => 'ids' );
         if ( '' !== $slug ) $args['tax_query'] = array( nss_search_tax_query( $slug ) );
         $more     = new WP_Query( $args );
@@ -115,7 +122,26 @@ function nss_search_results( $q, $slug ) {
         $total    = (int) $more->found_posts;
         if ( $products ) $close = nss_search_shorter( $q );
     }
-    return nss_search_split( $products, '' !== $close ? $close : $q ) + array( 'close' => $close, 'total' => $total );
+    $rest = array_filter( $products, function ( $p ) use ( $fit ) { return ! isset( $fit[ $p->get_id() ] ); } );
+    $out  = nss_search_split( $rest, '' !== $close ? $close : $q );
+    if ( ! $out['items'] && ! $fit ) $out['items'] = nss_search_products( array_keys( nss_mc_general( $model, $part ) ) );
+    if ( ! $out['repairs'] ) $out['repairs'] = nss_search_products( array_keys( nss_mc_repair( $model, $part ) ) );
+    return $out + array( 'fit' => $fit, 'fits' => nss_search_products( array_keys( $fit ) ), 'model' => $model, 'close' => $close, 'total' => $total );
+}
+
+/* Enquiry form for a part we do not list. js/model-check.js fills in what the
+   customer searched for. */
+function nss_search_request( $model, $slug ) {
+    $form = function_exists( 'nss_pp_gf_html' ) ? nss_pp_gf_html() : '';
+    if ( '' === $form ) return;
+    $one = '' !== $slug ? nss_search_parts()[ $slug ]['one'] : 'a part';
+    ?>
+        <section class="nss-wrap nss-request nss-form" id="nss-request" data-need="<?php echo esc_attr( 'I need ' . $one . ( '' !== $model ? ' for ' . $model : '' ) ); ?>">
+            <h2>Request this part</h2>
+            <p>We call you back with the price and availability.</p>
+            <?php echo $form; // Gravity Forms output is already escaped ?>
+        </section>
+    <?php
 }
 
 function nss_search_render() {
@@ -125,13 +151,15 @@ function nss_search_render() {
     $r       = nss_search_results( $q, $slug );
     $label   = '' !== $slug ? $parts[ $slug ]['label'] : '';
     $cat_url = '' !== $slug ? nss_rt_term_url( $slug ) : home_url( '/laptop-parts/' );
-    $found   = $r['items'] || $r['repairs'];
+    $found   = $r['fits'] || $r['items'];
     ?>
     <div class="nss-home nss-results">
         <section class="nss-wrap nss-results__head">
             <h1><?php echo esc_html( $found ? ( '' !== $label ? $label : 'Results' ) : ( '' !== $label ? 'No ' . strtolower( $label ) . ' listed' : 'Nothing listed' ) ); ?> for “<?php echo esc_html( $q ); ?>”</h1>
             <?php if ( ! $found ) : ?>
-            <p>Send us the model on WhatsApp. A technician checks which part fits and tells you the price.</p>
+            <p>We source parts for most laptops. Send us the model on WhatsApp, or leave your details below. A technician checks which part fits and tells you the price.</p>
+            <?php elseif ( $r['fits'] ) : ?>
+            <p><?php echo 1 === count( $r['fits'] ) ? 'One part is' : count( $r['fits'] ) . ' parts are'; ?> listed for this model or a close one. Read the note on each part before you order.</p>
             <?php elseif ( '' !== $r['close'] ) : ?>
             <p>We have no exact match, so these are for <?php echo esc_html( $r['close'] ); ?>. Check the fit with us before you order.</p>
             <?php elseif ( $r['total'] > NSS_SEARCH_LIMIT ) : ?>
@@ -140,10 +168,21 @@ function nss_search_render() {
             <p>Not sure which one fits? Send us the model and a technician confirms it before you pay.</p>
             <?php endif; ?>
             <?php nss_home_finder( $slug, $q ); ?>
+            <?php if ( preg_match( '/\d/', $r['model'] ) ) : ?><p><button type="button" class="nss-remember" data-nss-remember="<?php echo esc_attr( $r['model'] ); ?>" hidden>Remember <?php echo esc_html( $r['model'] ); ?> as my laptop</button></p><?php endif; ?>
             <?php if ( ! $found ) : ?><p><a class="nss-hlink" href="<?php echo esc_url( $cat_url ); ?>">See all <?php echo esc_html( '' !== $label ? strtolower( $label ) : 'laptop parts' ); ?></a></p><?php endif; ?>
         </section>
+        <?php if ( $r['fits'] ) : ?>
+        <section class="nss-wrap nss-results__items">
+            <h2>Parts for <?php echo esc_html( $r['model'] ); ?></h2>
+            <ul class="nss-hgrid">
+                <?php foreach ( $r['fits'] as $p ) nss_home_card( $p, home_url( '/' ), nss_mc_badge( $r['fit'][ $p->get_id() ] ) ); ?>
+            </ul>
+        </section>
+        <?php endif; ?>
+        <?php if ( ! $found ) nss_search_request( $r['model'], '' !== $slug ? $slug : nss_mc_part_in( $q ) ); ?>
         <?php if ( $r['items'] ) : ?>
         <section class="nss-wrap nss-results__items" aria-label="Products">
+            <?php if ( $r['fits'] ) : ?><h2>Other results</h2><?php endif; ?>
             <ul class="nss-hgrid">
                 <?php foreach ( $r['items'] as $p ) nss_home_card( $p, home_url( '/' ) ); ?>
             </ul>

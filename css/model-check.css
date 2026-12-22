@@ -1,0 +1,109 @@
+/* Model check (inc/model-check.php). Tokens come from style.css. */
+
+/* Your laptop */
+.nss-mybar[hidden], .nss-focus-checkout .nss-mybar { display: none; }
+.nss-mybar { background: #eef7f1; color: var(--nss-text); font-size: 15px; }
+.nss-mybar__in { display: flex; align-items: center; gap: 4px 20px; min-height: 44px; }
+.nss-mybar p { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nss-mybar strong { color: var(--nss-ink); font-weight: 600; }
+.nss-mybar a, .nss-mybar button {
+    display: inline-flex; align-items: center; flex: none; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer;
+    font: inherit; font-weight: 600; color: var(--nss-ink); text-decoration: underline; text-underline-offset: 4px; text-transform: none; letter-spacing: 0;
+}
+.nss-mybar button { margin-left: auto; font-weight: 400; color: var(--nss-text); }
+.nss-mybar a:hover, .nss-mybar button:hover { color: var(--nss-red-dark); background: none; }
+
+.nss-fit, .nss-fit *, .nss-suggest, .nss-suggest * { box-sizing: border-box; }
+
+/* Suggestions */
+.nss-finder__fields { position: relative; }
+.nss-suggest {
+    position: absolute; z-index: 60; top: calc(100% + 8px); left: 0; right: 0; max-height: min(70vh, 560px); overflow-y: auto; overscroll-behavior: contain;
+    border: 1px solid #d6d6d6; border-radius: 12px; background: #fff; box-shadow: 0 24px 48px -20px rgba(0, 0, 0, .35); text-align: left; font-size: 15px; line-height: 1.4;
+}
+.nss-suggest[hidden] { display: none; }
+.nss-suggest p.nss-suggest__h { margin: 0; padding: 14px 16px 6px; font-size: 14px; font-weight: 600; color: var(--nss-ink); }
+.nss-suggest p.nss-suggest__none { margin: 0; padding: 16px; color: var(--nss-text); }
+.nss-suggest a { color: var(--nss-ink); text-decoration: none; outline: 0; }
+.nss-suggest a.nss-suggest__row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 8px 16px; }
+.nss-suggest a:hover, .nss-suggest a[aria-selected="true"] { background: #f2f2f0; color: var(--nss-ink); }
+.nss-suggest img { width: 44px; height: 44px; object-fit: contain; border-radius: 6px; background: #fff; mix-blend-mode: multiply; }
+.nss-suggest__t { grid-column: 2; }
+.nss-suggest__t > span { display: block; }
+.nss-suggest small { display: block; font-size: 13px; line-height: 1.4; color: var(--nss-text); }
+.nss-suggest small.is-listed { color: var(--nss-ok); }
+.nss-suggest small.is-check { color: #8a4b00; }
+.nss-suggest__p { text-align: right; white-space: nowrap; }
+.nss-suggest__p b { font-weight: 600; }
+.nss-suggest a.nss-suggest__foot { display: flex; align-items: center; min-height: 48px; padding: 8px 16px; border-top: 1px solid var(--nss-line); font-weight: 600; overflow-wrap: anywhere; }
+.nss-suggest a.is-wa { margin-top: 8px; color: #12703a; }
+.nss-finder .nss-finder__help { margin: 10px 0 0; font-size: 15px; }
+.nss-finder .nss-finder__help a { display: inline-flex; align-items: center; min-height: 32px; color: var(--nss-text); text-decoration: underline; text-underline-offset: 4px; }
+.nss-finder .nss-finder__help a:hover { color: var(--nss-ink); }
+
+/* Fit check on product pages */
+.nss-fit { padding: 16px; border: 1px solid #d6d6d6; border-radius: var(--nss-radius); background: #fff; font-size: 15px; line-height: 1.5; color: var(--nss-text); }
+.nss-fit__form { margin: 0; }
+.nss-fit label { display: block; margin: 0 0 8px; font-size: 17px; font-weight: 600; line-height: 1.3; color: var(--nss-ink); }
+.nss-fit__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.nss-fit__row input[type="text"] { width: 100%; height: 48px; margin: 0; padding: 0 14px; border: 1.5px solid #8b8b8b; border-radius: 8px; background: #fff; box-shadow: none; font: inherit; font-size: 16px; color: var(--nss-ink); }
+.nss-fit__row input[type="text"]:focus { border-color: var(--nss-ink); outline: 2px solid var(--nss-ink); outline-offset: 1px; }
+.nss-fit__row input::placeholder { color: #6b6b6b; opacity: 1; }
+.nss-fit__row button { min-width: 96px; height: 48px; margin: 0; padding: 0 20px; border: 0; border-radius: 8px; background: var(--nss-ink); color: #fff; font: inherit; font-size: 16px; font-weight: 600; line-height: 1; text-transform: none; letter-spacing: 0; cursor: pointer; }
+.nss-fit__row button:hover { background: #333; color: #fff; }
+.nss-fit__row button:disabled { opacity: .6; cursor: progress; }
+.nss-fit__result[hidden] { display: none; }
+.nss-fit__result { margin-top: 12px; padding: 12px 14px; border-radius: 8px; background: #f4f4f2; }
+.nss-fit__result.is-listed { background: #e9f7ee; }
+.nss-fit__result.is-check { background: #fdf3e1; }
+.nss-fit__result strong { display: block; color: var(--nss-ink); }
+.nss-fit__result.is-listed strong { color: #12703a; }
+.nss-fit__result.is-check strong { color: #7a4200; }
+.nss-buybox .nss-fit__result p { margin: 2px 0 0; }
+.nss-fit__result ul { margin: 4px 0 0; padding: 0; list-style: none; }
+.nss-fit__result li { margin: 4px 0 0; }
+.nss-fit__result li a { color: var(--nss-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.nss-fit a.nss-fit__wa { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 8px; color: #12703a; font-weight: 600; text-decoration: none; }
+.nss-fit a.nss-fit__wa:hover span { text-decoration: underline; text-underline-offset: 4px; }
+.nss-fit.needs-wa a.nss-fit__wa { justify-content: center; min-height: 48px; margin-top: 12px; border-radius: 8px; background: #12803f; color: #fff; }
+.nss-fit__guide summary { display: list-item; min-height: 32px; padding: 6px 0; cursor: pointer; color: var(--nss-text); text-decoration: underline; text-underline-offset: 4px; }
+.nss-fit__guide dl { margin: 8px 0 0; }
+.nss-fit__guide dl div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-top: 1px solid var(--nss-line); }
+.nss-fit__guide dt { font-weight: 600; color: var(--nss-ink); }
+.nss-fit__guide dd { margin: 0; }
+.nss-fit :is(button, a, summary):focus-visible, .nss-mybar :is(button, a):focus-visible, .nss-remember:focus-visible { outline: 3px solid var(--nss-red); outline-offset: 2px; }
+
+/* Product cards */
+.nss-pcard__media, .nss-hcard__media { position: relative; }
+.nss-fitpill { position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 16px); padding: 4px 9px; border-radius: 6px; font-size: 13px; font-weight: 600; line-height: 1.35; background: #e9f7ee; color: #12703a; }
+.nss-fitpill--check { background: #fdf3e1; color: #7a4200; }
+.nss-home .nss-fitnote { margin: 0 0 14px; font-size: 14px; line-height: 1.45; color: var(--nss-text); }
+.nss-fitnote strong { display: block; font-weight: 600; }
+.nss-fitnote--listed strong { color: #12703a; }
+.nss-fitnote--check strong { color: #7a4200; }
+
+/* Results page */
+.nss-home .nss-results__items h2, .nss-home .nss-results__repairs h2, .nss-home .nss-request h2 { margin-bottom: 20px; font-size: clamp(1.375rem, 2.2vw, 1.75rem); }
+.nss-home .nss-request h2 { margin-bottom: 6px; }
+.nss-home .nss-request { padding-bottom: 72px; }
+.nss-request > * { max-width: 720px; }
+.nss-home .nss-request > p { margin-bottom: 20px; }
+.nss-form.nss-request .gform_wrapper .gform_footer { margin-top: 18px !important; }
+.nss-home .nss-remember { min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--nss-ink); text-decoration: underline; text-underline-offset: 4px; text-transform: none; letter-spacing: 0; cursor: pointer; }
+.nss-home .nss-remember[hidden] { display: none; }
+.nss-home .nss-remember:hover { color: var(--nss-red-dark); }
+
+@media (min-width: 768px) {
+    .nss-request .gform_wrapper .gform_fields .gfield { grid-column: span 6 !important; }
+}
+@media (max-width: 767px) {
+    .nss-mybar { font-size: 14px; }
+    .nss-mybar__in { gap: 4px 12px; padding: 0 16px; }
+    .nss-suggest { max-height: 56vh; }
+    .nss-suggest a.nss-suggest__row { gap: 10px; padding: 8px 12px; }
+    .nss-suggest p.nss-suggest__h { padding: 12px 12px 4px; }
+    .nss-suggest a.nss-suggest__foot { padding: 8px 12px; }
+    .nss-fit { padding: 14px; }
+    .nss-fit__guide dl div { grid-template-columns: 88px minmax(0, 1fr); }
+    .nss-fitpill { font-size: 12px; }
+}

@@ -255,6 +255,7 @@ function nss_hf_header_html() {
         </div>
     </nav>
 </header>
+<?php if ( function_exists( 'nss_mc_bar' ) ) echo nss_mc_bar(); ?>
 
 <div class="nss-drawer" id="nss-drawer" hidden>
     <div class="nss-drawer__overlay" data-nss-drawer-close></div>

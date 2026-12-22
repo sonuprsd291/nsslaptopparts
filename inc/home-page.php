@@ -228,7 +228,7 @@ function nss_home_photo( $image, $attr ) {
     return $html . '>';
 }
 
-function nss_home_card( $p, $base_url ) {
+function nss_home_card( $p, $base_url, $note = '' ) {
     $id      = $p->get_id();
     $name    = function_exists( 'nss_pd_feed_title' ) ? nss_pd_feed_title( $id, $p->get_name() ) : $p->get_name();
     $price   = (float) $p->get_price();
@@ -238,6 +238,7 @@ function nss_home_card( $p, $base_url ) {
                     <div class="nss-hcard__media"><?php echo nss_home_photo( (int) $p->get_image_id(), array( 'loading' => 'lazy', 'alt' => $name, 'sizes' => '(max-width: 767px) 46vw, 300px' ) ); ?></div>
                     <h3 class="nss-hcard__title"><a href="<?php echo esc_url( get_permalink( $id ) ); ?>"><?php echo esc_html( $name ); ?></a></h3>
                     <p class="nss-hcard__price"><strong><?php echo $price > 0 ? nss_pp_money( $price ) : 'Ask for the price'; ?></strong><?php if ( $regular > $price ) : ?> <s><?php echo nss_pp_money( $regular ); ?></s><?php endif; ?></p>
+                    <?php echo $note; // escaped in nss_mc_badge() ?>
                     <?php if ( $p->is_type( 'simple' ) && nss_home_sellable( $p ) ) : ?>
                     <a href="<?php echo esc_url( add_query_arg( 'add-to-cart', $id, $base_url ) ); ?>" data-quantity="1" data-product_id="<?php echo (int) $id; ?>" class="nss-hcard__btn add_to_cart_button ajax_add_to_cart" rel="nofollow" aria-label="Add <?php echo esc_attr( $name ); ?> to cart">Add to cart</a>
                     <?php else : ?>
@@ -282,6 +283,7 @@ function nss_home_finder( $slug = '', $q = '' ) {
                             <a class="nss-btn nss-btn--wa" id="nss-finder-wa" href="<?php echo esc_url( nss_pp_wa( $msg ) ); ?>" target="_blank" rel="noopener"><?php echo nss_pp_wa_svg( 18 ); ?> Check fit on WhatsApp</a>
                             <button type="submit" class="nss-btn nss-btn--ink"><?php echo nss_pp_icon( 'search' ); ?> Search parts</button>
                         </div>
+                        <p class="nss-finder__help"><a href="<?php echo esc_url( home_url( '/#model-number' ) ); ?>">Where is my model number?</a></p>
                     </form>
     <script>
     (function () {
