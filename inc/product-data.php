@@ -184,14 +184,20 @@ function nss_pd_descriptions() {
     );
 }
 
-function nss_pd_genuine_ids() {
-    return array( 8456, 9540, 9546, 9932, 9938, 9941, 9948, 10182, 10185 );
-}
-
+/* No product claims to be "genuine" or "original" until the supplier can prove
+ * it, so this runs on every product. */
 function nss_pd_no_genuine( $id, $text ) {
-    if ( ! is_string( $text ) || ! in_array( (int) $id, nss_pd_genuine_ids(), true ) ) return $text;
-    $out = preg_replace( '/\bgenuine(?:\s|&nbsp;)+/iu', '', $text );
-    return is_string( $out ) ? $out : $text;
+    if ( ! is_string( $text ) || ! preg_match( '/genuine|original/i', $text ) ) return $text;
+    $out = str_replace( array( ' (4.5mm Pin, Original)', 'SR03XL Original OEM', 'Display Screen**' ), array( ' (4.5mm Pin)', 'SR03XL', 'Display Screen.' ), $text );
+    /* Tags already stripped: "Laptop BatteryGenuine HP" -> "Laptop Battery. HP" */
+    $out = preg_replace( '/(?<=[\w)])Genuine(?:\s|&nbsp;)+/u', '. ', $out );
+    $out = preg_replace_callback( '/(?<=[\w)]\. )replacement/u', function () { return 'Replacement'; }, (string) $out );
+    /* "Genuine replacement" -> "Replacement", also across an opening tag. */
+    $out = preg_replace_callback( '/\bGenuine(?:\s|&nbsp;)+((?:<[^>]*>)*)(\w)/u', function ( $m ) {
+        return $m[1] . strtoupper( $m[2] );
+    }, (string) $out );
+    $out = preg_replace( '/\bgenuine(?:\s|&nbsp;)+/u', '', (string) $out );
+    return is_string( $out ) && '' !== $out ? $out : $text;
 }
 
 function nss_pd_description( $id, $text ) {
@@ -228,14 +234,13 @@ function nss_pd_filter_content( $content ) {
     return nss_pd_description( get_the_ID(), $content );
 }
 
-/* Stored excerpt of 10185 also feeds the page summary, meta and social text. */
+/* The stored excerpt also feeds the page summary, meta and social text. */
 add_filter( 'woocommerce_short_description', 'nss_pd_summary_text', 5 );
 add_filter( 'rank_math/frontend/description', 'nss_pd_summary_text', 90 );
 add_filter( 'rank_math/opengraph/facebook/og_description', 'nss_pd_summary_text', 90 );
 add_filter( 'rank_math/opengraph/twitter/twitter_description', 'nss_pd_summary_text', 90 );
 function nss_pd_summary_text( $text ) {
-    if ( ! is_string( $text ) || ! nss_is_product() || 10185 !== (int) get_queried_object_id() ) return $text;
-    return str_replace( array( 'LA-A992PGenuine replacement', 'Genuine replacement' ), array( 'LA-A992P. Replacement', 'Replacement' ), $text );
+    return nss_is_product() ? nss_pd_no_genuine( 0, $text ) : $text;
 }
 
 /* ---------- page schema ---------- */
@@ -278,7 +283,7 @@ function nss_pd_product_schema( $entity, $product ) {
     if ( ! empty( $ids['mpn'] ) ) $entity['mpn'] = $ids['mpn'];
     if ( ! empty( $ids['brand'] ) ) $entity['brand'] = array( '@type' => 'Brand', 'name' => $ids['brand'] );
     if ( function_exists( 'nss_ps_schema' ) ) $entity = nss_ps_schema( $entity, $id );
-    if ( isset( $entity['description'] ) ) $entity['description'] = nss_pd_no_genuine( $id, nss_pd_summary_text( $entity['description'] ) );
+    if ( isset( $entity['description'] ) ) $entity['description'] = nss_pd_no_genuine( $id, $entity['description'] );
     return $entity;
 }
 

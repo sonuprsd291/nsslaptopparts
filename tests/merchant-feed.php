@@ -84,6 +84,6 @@ t( ! $long && count( nss_pd_feed_titles() ) === count( array_unique( nss_pd_feed
 foreach ( array( 10101, 10104, 10107, 10111, 10116, 10119, 10122, 10127, 10134, 10144, 10150, 10157, 10163, 10166 ) as $rid ) if ( false === strpos( nss_pd_feed_titles()[ $rid ], 'Refurbished' ) ) t( false, "Refurbished in title $rid" );
 $s = nss_pd_product_schema( array( '@type' => 'Product', 'gtin' => '10', 'offers' => array( '@type' => 'Offer', 'itemCondition' => 'NewCondition' ) ), new WC_Product( array( 'name' => 'Refurbished Dell' ) ) );
 t( ! isset( $s['gtin'] ) && 'https://schema.org/RefurbishedCondition' === $s['offers']['itemCondition'], 'Schema condition and fake GTIN' );
-t( 'is a power solution' === nss_pd_description( 9948, 'is a genuine power solution' ) && 'genuine' === nss_pd_description( 1, 'genuine' ), 'Genuine removed from listed parts only' );
+t( 'is a power solution' === nss_pd_description( 9948, 'is a genuine power solution' ) && 'Original specifications' === nss_pd_description( 1, 'Original specifications' ), 'Genuine removed, other wording kept' );
 foreach ( nss_pd_descriptions() as $d ) if ( preg_match( '/\+\d|\.com|genuine/i', $d ) ) t( false, 'Clean descriptions' );
 exit( $fail ? 1 : 0 );
