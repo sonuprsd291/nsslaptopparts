@@ -281,3 +281,60 @@ function nss_pd_product_schema( $entity, $product ) {
     if ( isset( $entity['description'] ) ) $entity['description'] = nss_pd_no_genuine( $id, nss_pd_summary_text( $entity['description'] ) );
     return $entity;
 }
+
+/* ---------- posters with a wrong phone number ---------- */
+
+/* These uploaded posters print phone numbers that are not ours. Show the clean
+ * photo instead until corrected posters are uploaded. */
+function nss_pd_poster_map() {
+    return array(
+        'Acer-Laptop-Motherboard-Cost-Ad.webp'                 => 11420,
+        'Acer-Laptop-Headphone-Jack-Cost-Poster.webp'          => 11426,
+        'Acer-Laptop-Power-Components-Ad.webp'                 => 11432,
+        'Acer-Laptop-Touchpad-Product-Ad.webp'                 => 11438,
+        'Acer-Laptop-Hardware-Repair-Graphic.webp'             => 11444,
+        'Acer-Laptop-SSD-HDD-Cost.webp'                        => 11450,
+        'Acer-Laptop-Speaker-Cost-Promo.webp'                  => 11456,
+        'Acer-Laptop-Fan-Cost-Advertisement-1.webp'            => 11462,
+        'Acer-Laptop-Hinge-Cost-Graphic.webp'                  => 11468,
+        'Acer-Laptop-Battery-Cost-Infographic.webp'            => 11474,
+        'Acer-Laptop-Keyboard-Upgrade-Ad.webp'                 => 11480,
+        'Acer-Laptop-Screen-Cost-Ad.webp'                      => 11486,
+        'Acer-Laptop-Body-Cost-Promo.webp'                     => 11492,
+        'NSS_Microsoft20Surface20Hard20Drive20Cost.jpg'        => 11694,
+    );
+}
+
+/** Clean photo array( url, width, height ) for an attachment, or false. */
+function nss_pd_clean_poster( $attachment_id ) {
+    static $cache = array();
+    $attachment_id = (int) $attachment_id;
+    if ( isset( $cache[ $attachment_id ] ) ) return $cache[ $attachment_id ];
+    $name = basename( (string) get_post_meta( $attachment_id, '_wp_attached_file', true ) );
+    $map  = nss_pd_poster_map();
+    $out  = false;
+    if ( isset( $map[ $name ] ) ) {
+        $file = '/assets/repair-photos/' . $map[ $name ] . '.jpg';
+        $path = get_stylesheet_directory() . $file;
+        $size = is_readable( $path ) ? getimagesize( $path ) : false;
+        if ( $size ) $out = array( get_stylesheet_directory_uri() . $file, $size[0], $size[1] );
+    }
+    return $cache[ $attachment_id ] = $out;
+}
+
+add_filter( 'wp_get_attachment_image_src', 'nss_pd_poster_src', 20, 2 );
+function nss_pd_poster_src( $image, $attachment_id ) {
+    if ( is_admin() || ! $image ) return $image;
+    $clean = nss_pd_clean_poster( $attachment_id );
+    return $clean ? array( $clean[0], $clean[1], $clean[2], false ) : $image;
+}
+add_filter( 'wp_get_attachment_url', 'nss_pd_poster_url', 20, 2 );
+function nss_pd_poster_url( $url, $attachment_id ) {
+    if ( is_admin() ) return $url;
+    $clean = nss_pd_clean_poster( $attachment_id );
+    return $clean ? $clean[0] : $url;
+}
+add_filter( 'wp_calculate_image_srcset', 'nss_pd_poster_srcset', 20, 5 );
+function nss_pd_poster_srcset( $sources, $size, $src, $meta, $attachment_id ) {
+    return ! is_admin() && nss_pd_clean_poster( $attachment_id ) ? array() : $sources;
+}
