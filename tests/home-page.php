@@ -17,6 +17,7 @@ class WC_Product {
     function get_name() { return $this->d['name']; }
     function get_price() { return (string) $this->d['price']; }
     function get_regular_price() { return (string) $this->d['regular']; }
+    function get_meta( $k ) { return $this->d['meta'][ $k ] ?? ''; }
     function get_attribute( $k ) { return ''; }
     function get_image_id() { return $this->d['image']; }
     function get_total_sales() { return $this->d['sales']; }
@@ -40,7 +41,7 @@ function get_term( $id, $tax ) { return null; }
 function get_term_link( $t ) { return home_url( '/' . $t->slug . '/' ); }
 function term_is_ancestor_of() { return false; }
 function wc_get_product( $id ) { return $GLOBALS['products'][ $id ] ?? false; }
-function wc_get_products( $a ) { return array_values( array_filter( $GLOBALS['products'], function ( $p ) use ( $a ) { return in_array( $a['category'][0], $p->d['cats'], true ); } ) ); }
+function wc_get_products( $a ) { if ( ! isset( $a['category'] ) ) return array_values( $GLOBALS['products'] ); return array_values( array_filter( $GLOBALS['products'], function ( $p ) use ( $a ) { return in_array( $a['category'][0], $p->d['cats'], true ); } ) ); }
 function wp_get_attachment_image( $id, $size, $icon, $attr ) { return '<img src="/img/' . $id . '.jpg" alt="' . esc_attr( $attr['alt'] ) . '">'; }
 function wp_get_theme() { return new NSS_Test_Theme(); }
 function get_stylesheet_directory() { return dirname( __DIR__ ); }
@@ -57,9 +58,12 @@ function wp_json_encode( $v, $f = 0 ) { return json_encode( $v, $f | JSON_THROW_
 function esc_url( $t ) { return htmlspecialchars( $t, ENT_QUOTES, 'UTF-8', false ); }
 function esc_html( $t ) { return htmlspecialchars( $t, ENT_QUOTES, 'UTF-8', false ); }
 function esc_attr( $t ) { return esc_html( $t ); }
+function has_term( $slugs, $tax, $id ) { return (bool) array_intersect( (array) $slugs, $GLOBALS['products'][ $id ]->d['cats'] ); }
+function get_the_terms( $id, $tax ) { return array(); }
+function wp_get_attachment_image_url( $id, $size ) { return "/img/$id.jpg"; }
 function add_query_arg( $k, $v, $u ) { return $u . '?' . $k . '=' . $v; }
 
-foreach ( array( 'helpers', 'schema', 'product-page', 'repair-cost', 'category-pages', 'category-copy', 'repair-types', 'service-centres', 'product-data', 'merchant-feed', 'home-seo', 'white-photos', 'home-page', 'part-search' ) as $f ) require dirname( __DIR__ ) . "/inc/$f.php";
+foreach ( array( 'helpers', 'schema', 'product-page', 'repair-cost', 'category-pages', 'category-copy', 'repair-types', 'service-centres', 'product-data', 'merchant-feed', 'home-seo', 'white-photos', 'home-page', 'part-search', 'product-specs', 'model-check' ) as $f ) require dirname( __DIR__ ) . "/inc/$f.php";
 
 $fail = 0;
 function t( $ok, $label ) { global $fail; if ( ! $ok ) $fail++; echo ( $ok ? 'PASS: ' : 'FAIL: ' ) . $label . "\n"; }
@@ -73,7 +77,7 @@ add_product( 9932, 'HP Battery', 2250, array( 'laptop-batteries', 'laptop-parts'
 add_product( 2, 'Dell Battery', 2200, array( 'laptop-batteries', 'laptop-parts' ), array( 'sales' => 9 ) );
 add_product( 3, 'HP Battery sold out', 900, array( 'laptop-batteries' ), array( 'stock' => false ) );
 add_product( 4, 'HyperX Gaming Keyboard', 3590, array( 'laptop-keyboards' ) );
-add_product( 5, 'Lenovo Keyboard', 1850, array( 'laptop-keyboards' ) );
+add_product( 5, 'Lenovo Keyboard', 1850, array( 'laptop-keyboards' ), array( 'meta' => array( '_nss_fits' => 'Lenovo ThinkPad E430' ) ) );
 add_product( 8451, 'HP Pavilion Keyboard', 850, array( 'laptop-keyboards' ) );
 add_product( 6, 'Refurbished Dell Latitude', 18500, array( 'refurbished-laptops' ) );
 add_product( 7, 'Refurbished Dell Precision', 32500, array( 'refurbished-laptops' ) );
@@ -183,6 +187,10 @@ $h = run_search( 'zzxx999', 'laptop-batteries' );
 t( false !== strpos( $h, 'No batteries listed for “zzxx999”' ) && false !== strpos( $h, 'wa.me' ) && false !== strpos( $h, '/laptop-batteries/' ), 'No match offers WhatsApp and the category' );
 $h = run_search( 'A1466-du3047tx' );
 t( false !== strpos( $h, 'these are for A1466' ) && false !== strpos( $h, '/product/10/' ), 'A full model code falls back to the model' );
+$h = run_search( 'ThinkPad E430' );
+t( false !== strpos( $h, 'Parts for ThinkPad E430' ) && false !== strpos( $h, 'Listed for Lenovo ThinkPad E430.' ) && false !== strpos( $h, '/product/5/' ), 'A part listed for the model is found, although its name does not have it' );
+$h = run_search( 'ThinkPad E430', 'laptop-batteries' );
+t( false === strpos( $h, '/product/5/' ) && false !== strpos( $h, 'No batteries listed' ), 'A chosen part also limits the parts listed for a model' );
 t( '' === nss_search_shorter( 'Dell Latitude 7490' ) && 'HP Pavilion 15' === nss_search_shorter( 'HP Pavilion 15-p001tx' ), 'Only the variant code is dropped' );
 t( false === strpos( run_search( '"><script>x' ), '"><script>x' ), 'Search text is escaped' );
 $_GET = array( 'nss_part' => 'laptop-screens' ); $one = nss_search_redirect( true ); $_GET = array( 'nss_part' => '' );

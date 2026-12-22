@@ -291,7 +291,8 @@ function nss_pp_buybox() {
         <?php endif; ?>
         </ul>
 
-        <?php if ( 'part' === $c['type'] ) : ?>
+        <?php if ( function_exists( 'nss_mc_has_check' ) && nss_mc_has_check( $c ) ) : nss_mc_box( $c ); ?>
+        <?php elseif ( 'part' === $c['type'] ) : ?>
         <a class="nss-fitcheck" href="<?php echo esc_url( $c['wa'] ); ?>" target="_blank" rel="noopener">
             <?php echo nss_pp_icon( 'search' ); ?>
             <span><strong>Not sure it fits?</strong> Send your model number on WhatsApp and we'll check before you order.</span>
@@ -377,7 +378,7 @@ function nss_pp_gf_available() {
 }
 add_action( 'wp_enqueue_scripts', 'nss_pp_gf_enqueue', 20 );
 function nss_pp_gf_enqueue() {
-    if ( nss_is_product() && function_exists( 'gravity_form_enqueue_scripts' ) && nss_pp_gf_available() ) {
+    if ( ( nss_is_product() || ( function_exists( 'nss_search_is_new' ) && nss_search_is_new() ) ) && function_exists( 'gravity_form_enqueue_scripts' ) && nss_pp_gf_available() ) {
         gravity_form_enqueue_scripts( nss_pp_gf_id(), true );
     }
 }
