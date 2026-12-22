@@ -41,18 +41,16 @@ function nss_home_assets() {
 /* =====================================================
    DATA
    ===================================================== */
-/* Part tiles. photo = product whose photo is shown; ground = that photo's own
-   background colour, so photo and tile read as one surface; blend = photo has
-   a white background. If the product is gone, another photo from the category
-   is used on white. */
+/* Part tiles. photo = product whose photo is shown. If it is gone, another
+   photo from the category is used. */
 function nss_home_parts() {
     return array(
-        'laptop-screens'           => array( 'label' => 'Screens', 'photo' => 9743, 'ground' => '#bebdc0', 'blend' => true ),
-        'laptop-batteries'         => array( 'label' => 'Batteries', 'photo' => 9932, 'ground' => '#bebdc0' ),
-        'laptop-keyboards'         => array( 'label' => 'Keyboards', 'photo' => 9908, 'ground' => '#bebdc0' ),
-        'laptop-chargers-adapters' => array( 'label' => 'Chargers', 'photo' => 9941, 'ground' => '#bebdc0' ),
-        'laptop-motherboards'      => array( 'label' => 'Motherboards', 'photo' => 10185, 'ground' => '#a7a6a7' ),
-        'laptop-hinges-body-parts' => array( 'label' => 'Hinges and body', 'photo' => 9960, 'ground' => '#bebdc0' ),
+        'laptop-screens'           => array( 'label' => 'Screens', 'photo' => 9743 ),
+        'laptop-batteries'         => array( 'label' => 'Batteries', 'photo' => 9932 ),
+        'laptop-keyboards'         => array( 'label' => 'Keyboards', 'photo' => 9908 ),
+        'laptop-chargers-adapters' => array( 'label' => 'Chargers', 'photo' => 9941 ),
+        'laptop-motherboards'      => array( 'label' => 'Motherboards', 'photo' => 10185 ),
+        'laptop-hinges-body-parts' => array( 'label' => 'Hinges and body', 'photo' => 9960 ),
     );
 }
 
@@ -133,36 +131,36 @@ function nss_home_build_data() {
         if ( ! $t ) continue;
         $products = nss_cat_products( $t );
         $range    = nss_cat_price_range( $products );
-        $photo    = 0;
-        $blend    = true;
-        $ground   = '#ffffff';
-        foreach ( $products as $p ) {
-            if ( ! $p->get_image_id() ) continue;
-            if ( ! $photo ) $photo = (int) $p->get_image_id();
-            if ( (int) $p->get_id() === $x['photo'] ) {
-                $photo  = (int) $p->get_image_id();
-                $blend  = ! empty( $x['blend'] );
-                $ground = $x['ground'];
-                break;
-            }
-        }
         /* The listing can sit only in a brand sub-category. */
-        if ( '#ffffff' === $ground ) {
-            $p = wc_get_product( $x['photo'] );
-            if ( $p && $p->get_image_id() && $p->is_visible() ) {
-                $photo  = (int) $p->get_image_id();
-                $blend  = ! empty( $x['blend'] );
-                $ground = $x['ground'];
-            }
+        $p     = wc_get_product( $x['photo'] );
+        $photo = $p && $p->is_visible() ? (int) $p->get_image_id() : 0;
+        foreach ( $products as $p ) {
+            if ( $photo ) break;
+            $photo = (int) $p->get_image_id();
         }
-        $parts[] = array( 'slug' => $slug, 'label' => $x['label'], 'from' => $range[0], 'image' => $photo, 'ground' => $ground, 'blend' => $blend );
+        $parts[] = array( 'slug' => $slug, 'label' => $x['label'], 'from' => $range[0], 'image' => $photo );
     }
     $rates = array();
     foreach ( nss_rt_overview() as $r ) $rates[] = array( 'name' => $r['name'], 'from' => $r['from'], 'url' => $r['url'] );
+    $popular = nss_home_part_ids();
+    $refurb  = nss_home_refurb_ids();
+    $images  = array_column( $parts, 'image' );
+    foreach ( array_merge( $popular, $refurb ) as $id ) $images[] = (int) wc_get_product( $id )->get_image_id();
+    /* Photos on white (inc/white-photos.php). Making one takes a moment, so a
+       page view makes them for 4 seconds at most and the next one goes on. */
+    $white = array();
+    $ready = true;
+    $start = microtime( true );
+    foreach ( array_unique( array_filter( $images ) ) as $image ) {
+        if ( microtime( true ) - $start > 4 ) { $ready = false; break; }
+        $white[ $image ] = nss_white_photo( $image );
+    }
     return array(
         'parts'   => $parts,
-        'popular' => nss_home_part_ids(),
-        'refurb'  => nss_home_refurb_ids(),
+        'popular' => $popular,
+        'refurb'  => $refurb,
+        'white'   => $white,
+        'ready'   => $ready,
         'macbook' => nss_home_macbook_models(),
         'rates'   => $rates,
     );
@@ -177,7 +175,7 @@ function nss_home_data() {
     $d = get_transient( nss_home_data_key() );
     if ( is_array( $d ) && isset( $d['rates'] ) ) return $d;
     $d = nss_home_build_data();
-    set_transient( nss_home_data_key(), $d, HOUR_IN_SECONDS );
+    set_transient( nss_home_data_key(), $d, $d['ready'] ? HOUR_IN_SECONDS : 10 );
     return $d;
 }
 function nss_home_flush() {
@@ -199,6 +197,16 @@ function nss_home_reviews() {
 /* =====================================================
    RENDER
    ===================================================== */
+function nss_home_photo( $image, $attr ) {
+    $d = nss_home_data();
+    if ( empty( $d['white'][ $image ] ) ) return wp_get_attachment_image( $image, 'woocommerce_thumbnail', false, $attr );
+    list( $url, $side ) = $d['white'][ $image ];
+    unset( $attr['sizes'] );
+    $html = '<img src="' . esc_url( $url ) . '" width="' . (int) $side . '" height="' . (int) $side . '"';
+    foreach ( $attr as $k => $v ) $html .= ' ' . $k . '="' . esc_attr( $v ) . '"';
+    return $html . '>';
+}
+
 function nss_home_card( $p, $base_url ) {
     $id      = $p->get_id();
     $name    = function_exists( 'nss_pd_feed_title' ) ? nss_pd_feed_title( $id, $p->get_name() ) : $p->get_name();
@@ -206,7 +214,7 @@ function nss_home_card( $p, $base_url ) {
     $regular = (float) $p->get_regular_price();
     ?>
                 <li class="nss-hcard">
-                    <div class="nss-hcard__media"><?php echo wp_get_attachment_image( $p->get_image_id(), 'woocommerce_thumbnail', false, array( 'loading' => 'lazy', 'alt' => $name, 'sizes' => '(max-width: 767px) 46vw, 300px' ) ); ?></div>
+                    <div class="nss-hcard__media"><?php echo nss_home_photo( (int) $p->get_image_id(), array( 'loading' => 'lazy', 'alt' => $name, 'sizes' => '(max-width: 767px) 46vw, 300px' ) ); ?></div>
                     <h3 class="nss-hcard__title"><a href="<?php echo esc_url( get_permalink( $id ) ); ?>"><?php echo esc_html( $name ); ?></a></h3>
                     <p class="nss-hcard__price"><strong><?php echo nss_pp_money( $price ); ?></strong><?php if ( $regular > $price ) : ?> <s><?php echo nss_pp_money( $regular ); ?></s><?php endif; ?></p>
                     <?php if ( $p->is_type( 'simple' ) ) : ?>
@@ -260,8 +268,8 @@ function nss_home_hero( $parts, $f ) {
                 </div>
                 <nav class="nss-tiles" aria-label="Laptop parts by type">
                     <?php foreach ( $parts as $i => $x ) : $url = nss_rt_term_url( $x['slug'] ); if ( '' === $url ) continue; ?>
-                    <a class="nss-tile<?php echo $x['blend'] ? ' is-blend' : ''; ?>" style="--ground:<?php echo esc_attr( $x['ground'] ); ?>" href="<?php echo esc_url( $url ); ?>">
-                        <?php if ( $x['image'] ) echo wp_get_attachment_image( $x['image'], 'woocommerce_thumbnail', false, array( 'loading' => 'eager', 'alt' => 'Laptop ' . strtolower( $x['label'] ), 'fetchpriority' => 0 === $i ? 'high' : 'auto', 'sizes' => '(max-width: 767px) 46vw, 240px' ) ); ?>
+                    <a class="nss-tile" href="<?php echo esc_url( $url ); ?>">
+                        <?php if ( $x['image'] ) echo nss_home_photo( $x['image'], array( 'loading' => 'eager', 'alt' => 'Laptop ' . strtolower( $x['label'] ), 'fetchpriority' => 0 === $i ? 'high' : 'auto', 'sizes' => '(max-width: 767px) 46vw, 240px' ) ); ?>
                         <span class="nss-tile__name"><?php echo esc_html( $x['label'] ); ?></span>
                         <?php if ( $x['from'] > 0 ) : ?><span class="nss-tile__price">from <?php echo nss_pp_money( $x['from'] ); ?></span><?php endif; ?>
                     </a>

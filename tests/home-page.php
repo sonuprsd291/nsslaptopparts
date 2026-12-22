@@ -25,6 +25,7 @@ class WC_Product {
     function is_in_stock() { return $this->d['stock']; }
 }
 class NSS_Test_Theme { function get( $k ) { return '1.0'; } }
+$GLOBALS['files'] = array(); $GLOBALS['updir'] = sys_get_temp_dir() . '/nss-test-' . getmypid();
 $GLOBALS['front'] = true; $GLOBALS['transients'] = array(); $GLOBALS['terms'] = array(); $GLOBALS['products'] = array();
 function add_action() {} function add_filter() {} function add_shortcode() {}
 function is_admin() { return false; }
@@ -46,6 +47,9 @@ function get_stylesheet_directory_uri() { return home_url( '/theme' ); }
 function get_transient( $k ) { return $GLOBALS['transients'][ $k ] ?? false; }
 function set_transient( $k, $v, $t ) { $GLOBALS['transients'][ $k ] = $v; }
 function delete_transient( $k ) { unset( $GLOBALS['transients'][ $k ] ); }
+function get_attached_file( $id ) { return $GLOBALS['files'][ $id ] ?? false; }
+function wp_upload_dir() { return array( 'basedir' => $GLOBALS['updir'], 'baseurl' => home_url( '/uploads' ) ); }
+function wp_mkdir_p( $d ) { return is_dir( $d ) || mkdir( $d, 0777, true ); }
 function wp_strip_all_tags( $t ) { return strip_tags( $t ); }
 function wp_kses( $t, $a ) { return $t; }
 function wp_json_encode( $v, $f = 0 ) { return json_encode( $v, $f | JSON_THROW_ON_ERROR ); }
@@ -54,7 +58,7 @@ function esc_html( $t ) { return htmlspecialchars( $t, ENT_QUOTES, 'UTF-8', fals
 function esc_attr( $t ) { return esc_html( $t ); }
 function add_query_arg( $k, $v, $u ) { return $u . '?' . $k . '=' . $v; }
 
-foreach ( array( 'helpers', 'schema', 'product-page', 'repair-cost', 'category-pages', 'category-copy', 'repair-types', 'service-centres', 'product-data', 'merchant-feed', 'home-seo', 'home-page' ) as $f ) require dirname( __DIR__ ) . "/inc/$f.php";
+foreach ( array( 'helpers', 'schema', 'product-page', 'repair-cost', 'category-pages', 'category-copy', 'repair-types', 'service-centres', 'product-data', 'merchant-feed', 'home-seo', 'white-photos', 'home-page' ) as $f ) require dirname( __DIR__ ) . "/inc/$f.php";
 
 $fail = 0;
 function t( $ok, $label ) { global $fail; if ( ! $ok ) $fail++; echo ( $ok ? 'PASS: ' : 'FAIL: ' ) . $label . "\n"; }
@@ -113,6 +117,29 @@ foreach ( nss_home_faqs() as $q ) if ( false === strpos( $html, esc_html( $q['q'
 t( count( nss_sc_centres() ) === $x->query( '//ul[@class="nss-clist"]/li' )->length, 'All service centres are listed' );
 t( false !== strpos( $html, 'data-product_id="9932"' ) && false !== strpos( $html, '&#8377;4,800' ), 'Cards have add to cart and the old price' );
 t( '<p>x</p>' === nss_home_seo_buffer( '<p>x</p>' ), 'Old homepage corrections do not run on the new layout' );
+
+/* ---------- photos on white ---------- */
+/* A black ring on grey: grey must go outside and inside the ring. */
+function test_photo( $ground, $noise = false ) {
+    $im = imagecreatetruecolor( 300, 300 );
+    imagefill( $im, 0, 0, $ground );
+    imagefilledrectangle( $im, 60, 100, 239, 199, 0x101010 );
+    imagefilledrectangle( $im, 120, 130, 179, 169, $ground );
+    if ( $noise ) for ( $i = 0; $i < 300; $i++ ) imageline( $im, $i, 0, $i, 299, $i * 0x000101 );
+    return $im;
+}
+$o = nss_white_convert( test_photo( 0xBEBDC0 ) );
+$m = intdiv( imagesx( $o ), 2 );
+t( 0xFFFFFF === imagecolorat( $o, 2, 2 ) && 0xFFFFFF === imagecolorat( $o, $m, $m ) && 0x101010 === imagecolorat( $o, $m - 70, $m ), 'Grey turns white around and inside the product, the product keeps its colour' );
+t( imagesx( $o ) === imagesy( $o ) && abs( imagesx( $o ) - 204 ) < 3, 'Product is centred in a square' );
+t( null === nss_white_convert( test_photo( 0x2040A0 ) ) && null === nss_white_convert( test_photo( 0xBEBDC0, true ) ), 'Photos without a flat grey or white background are left alone' );
+$src = tempnam( sys_get_temp_dir(), 'nss' );
+imagepng( test_photo( 0xA7A6A7 ), $src );
+$GLOBALS['files'][9932] = $src;
+nss_home_flush();
+ob_start(); nss_home_render(); $html = ob_get_clean();
+t( preg_match( '~<img src="https://example.test/uploads/nss-white/9932-[^"]+" width="\d+"~', $html ) && false !== strpos( $html, '/img/5.jpg' ), 'Homepage uses the white copy, or the original when there is none' );
+unlink( $src ); array_map( 'unlink', glob( $GLOBALS['updir'] . '/nss-white/*' ) ); rmdir( $GLOBALS['updir'] . '/nss-white' ); rmdir( $GLOBALS['updir'] );
 
 /* An empty shop must not break the page. */
 $GLOBALS['products'] = array(); $GLOBALS['terms'] = array(); nss_home_flush();

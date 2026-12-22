@@ -1,5 +1,5 @@
 /* Homepage (inc/home-page.php). Tokens come from style.css. */
-.nss-home { --ground: #bebdc0; color: var(--nss-text); font-size: 16px; line-height: 1.55; background: #fff; }
+.nss-home { color: var(--nss-text); font-size: 16px; line-height: 1.55; background: #fff; }
 .nss-home *, .nss-home *::before { box-sizing: border-box; }
 .nss-home h1, .nss-home h2, .nss-home h3 { margin: 0; color: var(--nss-ink); font-weight: 600; text-wrap: balance; }
 .nss-home h1 { font-size: clamp(2.25rem, 4.3vw, 3.5rem); line-height: 1.05; letter-spacing: -.03em; }
@@ -50,9 +50,9 @@
 .nss-hero__proof strong { color: var(--nss-ink); }
 
 .nss-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.nss-home .nss-tile { position: relative; display: flex; flex-direction: column; padding: 0 16px 16px; border-radius: 12px; overflow: hidden; background: var(--ground); color: var(--nss-ink); }
+.nss-home .nss-tile { position: relative; display: flex; flex-direction: column; padding: 0 16px 16px; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: inset 0 0 0 1px var(--nss-line); color: var(--nss-ink); }
 .nss-tile img { display: block; width: calc(100% + 32px); max-width: none; height: auto; aspect-ratio: 1; margin: 0 -16px; object-fit: cover; transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
-.nss-tile.is-blend img { mix-blend-mode: multiply; }
+.nss-tile img { mix-blend-mode: multiply; }
 .nss-tile__name { position: relative; font-size: 1.0625rem; font-weight: 600; line-height: 1.25; }
 .nss-tile__price { position: relative; font-size: 15px; }
 .nss-tile::after { content: ""; position: absolute; inset: 0; border: 3px solid var(--nss-red); border-radius: inherit; opacity: 0; transition: opacity .15s; }
@@ -76,11 +76,11 @@
 .nss-hcard .added_to_cart { position: relative; z-index: 2; padding-top: 10px; text-align: center; font-weight: 600; color: var(--nss-ok); }
 
 /* MacBook models */
-.nss-mac { background: #ececee; }
+.nss-mac { background: #f5f5f6; }
 .nss-mac__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: center; }
 .nss-mac p { margin: 14px 0 10px; max-width: 44ch; }
 .nss-models { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
-.nss-models a { display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 8px; background: #fff; font-size: 1.0625rem; font-weight: 500; font-variant-numeric: tabular-nums; transition: background .15s, color .15s; }
+.nss-models a { display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px var(--nss-line); font-size: 1.0625rem; font-weight: 500; font-variant-numeric: tabular-nums; transition: background .15s, color .15s; }
 .nss-home .nss-models a:hover { background: var(--nss-ink); color: #fff; }
 
 /* Repair rate board */
@@ -103,7 +103,7 @@
 .nss-home .nss-board__brands a:hover { text-decoration-color: #fff; }
 
 /* Model number */
-.nss-find { background: #ececee; }
+.nss-find { background: #f5f5f6; }
 .nss-ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 40px; }
 .nss-ways p { margin-top: 8px; }
 .nss-ways code { padding: 2px 7px; border-radius: 4px; background: #fff; color: var(--nss-ink); font-size: .9375em; }

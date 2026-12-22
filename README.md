@@ -23,7 +23,7 @@ Miniture child theme for https://www.nsslaptopparts.in/.
 
 ## Homepage
 
-`inc/home-page.php`, `templates/home.php` and `css/home.css` replace the Elementor homepage at render time. Products, prices, repair rates, service centres and FAQs are read live and cached for 1 hour (cleared when a product, its stock or a category changes). Title, description and schema stay in `inc/home-seo.php`. Add `?nss_classic=1` to see the old layout.
+`inc/home-page.php`, `templates/home.php` and `css/home.css` replace the Elementor homepage at render time. Products, prices, repair rates, service centres and FAQs are read live and cached for 1 hour (cleared when a product, its stock or a category changes). Title, description and schema stay in `inc/home-seo.php`. `inc/white-photos.php` makes copies of the grey-background product photos on white (`uploads/nss-white/`, needs PHP GD); the originals are not changed. Add `?nss_classic=1` to see the old layout.
 
 ## Category, repair and city pages
 
