@@ -556,8 +556,8 @@ function nss_keyword_content_section() {
     if ( ! $c ) return;
     echo '<div class="nss-page-content">';
     if ( 'service' === $c['type'] )      nss_render_service_content( $c );
-    elseif ( 'refurb' === $c['type'] )   nss_render_refurb_content( $c );
-    else                                 nss_render_parts_content( $c );
+    elseif ( 'refurb' === $c['type'] )   { nss_ps_render( $c ); nss_render_refurb_content( $c ); }
+    else                                 { nss_ps_render( $c ); nss_render_parts_content( $c ); }
     nss_render_why_nss();
     nss_render_faq( $c );
     nss_render_final_cta( $c );
