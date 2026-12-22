@@ -6,6 +6,7 @@
 .nss-home h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1.12; letter-spacing: -.022em; }
 .nss-home h3 { font-size: 1.125rem; line-height: 1.35; }
 .nss-home p { margin: 0; }
+.nss-nb { white-space: nowrap; }
 .nss-home ul { margin: 0; padding: 0; list-style: none; }
 .nss-home li { margin: 0; }
 .nss-home a { color: var(--nss-ink); text-decoration: none; }
@@ -124,7 +125,7 @@
 .nss-voices__score strong { font-size: 3.5rem; font-weight: 600; line-height: 1; letter-spacing: -.03em; color: var(--nss-ink); }
 .nss-voices__score .nss-ic { width: 32px; height: 32px; }
 .nss-voices figure { margin: 0; }
-.nss-home .nss-voices blockquote { margin: 0; padding: 0 !important; border: 0; background: none; font-size: 1.0625rem; font-weight: 400; font-style: normal; line-height: 1.55; color: var(--nss-ink); overflow: visible; }
+.nss-home .nss-voices blockquote { margin: 0; padding: 0 !important; border: 0 !important; background: none; font-size: 1.0625rem; font-weight: 400; font-style: normal; line-height: 1.55; color: var(--nss-ink); overflow: visible; }
 .nss-home .nss-voices blockquote::before, .nss-home .nss-voices blockquote::after { content: none; }
 .nss-voices figcaption { margin-top: 14px; font-size: 15px; font-weight: 600; color: var(--nss-text); }
 
@@ -169,7 +170,7 @@
     .nss-models { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .nss-ways, .nss-voices__grid { grid-template-columns: 1fr; }
     .nss-clist { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
-    .nss-clist p { font-size: 15px; }
+    .nss-clist p { font-size: 14px; text-wrap: balance; }
     .nss-ways { gap: 24px; }
     .nss-voices__grid { gap: 28px; }
     .nss-clist li { padding: 16px 0 8px; }
