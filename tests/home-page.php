@@ -13,6 +13,7 @@ class WC_Product {
     public $d;
     function __construct( $d ) { $this->d = $d + array( 'image' => $d['id'], 'stock' => true, 'sales' => 0, 'regular' => $d['price'] ); }
     function get_id() { return $this->d['id']; }
+    function get_slug() { return strtolower( str_replace( ' ', '-', $this->d['name'] ) ); }
     function get_name() { return $this->d['name']; }
     function get_price() { return (string) $this->d['price']; }
     function get_regular_price() { return (string) $this->d['regular']; }
@@ -58,7 +59,7 @@ function esc_html( $t ) { return htmlspecialchars( $t, ENT_QUOTES, 'UTF-8', fals
 function esc_attr( $t ) { return esc_html( $t ); }
 function add_query_arg( $k, $v, $u ) { return $u . '?' . $k . '=' . $v; }
 
-foreach ( array( 'helpers', 'schema', 'product-page', 'repair-cost', 'category-pages', 'category-copy', 'repair-types', 'service-centres', 'product-data', 'merchant-feed', 'home-seo', 'white-photos', 'home-page' ) as $f ) require dirname( __DIR__ ) . "/inc/$f.php";
+foreach ( array( 'helpers', 'schema', 'product-page', 'repair-cost', 'category-pages', 'category-copy', 'repair-types', 'service-centres', 'product-data', 'merchant-feed', 'home-seo', 'white-photos', 'home-page', 'part-search' ) as $f ) require dirname( __DIR__ ) . "/inc/$f.php";
 
 $fail = 0;
 function t( $ok, $label ) { global $fail; if ( ! $ok ) $fail++; echo ( $ok ? 'PASS: ' : 'FAIL: ' ) . $label . "\n"; }
@@ -140,6 +141,57 @@ nss_home_flush();
 ob_start(); nss_home_render(); $html = ob_get_clean();
 t( preg_match( '~<img src="https://example.test/uploads/nss-white/9932-[^"]+" width="\d+"~', $html ) && false !== strpos( $html, '/img/5.jpg' ), 'Homepage uses the white copy, or the original when there is none' );
 unlink( $src ); array_map( 'unlink', glob( $GLOBALS['updir'] . '/nss-white/*' ) ); rmdir( $GLOBALS['updir'] . '/nss-white' ); rmdir( $GLOBALS['updir'] );
+
+/* ---------- part finder and search results ---------- */
+/* Matches every word in the name, like the shop search. */
+class WP_Query {
+    public $posts = array(); public $found_posts = 0; public $v;
+    function __construct( $v = array() ) {
+        $this->v = $v;
+        foreach ( $GLOBALS['products'] as $p ) {
+            $ok = true;
+            foreach ( explode( ' ', $v['s'] ?? '' ) as $w ) if ( false === stripos( $p->get_name(), $w ) ) $ok = false;
+            if ( $ok && isset( $v['tax_query'] ) && ! array_intersect( end( $v['tax_query'] )['terms'], $p->d['cats'] ) ) $ok = false;
+            if ( $ok ) $this->posts[] = isset( $v['fields'] ) ? $p->get_id() : (object) array( 'ID' => $p->get_id() );
+        }
+        $this->found_posts = count( $this->posts );
+    }
+    function get( $k ) { return $this->v[ $k ] ?? ''; }
+    function set( $k, $x ) { $this->v[ $k ] = $x; }
+    function is_main_query() { return true; }
+    function is_search() { return true; }
+}
+function wp_list_pluck( $l, $k ) { return array_column( $l, $k ); }
+function get_search_query( $e = true ) { return $GLOBALS['wp_query']->v['s']; }
+function run_search( $q, $part = '' ) {
+    $_GET = array( 'nss_part' => $part );
+    $v = new WP_Query( array( 's' => $q, 'post_type' => 'product' ) );
+    nss_search_query( $v );
+    $GLOBALS['wp_query'] = new WP_Query( array_filter( $v->v ) );
+    ob_start(); nss_search_render(); $h = ob_get_clean();
+    $_GET = array();
+    return $h;
+}
+t( 1 === preg_match( '/<select id="nss-finder-part" name="nss_part">/', $html ) && false !== strpos( $html, 'data-one="a battery"' ), 'The finder sends the chosen part' );
+$h = run_search( 'HP' );
+t( false !== strpos( $h, 'Results for “HP”' ) && strpos( $h, '/product/9932/' ) < strpos( $h, 'Repair prices' ) && strpos( $h, 'Repair prices' ) < strpos( $h, '/product/12/' ), 'Parts come before repair listings' );
+$h = run_search( 'HP', 'laptop-batteries' );
+t( false !== strpos( $h, 'Batteries for “HP”' ) && false !== strpos( $h, '/product/9932/' ) && false === strpos( $h, '/product/12/' ) && false === strpos( $h, '/product/8/' ), 'A chosen part limits the results' );
+t( false === strpos( $h, 'add-to-cart=3"' ) && false !== strpos( $h, '/product/3/' ), 'A sold-out product has no add to cart' );
+t( false !== strpos( $h, rawurlencode( 'I need a battery for HP.' ) ), 'WhatsApp message names the part and the model' );
+$h = run_search( 'zzxx999', 'laptop-batteries' );
+t( false !== strpos( $h, 'No batteries listed for “zzxx999”' ) && false !== strpos( $h, 'wa.me' ) && false !== strpos( $h, '/laptop-batteries/' ), 'No match offers WhatsApp and the category' );
+$h = run_search( 'A1466-du3047tx' );
+t( false !== strpos( $h, 'these are for A1466' ) && false !== strpos( $h, '/product/10/' ), 'A full model code falls back to the model' );
+t( '' === nss_search_shorter( 'Dell Latitude 7490' ) && 'HP Pavilion 15' === nss_search_shorter( 'HP Pavilion 15-p001tx' ), 'Only the variant code is dropped' );
+t( false === strpos( run_search( '"><script>x' ), '"><script>x' ), 'Search text is escaped' );
+$_GET = array( 'nss_part' => 'laptop-screens' ); $one = nss_search_redirect( true ); $_GET = array( 'nss_part' => '' );
+t( false === $one && true === nss_search_redirect( true ), 'A part number still opens its product' );
+$_GET = array();
+$flat = test_photo( 0xA7A6A7 );
+imagefilledrectangle( $flat, 60, 100, 239, 199, 0xB0AFB0 );
+imagefilledrectangle( $flat, 120, 130, 179, 169, 0x101010 );
+t( null === nss_white_convert( $flat ), 'A product the colour of its background is left alone' );
 
 /* An empty shop must not break the page. */
 $GLOBALS['products'] = array(); $GLOBALS['terms'] = array(); nss_home_flush();

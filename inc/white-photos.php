@@ -15,7 +15,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'NSS_WHITE_VERSION', 1 );
+define( 'NSS_WHITE_VERSION', 2 );
 define( 'NSS_WHITE_MAX_SIDE', 700 );
 /* Kept low so that silver laptops do not lose their edges. */
 define( 'NSS_WHITE_TOLERANCE', 6 );
@@ -92,6 +92,30 @@ function nss_white_mask( $px, $w, $h, $g ) {
     return $mask;
 }
 
+/* A silver laptop almost the colour of the grey behind it has no edge to cut
+   along. True when more than 15% of the outline is that faint. */
+function nss_white_is_faint( $px, $mask, $w, $h, $g ) {
+    if ( min( $g ) > 249 ) return false;
+    $edge  = 0;
+    $faint = 0;
+    for ( $y = 3; $y < $h - 3; $y++ ) {
+        for ( $x = 3; $x < $w - 3; $x++ ) {
+            $i = $y * $w + $x;
+            if ( $mask[ $i ] || ! ( $mask[ $i - 1 ] || $mask[ $i + 1 ] || $mask[ $i - $w ] || $mask[ $i + $w ] ) ) continue;
+            $edge++;
+            $far = 0;
+            for ( $b = -3; $b <= 3 && $far < 16; $b++ ) {
+                for ( $a = -3; $a <= 3; $a++ ) {
+                    $j = $i + $b * $w + $a;
+                    if ( ! $mask[ $j ] ) $far = max( $far, nss_white_diff( $px[ $j ], $g ) );
+                }
+            }
+            if ( $far < 16 ) $faint++;
+        }
+    }
+    return $edge > 0 && $faint > .15 * $edge;
+}
+
 /* Returns a new square image on white, or null when the photo does not qualify. */
 function nss_white_convert( $im ) {
     $w = imagesx( $im );
@@ -114,6 +138,8 @@ function nss_white_convert( $im ) {
     $g = nss_white_ground( $px, $w, $h );
     if ( ! $g ) return null;
     $mask = nss_white_mask( $px, $w, $h, $g );
+
+    if ( nss_white_is_faint( $px, $mask, $w, $h, $g ) ) return null;
 
     $x0 = $w; $x1 = -1; $y0 = $h; $y1 = -1; $count = 0;
     foreach ( $mask as $i => $m ) {
@@ -171,12 +197,15 @@ function nss_white_photo( $attachment_id ) {
     $name = (int) $attachment_id . '-' . NSS_WHITE_VERSION . '-' . filemtime( $src ) . '.jpg';
     $dir  = $up['basedir'] . '/nss-white';
     $file = $dir . '/' . $name;
+    if ( file_exists( $file . '.none' ) ) return null;
     if ( ! file_exists( $file ) ) {
         $size = @getimagesize( $src );
         if ( ! $size || $size[0] * $size[1] > 6000000 || ! wp_mkdir_p( $dir ) ) return null;
         $im  = @imagecreatefromstring( (string) file_get_contents( $src ) );
         $out = $im ? nss_white_convert( $im ) : null;
-        if ( ! $out || ! imagejpeg( $out, $file . '.tmp', 90 ) || ! @rename( $file . '.tmp', $file ) ) return null;
+        /* Remember a photo that does not qualify. */
+        if ( ! $out ) { @touch( $file . '.none' ); return null; }
+        if ( ! imagejpeg( $out, $file . '.tmp', 90 ) || ! @rename( $file . '.tmp', $file ) ) return null;
     }
     $size = @getimagesize( $file );
     return $size ? array( $up['baseurl'] . '/nss-white/' . $name, $size[0] ) : null;

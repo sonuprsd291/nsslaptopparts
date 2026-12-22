@@ -137,6 +137,19 @@
 .nss-home .nss-faq-item p { margin-bottom: 20px; }
 .nss-home .nss-faq-item p a { color: var(--nss-red-dark); text-decoration: underline; }
 
+/* Search results (inc/part-search.php) */
+.nss-results__head { padding-top: 48px; padding-bottom: 40px; }
+.nss-results__head h1 { font-size: clamp(1.75rem, 3vw, 2.5rem); overflow-wrap: anywhere; }
+.nss-results__head p { max-width: 62ch; }
+.nss-results__head h1 + p { margin-top: 12px; }
+.nss-results .nss-finder { max-width: 720px; margin-bottom: 12px; }
+.nss-results__items, .nss-results__repairs { padding-bottom: 72px; }
+.nss-results .nss-hgrid li:nth-child(n) { display: flex; }
+.nss-results__repairs ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; margin-top: 20px; }
+.nss-results__repairs a { display: flex; justify-content: space-between; gap: 20px; padding: 13px 0; border-top: 1px solid var(--nss-line); }
+.nss-results__repairs a:hover span { text-decoration: underline; text-underline-offset: 4px; }
+.nss-results__repairs b { font-weight: 600; white-space: nowrap; }
+
 @media (hover: hover) {
     .nss-tile:hover::after { opacity: 1; }
     .nss-tile:hover img, .nss-hcard:hover .nss-hcard__media img { transform: scale(1.03); }
@@ -168,7 +181,7 @@
     .nss-board__cta .nss-btn { flex: 1 1 100%; }
     .nss-board__photo { height: 220px; }
     .nss-models { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .nss-ways, .nss-voices__grid { grid-template-columns: 1fr; }
+    .nss-ways, .nss-voices__grid, .nss-results__repairs ul { grid-template-columns: 1fr; }
     .nss-clist { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
     .nss-clist p { font-size: 14px; text-wrap: balance; }
     .nss-ways { gap: 24px; }

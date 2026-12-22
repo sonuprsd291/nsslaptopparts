@@ -34,7 +34,7 @@ function nss_home_template( $template ) {
 
 add_action( 'wp_enqueue_scripts', 'nss_home_assets', 25 );
 function nss_home_assets() {
-    if ( ! nss_home_is_new() ) return;
+    if ( ! nss_home_is_new() && ! nss_search_is_new() ) return;
     wp_enqueue_style( 'nss-home', get_stylesheet_directory_uri() . '/css/home.css', array( 'nss-child-style' ), wp_get_theme()->get( 'Version' ) );
 }
 
@@ -142,19 +142,30 @@ function nss_home_build_data() {
     }
     $rates = array();
     foreach ( nss_rt_overview() as $r ) $rates[] = array( 'name' => $r['name'], 'from' => $r['from'], 'url' => $r['url'] );
-    $popular = nss_home_part_ids();
-    $refurb  = nss_home_refurb_ids();
-    $images  = array_column( $parts, 'image' );
-    foreach ( array_merge( $popular, $refurb ) as $id ) $images[] = (int) wc_get_product( $id )->get_image_id();
     /* Photos on white (inc/white-photos.php). Making one takes a moment, so a
        page view makes them for 4 seconds at most and the next one goes on. */
     $white = array();
     $ready = true;
     $start = microtime( true );
-    foreach ( array_unique( array_filter( $images ) ) as $image ) {
-        if ( microtime( true ) - $start > 4 ) { $ready = false; break; }
+    $make  = function ( $image ) use ( &$white, &$ready, $start ) {
+        if ( ! $image || array_key_exists( $image, $white ) ) return;
+        if ( microtime( true ) - $start > 4 ) { $ready = false; return; }
         $white[ $image ] = nss_white_photo( $image );
-    }
+    };
+    /* A product whose photo cannot be put on white gives its place to the next. */
+    $keep = function ( $ids, $n ) use ( &$white, $make ) {
+        $good = array();
+        foreach ( $ids as $id ) {
+            if ( count( $good ) === $n ) break;
+            $image = (int) wc_get_product( $id )->get_image_id();
+            $make( $image );
+            if ( ! array_key_exists( $image, $white ) || $white[ $image ] ) $good[] = $id;
+        }
+        return array_slice( array_merge( $good, array_diff( $ids, $good ) ), 0, $n );
+    };
+    foreach ( $parts as $x ) $make( $x['image'] );
+    $popular = $keep( nss_home_part_ids( 16 ), 8 );
+    $refurb  = $keep( nss_home_refurb_ids( 8 ), 4 );
     return array(
         'parts'   => $parts,
         'popular' => $popular,
@@ -197,10 +208,20 @@ function nss_home_reviews() {
 /* =====================================================
    RENDER
    ===================================================== */
+/* The white copy of a photo, or the original. New copies are made for 3 seconds
+   per page view at most. */
 function nss_home_photo( $image, $attr ) {
+    static $spent = 0;
     $d = nss_home_data();
-    if ( empty( $d['white'][ $image ] ) ) return wp_get_attachment_image( $image, 'woocommerce_thumbnail', false, $attr );
-    list( $url, $side ) = $d['white'][ $image ];
+    if ( array_key_exists( $image, $d['white'] ) ) {
+        $white = $d['white'][ $image ];
+    } else {
+        $start = microtime( true );
+        $white = $image && $spent < 3 ? nss_white_photo( $image ) : null;
+        $spent += microtime( true ) - $start;
+    }
+    if ( ! $white ) return (string) wp_get_attachment_image( $image, 'woocommerce_thumbnail', false, $attr );
+    list( $url, $side ) = $white;
     unset( $attr['sizes'] );
     $html = '<img src="' . esc_url( $url ) . '" width="' . (int) $side . '" height="' . (int) $side . '"';
     foreach ( $attr as $k => $v ) $html .= ' ' . $k . '="' . esc_attr( $v ) . '"';
@@ -216,8 +237,8 @@ function nss_home_card( $p, $base_url ) {
                 <li class="nss-hcard">
                     <div class="nss-hcard__media"><?php echo nss_home_photo( (int) $p->get_image_id(), array( 'loading' => 'lazy', 'alt' => $name, 'sizes' => '(max-width: 767px) 46vw, 300px' ) ); ?></div>
                     <h3 class="nss-hcard__title"><a href="<?php echo esc_url( get_permalink( $id ) ); ?>"><?php echo esc_html( $name ); ?></a></h3>
-                    <p class="nss-hcard__price"><strong><?php echo nss_pp_money( $price ); ?></strong><?php if ( $regular > $price ) : ?> <s><?php echo nss_pp_money( $regular ); ?></s><?php endif; ?></p>
-                    <?php if ( $p->is_type( 'simple' ) ) : ?>
+                    <p class="nss-hcard__price"><strong><?php echo $price > 0 ? nss_pp_money( $price ) : 'Ask for the price'; ?></strong><?php if ( $regular > $price ) : ?> <s><?php echo nss_pp_money( $regular ); ?></s><?php endif; ?></p>
+                    <?php if ( $p->is_type( 'simple' ) && nss_home_sellable( $p ) ) : ?>
                     <a href="<?php echo esc_url( add_query_arg( 'add-to-cart', $id, $base_url ) ); ?>" data-quantity="1" data-product_id="<?php echo (int) $id; ?>" class="nss-hcard__btn add_to_cart_button ajax_add_to_cart" rel="nofollow" aria-label="Add <?php echo esc_attr( $name ); ?> to cart">Add to cart</a>
                     <?php else : ?>
                     <a href="<?php echo esc_url( get_permalink( $id ) ); ?>" class="nss-hcard__btn">View details</a>
@@ -234,29 +255,27 @@ function nss_home_cards( $ids ) {
     echo '</ul>';
 }
 
-function nss_home_hero( $parts, $f ) {
-    $msg = 'Hi NSS, I need a laptop part. My laptop model is: ';
+/* Part finder, also shown on the search results page (inc/part-search.php). */
+function nss_home_finder( $slug = '', $q = '' ) {
+    $parts = nss_search_parts();
+    $need  = '' !== $slug ? $parts[ $slug ]['one'] : 'a laptop part';
+    $msg   = 'Hi NSS, I need ' . $need . ( '' !== $q ? ' for ' . $q . '. Which one fits, and what is the price?' : '. My laptop model is: ' );
     ?>
-        <section class="nss-hero">
-            <div class="nss-wrap nss-hero__grid">
-                <div class="nss-hero__copy">
-                    <h1>Buy laptop parts online in India</h1>
-                    <p class="nss-hero__lead">Screens, batteries, keyboards, chargers and motherboards for HP, Dell, Lenovo, Asus, Acer, MacBook and Surface. Send us your model and a technician confirms the right part before you pay.</p>
                     <form class="nss-finder" id="nss-finder" role="search" aria-label="Find a laptop part" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>">
                         <input type="hidden" name="post_type" value="product">
                         <div class="nss-finder__fields">
                             <p>
                                 <label for="nss-finder-part">Part</label>
-                                <select id="nss-finder-part">
+                                <select id="nss-finder-part" name="nss_part">
                                     <option value="">Any part</option>
-                                    <?php foreach ( $parts as $x ) : ?>
-                                    <option value="<?php echo esc_attr( $x['label'] ); ?>" data-url="<?php echo esc_url( nss_rt_term_url( $x['slug'] ) ); ?>"><?php echo esc_html( $x['label'] ); ?></option>
+                                    <?php foreach ( $parts as $k => $x ) : $url = nss_rt_term_url( $k ); if ( '' === $url ) continue; ?>
+                                    <option value="<?php echo esc_attr( $k ); ?>" data-one="<?php echo esc_attr( $x['one'] ); ?>" data-url="<?php echo esc_url( $url ); ?>"<?php if ( $k === $slug ) echo ' selected'; ?>><?php echo esc_html( $x['label'] ); ?></option>
                                     <?php endforeach; ?>
                                 </select>
                             </p>
                             <p>
                                 <label for="nss-finder-model">Laptop model or part number</label>
-                                <input type="text" id="nss-finder-model" name="s" autocomplete="off" placeholder="HP 15s, A1466, SR03XL">
+                                <input type="text" id="nss-finder-model" name="s" value="<?php echo esc_attr( $q ); ?>" autocomplete="off" placeholder="HP 15s, A1466, SR03XL">
                             </p>
                         </div>
                         <div class="nss-finder__go">
@@ -264,6 +283,38 @@ function nss_home_hero( $parts, $f ) {
                             <button type="submit" class="nss-btn nss-btn--ink"><?php echo nss_pp_icon( 'search' ); ?> Search parts</button>
                         </div>
                     </form>
+    <script>
+    (function () {
+        var form = document.getElementById('nss-finder');
+        var part = document.getElementById('nss-finder-part'), model = document.getElementById('nss-finder-model'), wa = document.getElementById('nss-finder-wa');
+        var base = wa.href.split('?')[0];
+        function chosen(k) { return part.options[part.selectedIndex].getAttribute(k); }
+        function sync() {
+            var m = model.value.trim();
+            wa.href = base + '?text=' + encodeURIComponent('Hi NSS, I need ' + (chosen('data-one') || 'a laptop part') + (m ? ' for ' + m + '. Which one fits, and what is the price?' : '. My laptop model is: '));
+        }
+        part.addEventListener('change', sync);
+        model.addEventListener('input', sync);
+        window.addEventListener('pageshow', sync);
+        form.addEventListener('submit', function (e) {
+            if (model.value.trim()) return;
+            e.preventDefault();
+            var url = chosen('data-url');
+            if (url) location.href = url; else model.focus();
+        });
+    })();
+    </script>
+    <?php
+}
+
+function nss_home_hero( $parts, $f ) {
+    ?>
+        <section class="nss-hero">
+            <div class="nss-wrap nss-hero__grid">
+                <div class="nss-hero__copy">
+                    <h1>Buy laptop parts online in India</h1>
+                    <p class="nss-hero__lead">Screens, batteries, keyboards, chargers and motherboards for HP, Dell, Lenovo, Asus, Acer, MacBook and Surface. Send us your model and a technician confirms the right part before you pay.</p>
+                    <?php nss_home_finder(); ?>
                     <p class="nss-hero__proof"><?php echo nss_pp_icon( 'star' ); ?> <strong><?php echo esc_html( $f['rating'] ); ?></strong> on Google from <?php echo esc_html( $f['reviews'] ); ?> reviews. <?php echo esc_html( $f['customers'] ); ?> customers since <?php echo (int) $f['since']; ?>.</p>
                 </div>
                 <nav class="nss-tiles" aria-label="Laptop parts by type">
@@ -440,26 +491,5 @@ function nss_home_render() {
             </div>
         </section>
     </div>
-    <script>
-    (function () {
-        var form = document.getElementById('nss-finder');
-        if (!form) return;
-        var part = document.getElementById('nss-finder-part'), model = document.getElementById('nss-finder-model'), wa = document.getElementById('nss-finder-wa');
-        var base = wa.href.split('?')[0];
-        function sync() {
-            var p = part.value ? part.value.toLowerCase() : 'a laptop part', m = model.value.trim();
-            wa.href = base + '?text=' + encodeURIComponent('Hi NSS, I need ' + p + (m ? ' for ' + m + '. Which one fits, and what is the price?' : '. My laptop model is: '));
-        }
-        part.addEventListener('change', sync);
-        model.addEventListener('input', sync);
-        window.addEventListener('pageshow', sync);
-        form.addEventListener('submit', function (e) {
-            if (model.value.trim()) return;
-            e.preventDefault();
-            var url = part.options[part.selectedIndex].getAttribute('data-url');
-            if (url) location.href = url; else model.focus();
-        });
-    })();
-    </script>
     <?php
 }
