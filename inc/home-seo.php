@@ -2,8 +2,9 @@
 /**
  * Homepage SEO.
  *
- * The homepage is built in Elementor, so its layout stays as it is. This file
- * corrects what search engines read from it:
+ * Meta description, structured data and FAQs for the homepage. The layout is in
+ * inc/home-page.php. The corrections below (H1, banner titles, content block)
+ * apply only to the old Elementor homepage, shown with ?nss_classic=1:
  *  - H1 that names the main search ("laptop parts online in India")
  *  - demo banner titles and image alt text (file names, empty alts)
  *  - meta description and structured data (no blog-article schema on a shop
@@ -234,6 +235,7 @@ function nss_home_fix_alts( $html ) {
 add_action( 'template_redirect', 'nss_home_seo_prerender', 98 );
 function nss_home_seo_prerender() {
     if ( ! is_front_page() || is_admin() ) return;
+    if ( function_exists( 'nss_home_is_new' ) && nss_home_is_new() ) return; /* inc/home-page.php has this content */
     try {
         $GLOBALS['nss_home_seo_block'] = nss_home_seo_html();
     } catch ( Throwable $e ) {
@@ -243,6 +245,7 @@ function nss_home_seo_prerender() {
 
 function nss_home_seo_buffer( $html ) {
     if ( ! is_string( $html ) || '' === $html || ! is_front_page() ) return $html;
+    if ( function_exists( 'nss_home_is_new' ) && nss_home_is_new() ) return $html;
 
     /* H1: the main search, not an unverifiable superlative.
        No /u flag: one invalid UTF-8 byte anywhere would make preg fail. */

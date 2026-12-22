@@ -42,6 +42,7 @@ require_once get_stylesheet_directory() . '/inc/company-pages.php';
 require_once get_stylesheet_directory() . '/inc/cart-checkout.php';
 require_once get_stylesheet_directory() . '/inc/seo-fixes.php';
 require_once get_stylesheet_directory() . '/inc/home-seo.php';
+require_once get_stylesheet_directory() . '/inc/home-page.php';
 require_once get_stylesheet_directory() . '/inc/product-data.php';
 require_once get_stylesheet_directory() . '/inc/product-specs.php';
 require_once get_stylesheet_directory() . '/inc/merchant-feed.php';
