@@ -1,0 +1,219 @@
+<?php
+/**
+ * Product page details for spare parts, accessories and laptops.
+ *
+ *  - A specification table for each product (also sent as schema
+ *    additionalProperty). Values come from the product's own listing; anything
+ *    that varies by unit is left out rather than guessed.
+ *  - Signs the part has failed, and a link to the matching repair service.
+ *  - A readable product heading, the same title Google Shopping shows.
+ *
+ * @package nss-laptop-parts
+ */
+
+if ( ! defined( 'ABSPATH' ) ) exit;
+
+/* "Label: value | Label: value" per product ID. */
+function nss_ps_data() {
+    return array(
+        8456  => 'Part: Internal speaker set, left and right | Fits: ASUS ROG G531GT | Connection: Plugs into the motherboard socket',
+        8468  => 'Part: DC power jack (charging port) | Fits: Model specific, send your laptop model number | Fitting: Soldering needed',
+        8473  => 'Brand: Seagate | Model number: ST1000LM035 | Capacity: 1 TB | Size: 2.5 inch | Interface: SATA 6 Gb/s | Speed: 5400 RPM',
+        8478  => 'Part: Laptop battery | Fits: Acer Nitro 16 (AN16-41, AN16-51) | Replaces: AP21D8M, KT.0040G.015 | Cell type: Lithium-ion',
+        8489  => 'Part: DC power jack with cable | Fits: HP 15-da series, 15-db, 15-dw | Fitting: Plug-in cable, no soldering',
+        8494  => 'Part: Touchpad (trackpad) | Fits: HP 14s-cf0055TU',
+        8502  => 'Part: Motherboard | Fits: Acer Aspire ES1-131 | Processor: Intel Celeron, on board | Graphics: On board',
+        9540  => 'Part: Retina display | Fits: MacBook Air 13 inch A2337 (M1, 2020) | Size: 13 inch | Resolution: 2560 x 1600',
+        9546  => 'Part: Full display assembly with lid | Fits: MacBook Air 13 inch A1369 (Mid 2011) | Size: 13 inch',
+        9553  => 'Part: Battery | Fits: MacBook Air 11 inch A1465 (Mid 2012 to Early 2015) | Cell type: Lithium-polymer',
+        9556  => 'Part: Battery | Fits: MacBook Air 11 inch A1465 (Early 2014, Core i7) | Cell type: Lithium-polymer',
+        9559  => 'Part: Battery | Battery model: A1417 | Fits: MacBook Pro 15 inch Retina (Mid 2012 to Early 2013) | Cell type: Lithium-polymer',
+        9562  => 'Part: Battery | Battery model: A1494 | Fits: MacBook Pro 15 inch Retina ME293, ME294 (Late 2013 to Mid 2014) | Cell type: Lithium-polymer',
+        9565  => 'Part: Power adapter | Connector: MagSafe L-tip | Fits: MacBook and MacBook Pro A1278, A1181, A1150, A1151, A1172, A1184, A1185 | Output: 45W or 60W, depending on your model',
+        9568  => 'Part: Hinge set | Fits: MacBook Air 13 inch A1369 (Mid 2011) | Material: Metal alloy',
+        9571  => 'Part: Keyboard | Fits: MacBook Air 13 inch A1369 (Mid 2011) | Layout: US English',
+        9574  => 'Part: Keyboard | Fits: MacBook Air 11 inch A1465 (Early 2015) | Layout: US English | Key type: Scissor switch',
+        9577  => 'Part: Keyboard | Fits: MacBook Pro 13 inch A1502 (Early 2015) | Layout: US English | Key type: Scissor switch',
+        9580  => 'Part: Keyboard | Fits: MacBook Pro 13 inch A1706 with Touch Bar (2017) | Layout: US English | Key type: Butterfly, 2nd generation',
+        9583  => 'Part: Logic board | Fits: MacBook Pro A1151 | Processor: Intel Core Duo 2.16 GHz, on board',
+        9588  => 'Part: LED display | Fits: MacBook Pro 13 inch A1278 (2008 to 2012) | Size: 13.3 inch | Resolution: 1280 x 800',
+        9591  => 'Part: Full display assembly with lid, hinges and Wi-Fi antenna | Fits: MacBook Pro 15 inch A1398 (2012 to 2015) | Size: 15.4 inch | Resolution: 2880 x 1800 | Panel: IPS, LED backlight',
+        9595  => 'Part: Full display assembly with lid, camera, hinges and Wi-Fi antenna | Fits: MacBook Air 13 inch A1466 (Mid 2013 to 2017) | Size: 13 inch | Resolution: 1440 x 900',
+        9599  => 'Part: Battery | Fits: MacBook Air 13 inch A1369 (Mid 2010 and Mid 2011) | Voltage: 7.3 V | Capacity: 50 Wh | Cell type: Lithium-polymer',
+        9600  => 'Part: Battery | Fits: MacBook Pro 16 inch A2141 (2019 to 2020) | Capacity: 8790 mAh, 99.8 Wh | Cell type: Lithium-polymer',
+        9601  => 'Part: Keyboard | Fits: MacBook Air 13 inch A2337 (M1, 2020) | Key type: Scissor switch',
+        9603  => 'Part: Keyboard | Fits: MacBook Pro 16 inch A2141 (2019 to 2020) | Key type: Scissor switch | Backlight: Yes',
+        9606  => 'Part: Power adapter | Output: 96W | Connector: USB-C, Power Delivery | Works with: USB-C MacBook Pro, MacBook Air and iPad Pro',
+        9609  => 'Part: Magnetic USB-C charger | Output: Up to 87W | Fits: A1706, A1707, A1708, A1718',
+        9611  => 'Part: Hinge set | Fits: MacBook Pro 13 inch A1278 (2008 to 2012) | Material: Metal alloy',
+        9613  => 'Part: Hinge set, left and right | Fits: MacBook Air 13 inch A2337 (M1, 2020)',
+        9615  => 'Part: Logic board | Fits: MacBook Pro 15 inch A1286 Unibody | Processor: Intel 2.4 GHz, on board',
+        9617  => 'Part: Logic board | Fits: MacBook Pro 17 inch A1261 (Early 2008) | Processor: Intel Core 2 Duo 2.6 GHz | Graphics: NVIDIA GeForce 8600M GT',
+        9667  => 'Part: LCD screen | Fits: Dell Alienware 13 R2 | Size: 13.3 inch',
+        9675  => 'Part: Display screen | Fits: HP Pavilion x360 13-u131TU and 13-u series | Before you order: Tell us if your screen is touch or non-touch',
+        9720  => 'Part: LCD screen | Fits: Dell Alienware 15 R4 | Resolution: Full HD or 4K, depending on your model | Before you order: Check your connector (30 or 40 pin)',
+        9726  => 'Part: LCD screen | Fits: Dell G3 3500 | Resolution: Full HD 1920 x 1080 | Finish: Anti-glare | Before you order: Check your connector (30 or 40 pin)',
+        9729  => 'Part: LED display panel | HP part number: L20376-001 | Finish: Anti-glare | Before you order: Check your screen size, resolution and connector',
+        9735  => 'Part: LCD screen | Fits: HP 15s-du0094tu | Size: 15.6 inch | Resolution: Full HD 1920 x 1080 | Panel: IPS | Connector: 30 pin eDP | Finish: Matte',
+        9746  => 'Part: LCD screen | Fits: Lenovo IdeaPad 110 series, non-touch | Size: 15.6 inch | Resolution: HD 1366 x 768 | Connector: 30 pin eDP | Finish: Matte or glossy',
+        9749  => 'Part: LCD screen | Fits: Lenovo ThinkPad L420 | Size: 14 inch | Resolution: HD 1366 x 768 | Connector: 40 pin, bottom left | Finish: Matte',
+        9752  => 'Part: LCD screen | Fits: Asus ZenBook 14 UX433FA | Size: 14 inch | Resolution: Full HD 1920 x 1080 | Panel: IPS | Connector: 30 pin eDP | Finish: Matte',
+        9758  => 'Part: LCD screen | Fits: Asus ROG Flow X16 | Size: 16 inch, 16:10 | Resolution: QHD+ 2560 x 1600 | Refresh rate: 165 Hz | Panel: IPS',
+        9761  => 'Part: Main LCD screen | Fits: Asus ROG Zephyrus Duo 16 | Size: 16 inch, 16:10 | Connector: 40 pin eDP | Resolution: QHD+ or 4K UHD+, depending on your model',
+        9764  => 'Part: LCD with touch screen | Fits: Microsoft Surface Book 2, 13.5 inch | Size: 13.5 inch | Resolution: 3000 x 2000',
+        9774  => 'Part: LCD with touch screen | Fits: Microsoft Surface Book 3, 15 inch | Size: 15 inch | Resolution: 3240 x 2160',
+        9777  => 'Part: LCD with touch screen | Fits: Microsoft Surface Laptop 5, 13.5 inch | Size: 13.5 inch | Resolution: 2256 x 1504',
+        9891  => 'Part: Keyboard | Fits: HP 2000, 430, 431, 435, 630 | Layout: English QWERTY',
+        9904  => 'Part: Keyboard | Fits: Dell Alienware 15 R2 | Layout: US English QWERTY',
+        9908  => 'Part: Keyboard | Fits: Lenovo ThinkPad Edge E430, E430C, E435',
+        9910  => 'Brand: HyperX | Model: Alloy Core RGB | Type: Gaming keyboard | Lighting: RGB light bar, 6 effects | Extras: Media keys, spill resistant',
+        9919  => 'Brand: Zebronics | Model: K5000MW | Type: Wireless keyboard | Connection: 2.4 GHz USB receiver | Power: 2 AAA batteries | Colour: White',
+        9932  => 'Part: Laptop battery | Battery model: SR03XL | Voltage: 11.55 V | Capacity: 4550 mAh | Cells: 3',
+        9935  => 'Part: Laptop battery | Fits: Dell Inspiron 15, by model number | Cell type: Lithium-ion',
+        9938  => 'Part: AC adapter | Output: 45W | Works with: Lenovo laptops that need 45W, check your charger tip',
+        9941  => 'Part: AC adapter | Output: 65W | Connector: 4.5 mm blue pin | Works with: HP laptops that need 65W',
+        9945  => 'Part: AC adapter | Output: 90W | Connector: 4.5 mm blue pin | Works with: HP laptops that need 90W',
+        9948  => 'Part: AC adapter | Output: 65W | Connector: USB-C, Power Delivery | Works with: Dell laptops that charge by USB-C',
+        9952  => 'Part: Hinge set, left and right | Fits: HP Pavilion 15-p001tx | Material: Metal alloy',
+        9980  => 'Brand: MSI | Model: G255F | Size: 25 inch | Resolution: Full HD 1920 x 1080 | Panel: IPS | Refresh rate: 180 Hz | Response time: 1 ms GtG',
+        9988  => 'Brand: Acer | Model: EK220Q Ebi | Size: 21.5 inch | Resolution: Full HD 1920 x 1080 | Panel: IPS | Refresh rate: 75 Hz | Response time: 1 ms VRB',
+        10023 => 'Brand: Sony | Model: INZONE M10S | Size: 27 inch class, 26.5 inch viewable | Resolution: QHD 2560 x 1440 | Refresh rate: 480 Hz | HDR: Yes',
+        10101 => 'Brand: Dell | Model: Latitude 7490 | Processor: Intel Core i5, 8th Gen | RAM: 8 GB | Storage: 256 GB SSD | Display: 14 inch Full HD | Windows: Windows 10 Pro | Colour: Black | Condition: Refurbished',
+        10104 => 'Brand: HP | Model: EliteBook 840 G3 | Processor: Intel Core i5, 6th Gen | RAM: 16 GB | Storage: 512 GB SSD | Display: 14 inch HD | Windows: Windows 10 Pro | Condition: Refurbished',
+        10107 => 'Brand: Lenovo | Model: E40-70 | Processor: Intel Core i5, 4th Gen | Display: 14 inch HD | Windows: Windows 10 | Condition: Refurbished',
+        10111 => 'Brand: Microsoft | Model: Surface Laptop | Processor: Intel Core i5 | Display: Touchscreen | Condition: Refurbished',
+        10116 => 'Brand: Apple | Model: MacBook Pro A1278 | Processor: Intel Core i5 | RAM: 4 GB | Storage: 500 GB hard drive | Display: 13.3 inch | Condition: Refurbished',
+        10119 => 'Brand: HP | Model: HP 450 | Processor: Intel Core i3, 3rd Gen | RAM: 4 GB | Storage: 320 GB hard drive | Condition: Refurbished',
+        10122 => 'Brand: Lenovo | Model: ThinkPad T480 | Processor: Intel Core i5 | RAM: 8 GB or 16 GB, confirm before you order | Storage: 256 GB SSD | Display: 14 inch Full HD | Condition: Refurbished',
+        10127 => 'Brand: Dell | Model: Precision 5530 | Processor: Intel Core i7 | Graphics: NVIDIA Quadro | Storage: SSD | Condition: Refurbished',
+        10134 => 'Brand: Lenovo | Model: V310 | Processor: Intel Core i5, 7th Gen | RAM: 8 GB or 16 GB, confirm before you order | Storage: 256 GB SSD | Display: 15.6 inch | Condition: Refurbished',
+        10144 => 'Brand: HP | Model: EliteBook 830 G7 | Processor: Intel Core i5, 10th Gen | Display: 13.3 inch | Windows: Windows 10 Pro | Condition: Refurbished',
+        10147 => 'Brand: Apple | Model: MacBook Air 2025 | Chip: Apple M4 | Memory: 16 GB | Storage: 256 GB SSD | Condition: New, sealed pack',
+        10150 => 'Brand: Apple | Model: MacBook Pro 2023, A2779 | Chip: Apple M2 Pro | Display: 14 inch Liquid Retina XDR | Condition: Refurbished',
+        10157 => 'Brand: Dell | Model: Latitude 5470 | Processor: Intel Core i5, 6th Gen | RAM: 8 GB | Storage: 256 GB SSD | Display: 14 inch | Condition: Refurbished',
+        10163 => 'Brand: Dell | Model: Latitude 5410 | Processor: Intel Core i5, 10th Gen | RAM: 8 GB DDR4 | Storage: 512 GB SSD | Display: HD | Condition: Refurbished',
+        10166 => 'Brand: ASUS | Model: ZenBook Flip S OLED | Processor: Intel Core i7, 11th Gen | RAM: 16 GB | Storage: 1 TB SSD | Display: 13.3 inch 4K OLED touchscreen | Windows: Windows 10 Home | Condition: Refurbished',
+        10182 => 'Part: Motherboard | Board number: IDH50 LA-M369P | Fits: Dell Inspiron 15 3530 | Processor: Intel Core i3-N305, on board',
+        10185 => 'Part: Motherboard | Board number: LA-B972P or LA-A992P | Fits: HP Pavilion 15-r series | Processor: Intel Core i5',
+        11873 => 'Part: LCD back cover with front bezel | Fits: Dell Inspiron 15 3510, 3511, 3515, 3520, 3525 | Colour: Black or silver, subject to stock',
+    );
+}
+
+function nss_ps_get( $id ) {
+    $data = nss_ps_data();
+    if ( ! isset( $data[ (int) $id ] ) ) return array();
+    $out = array();
+    foreach ( explode( ' | ', $data[ (int) $id ] ) as $row ) {
+        list( $k, $v ) = explode( ': ', $row, 2 );
+        $out[ $k ] = $v;
+    }
+    return $out;
+}
+
+/* ---------- when the part fails, and who can fit it ---------- */
+
+function nss_ps_kind( $id ) {
+    $specs = nss_ps_get( $id );
+    $part  = strtolower( $specs['Part'] ?? '' );
+    foreach ( array( 'back cover' => 'body', 'hinge set' => 'hinge', 'speaker' => 'speaker', 'touchpad' => 'touchpad', 'keyboard' => 'keyboard', 'battery' => 'battery', 'motherboard' => 'motherboard', 'logic board' => 'motherboard', 'power jack' => 'charging port', 'display' => 'screen', 'screen' => 'screen', 'lcd' => 'screen' ) as $needle => $kind ) {
+        if ( false !== strpos( $part, $needle ) ) return $kind;
+    }
+    return '';
+}
+
+function nss_ps_signs( $kind ) {
+    $map = array(
+        'body'          => array( 'The lid or bezel is cracked or broken', 'The cover is loose or lifts at a corner', 'The screen no longer sits firmly in the lid' ),
+        'hinge'         => array( 'The lid does not stay at an angle', 'The screen wobbles while you type', 'The hinge is loose, stiff or cracked' ),
+        'speaker'       => array( 'There is no sound from the speakers', 'Sound crackles or is distorted', 'Only one side plays sound' ),
+        'touchpad'      => array( 'The cursor jumps or does not move', 'Clicks do not register', 'Scrolling and gestures stop working' ),
+        'keyboard'      => array( 'Keys do not respond or get stuck', 'Keys type the wrong characters', 'Keys stopped working after a liquid spill' ),
+        'battery'       => array( 'The laptop shuts down soon after you unplug it', 'The battery percentage drops suddenly', 'The battery looks swollen. Stop using the laptop and have it checked' ),
+        'motherboard'   => array( 'The laptop does not start, even with a good charger', 'It powers on but shows no display', 'It stopped working after a liquid spill' ),
+        'charging port' => array( 'The laptop charges only at a certain angle', 'The charging port feels loose', 'The laptop does not charge with a good charger' ),
+        'screen'        => array( 'The display is cracked or broken', 'You see lines, patches or dead pixels', 'The screen flickers, is very dim or stays black' ),
+    );
+    return $map[ $kind ] ?? array();
+}
+
+/* Repair service page (product ID) for a brand and kind of part. */
+function nss_ps_repair_id( $brand, $kind ) {
+    $map = array(
+        'hp'        => array( 'motherboard' => 11252, 'charging port' => 11264, 'touchpad' => 11270, 'speaker' => 11288, 'hinge' => 11300, 'battery' => 11306, 'keyboard' => 11312, 'screen' => 11318, 'body' => 11324 ),
+        'dell'      => array( 'motherboard' => 11336, 'touchpad' => 11354, 'speaker' => 11372, 'hinge' => 11384, 'battery' => 11390, 'keyboard' => 11396, 'screen' => 11402, 'body' => 11408 ),
+        'acer'      => array( 'motherboard' => 11420, 'battery' => 11474, 'screen' => 11486 ),
+        'asus'      => array( 'speaker' => 11540, 'screen' => 11570 ),
+        'microsoft' => array( 'screen' => 11730 ),
+        'apple'     => array( 'motherboard' => 11748, 'hinge' => 11788, 'battery' => 11794, 'keyboard' => 11800, 'screen' => 11806 ),
+        'lenovo'    => array( 'battery' => 12067, 'screen' => 12069, 'keyboard' => 12073 ),
+    );
+    return $map[ strtolower( $brand ) ][ $kind ] ?? 0;
+}
+
+/** Specification section, first block under the product tabs. */
+function nss_ps_render( $c ) {
+    $id    = $c['product']->get_id();
+    $specs = nss_ps_get( $id );
+    if ( ! $specs ) return;
+    $kind   = 'part' === $c['type'] ? nss_ps_kind( $id ) : '';
+    $signs  = nss_ps_signs( $kind );
+    $repair = $kind ? nss_ps_repair_id( $c['brand'], $kind ) : 0;
+    $url    = $repair && 'publish' === get_post_status( $repair ) ? get_permalink( $repair ) : '';
+    ?>
+    <section class="nss-section nss-section--tint" id="nss-specs">
+        <div class="nss-wrap<?php echo $signs ? ' nss-grid-2' : ''; ?>">
+            <div>
+                <h2 class="nss-h2">Specifications</h2>
+                <table class="nss-specs">
+                    <tbody>
+                    <?php foreach ( $specs as $k => $v ) : ?>
+                        <tr><th scope="row"><?php echo esc_html( $k ); ?></th><td><?php echo esc_html( $v ); ?></td></tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+            <?php if ( $signs ) : ?>
+            <div>
+                <h2 class="nss-h2">Signs you need a new <?php echo esc_html( 'body' === $kind ? 'back cover' : $kind ); ?></h2>
+                <ul class="nss-list nss-list--signs">
+                    <?php foreach ( $signs as $s ) : ?><li><?php echo esc_html( $s ); ?></li><?php endforeach; ?>
+                </ul>
+                <?php if ( $url ) : ?>
+                <p>Want us to fit it? See <a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( ( 'Apple' === $c['brand'] ? 'MacBook' : $c['brand'] . ' laptop' ) . ' ' . $kind . ' repair and price' ); ?></a>.</p>
+                <?php endif; ?>
+            </div>
+            <?php endif; ?>
+        </div>
+    </section>
+    <?php
+}
+
+add_action( 'wp_head', 'nss_ps_css', 40 );
+function nss_ps_css() {
+    if ( ! nss_is_product() ) return;
+    echo '<style id="nss-specs-css">.nss-specs{width:100%;border-collapse:collapse;margin:0;border:0}.nss-specs th,.nss-specs td{padding:12px 12px 12px 0;border:0;border-bottom:1px solid rgba(0,0,0,.12);text-align:left;vertical-align:top;background:none;font-size:16px;line-height:1.5}.nss-specs th{width:38%;font-weight:600}</style>' . "\n";
+}
+
+/* ---------- schema ---------- */
+
+function nss_ps_schema( $entity, $id ) {
+    $props = array();
+    foreach ( nss_ps_get( $id ) as $k => $v ) {
+        if ( in_array( $k, array( 'Brand', 'Condition', 'Before you order' ), true ) ) continue;
+        $props[] = array( '@type' => 'PropertyValue', 'name' => $k, 'value' => $v );
+    }
+    if ( $props && empty( $entity['additionalProperty'] ) ) $entity['additionalProperty'] = $props;
+    return $entity;
+}
+
+/* ---------- heading ---------- */
+
+/* Only this product's own title, only in the page body: cart, orders, emails,
+ * wp-admin and the SEO title keep the stored product name. */
+add_filter( 'the_title', 'nss_ps_heading', 20, 2 );
+function nss_ps_heading( $title, $id = 0 ) {
+    if ( ! $id || is_admin() || ! nss_is_product() || (int) $id !== (int) get_queried_object_id() ) return $title;
+    if ( ! did_action( 'wp_head' ) || doing_action( 'wp_head' ) ) return $title;
+    $titles = nss_pd_feed_titles();
+    return isset( $titles[ (int) $id ] ) ? esc_html( $titles[ (int) $id ] ) : $title;
+}

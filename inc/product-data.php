@@ -39,7 +39,7 @@ function nss_pd_feed_titles() {
         9574  => 'MacBook Air 11 inch A1465 Keyboard Replacement, US Layout (Early 2015)',
         9577  => 'MacBook Pro 13 inch A1502 Keyboard Replacement, US Layout (Early 2015)',
         9580  => 'MacBook Pro 13 inch A1706 Keyboard Replacement, Touch Bar Model (2017)',
-        9583  => 'MacBook Pro 15 inch A1151 Logic Board 2.16 GHz Core Duo',
+        9583  => 'MacBook Pro A1151 Logic Board 2.16 GHz Core Duo',
         9588  => 'MacBook Pro 13 inch A1278 Screen Replacement, LED 1280x800 (2008 to 2012)',
         9591  => 'MacBook Pro 15 inch A1398 Retina Display Assembly 2880x1800 (2012 to 2015)',
         9595  => 'MacBook Air 13 inch A1466 Screen, Full Display Assembly (Mid 2013 to 2017)',
@@ -175,6 +175,8 @@ function nss_pd_is_compatible( $name ) {
 function nss_pd_descriptions() {
     return array(
         8463 => '<p>ADATA FALCON 1TB PCIe Gen3x4 M.2 2280 NVMe SSD for laptops and desktops. Rated read and write speeds of up to 3100 MB/s and 1500 MB/s.</p><p>Check that your laptop has an M.2 2280 slot that supports NVMe before ordering, or send us your model number and we will confirm it.</p>',
+        8478 => '<p>Replacement battery for the Acer Nitro 16 (AN16-41, AN16-51). It replaces battery models AP21D8M and KT.0040G.015 and fits in the same place as the old battery.</p><p>Before ordering, compare the model number, voltage and capacity printed on your present battery, or send us a photo of the label and we will confirm the match.</p>',
+        11873 => '<p>LCD back cover (top cover) with front bezel for Dell Inspiron 15 laptops. Use it to replace a lid that is cracked, broken, loose or scratched.</p><ul><li>Fits: Dell Inspiron 15 3510, 3511, 3515, 3520 and 3525</li><li>Colours: black or silver, subject to stock</li><li>Includes: back cover and front bezel</li></ul><h3>Fitting</h3><p>Our technicians can fit the cover at a service centre or, in some cities, at your home. Fitting is included in the price. Inspection or visit charges may apply, and we tell you before the visit.</p><h3>Before you order</h3><p>Send your laptop model number and colour on WhatsApp. The final price depends on the model, colour and the condition of the hinges, and we confirm it with you first.</p>',
         9735 => '<p>Replacement 15.6 inch screen for the HP 15s-du0094tu laptop. Use it to replace a cracked, flickering, dim or broken display.</p><ul><li>Size: 15.6 inch</li><li>Resolution: Full HD 1920 x 1080, IPS panel</li><li>Connector: 30 pin eDP, bottom right</li><li>Finish: anti-glare matte</li></ul><p>Before ordering, check the connector, finish and resolution of your present screen, or send us your model number and we will confirm the fit.</p>',
         9764 => '<p>Replacement 13.5 inch touch screen display for the Microsoft Surface Book 2 (HNL-00001). It fits the detachable tablet part of the device.</p><ul><li>Size: 13.5 inch, 3:2</li><li>Resolution: 3000 x 2000</li><li>Touch: 10 point multi-touch, works with Surface Pen</li></ul><p>Send us your Surface model number before ordering and we will confirm the fit.</p>',
         9774 => '<p>Replacement 15 inch touch screen display for the Microsoft Surface Book 3. It fits the detachable tablet part of the device.</p><ul><li>Size: 15 inch, 3:2</li><li>Resolution: 3240 x 2160</li><li>Touch: 10 point multi-touch, works with Surface Pen</li></ul><p>Send us your Surface model number before ordering and we will confirm the fit.</p>',
@@ -194,7 +196,19 @@ function nss_pd_no_genuine( $id, $text ) {
 
 function nss_pd_description( $id, $text ) {
     $map = nss_pd_descriptions();
-    return isset( $map[ (int) $id ] ) ? $map[ (int) $id ] : nss_pd_no_genuine( $id, $text );
+    if ( isset( $map[ (int) $id ] ) ) return $map[ (int) $id ];
+    if ( ! is_string( $text ) ) return $text;
+    /* "Original" is only for parts the supplier can prove are original. */
+    $original = array(
+        8502 => array( 'this original Acer' => 'this Acer' ),
+        9583 => array( ', designed for the 15-inch model featuring' => ', featuring' ),
+        9617 => array( 'this original 2.6 GHz' => 'this 2.6 GHz' ),
+        9932 => array( ' Original OEM' => '' ),
+        9938 => array( 'this original Lenovo' => 'this Lenovo' ),
+        9941 => array( 'Original Charger' => 'Charger' ),
+    );
+    if ( isset( $original[ (int) $id ] ) ) $text = strtr( $text, $original[ (int) $id ] );
+    return nss_pd_no_genuine( $id, $text );
 }
 
 add_filter( 'woocommerce_product_get_description', 'nss_pd_filter_description', 5, 2 );
@@ -253,6 +267,7 @@ function nss_pd_product_schema( $entity, $product ) {
     $ids = nss_pd_identifiers( $id );
     if ( ! empty( $ids['mpn'] ) ) $entity['mpn'] = $ids['mpn'];
     if ( ! empty( $ids['brand'] ) ) $entity['brand'] = array( '@type' => 'Brand', 'name' => $ids['brand'] );
+    if ( function_exists( 'nss_ps_schema' ) ) $entity = nss_ps_schema( $entity, $id );
     if ( isset( $entity['description'] ) ) $entity['description'] = nss_pd_no_genuine( $id, $entity['description'] );
     return $entity;
 }
