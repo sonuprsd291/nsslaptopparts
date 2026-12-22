@@ -131,6 +131,11 @@ function nss_mf_items( $product, $mode = 'parts' ) {
 function nss_mf_excluded_ids() {
     return array(
         8451, /* titled "HP Pavilion Keyboard" but its URL and photos are an Acer Aspire keyboard */
+        8463,  /* titled ADATA Falcon 1TB; URL and photos are Colorful SSDs */
+        8484,  /* titled Corsair 3200MHz; URL and photo are ADATA 2400MHz RAM */
+        8507,  /* titled AMD Athlon 3000G; photos are Intel processors */
+        9598,  /* titled MacBook Pro A1990; both photos are the MacBook Air A1466 screen */
+        10175, /* ThinkPad X390 with a Ryzen 5, which Lenovo never made (X395 is the Ryzen model) */
     );
 }
 
@@ -151,7 +156,7 @@ function nss_mf_item( $p, $parent, $mode = 'parts' ) {
     if ( $regular <= 0 ) $regular = $active;
     if ( $regular <= 0 ) return null;
 
-    $images = nss_mf_images( $p, $base );
+    $images = nss_pd_feed_images( $base->get_id(), nss_mf_images( $p, $base ), $mode );
     if ( ! $images ) return null;
 
     $cur  = get_woocommerce_currency();
@@ -165,7 +170,7 @@ function nss_mf_item( $p, $parent, $mode = 'parts' ) {
 
     $item = array(
         'g:id'            => (string) $p->get_id(), /* plain WooCommerce ID: checkout URL ?add-to-cart={id} */
-        'g:title'         => nss_mf_cut( nss_mf_text( $title ), 150 ),
+        'g:title'         => nss_mf_cut( nss_mf_text( $parent ? $title : nss_pd_feed_title( $p->get_id(), $title, $mode ) ), 150 ),
         'g:description'   => nss_mf_cut( $desc, 5000 ),
         'g:link'          => $p->get_permalink(),
         'g:image_link'    => $images[0],
@@ -186,13 +191,17 @@ function nss_mf_item( $p, $parent, $mode = 'parts' ) {
     }
     if ( $parent ) $item['g:item_group_id'] = (string) $parent->get_id();
 
-    $brand = nss_mf_brand( $base );
+    $ids   = nss_pd_identifiers( $base->get_id() );
+    $brand = $ids['brand'] ?? ( nss_pd_is_compatible( $name ) ? '' : nss_mf_brand( $base ) );
     if ( '' !== $brand ) $item['g:brand'] = $brand;
 
     $gtin = method_exists( $p, 'get_global_unique_id' ) ? preg_replace( '/\D/', '', (string) $p->get_global_unique_id() ) : '';
-    if ( in_array( strlen( $gtin ), array( 8, 12, 13, 14 ), true ) ) {
+    /* Services have no barcode; the ones stored on repair listings were made up. */
+    if ( 'repairs' !== $mode && nss_pd_valid_gtin( $gtin ) ) {
         $item['g:gtin'] = $gtin;
-    } else {
+    } elseif ( ! empty( $ids['mpn'] ) ) {
+        $item['g:mpn'] = $ids['mpn'];
+    } elseif ( ! nss_pd_has_unknown_barcode( $base->get_id() ) ) {
         $item['g:identifier_exists'] = 'no';
     }
 
@@ -225,7 +234,7 @@ function nss_mf_availability( $p ) {
 }
 
 function nss_mf_condition( $name ) {
-    return preg_match( '/\brefurbish/i', $name ) ? 'refurbished' : ( preg_match( '/\b(used|pre-?owned|second hand)\b/i', $name ) ? 'used' : 'new' );
+    return preg_match( '/\b(refurbish|renewed)/i', $name ) ? 'refurbished' : ( preg_match( '/\b(used|pre-?owned|second hand)\b/i', $name ) ? 'used' : 'new' );
 }
 
 function nss_mf_brand( $product ) {
