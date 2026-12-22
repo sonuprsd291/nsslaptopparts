@@ -3,7 +3,7 @@
 define( 'ABSPATH', '/' );
 function add_filter() {} function add_action() {}
 function is_admin() { return false; } function nss_is_product() { return true; }
-function get_queried_object_id() { return 10101; }
+function get_queried_object_id() { return $GLOBALS['qid'] ?? 10101; }
 function did_action() { return $GLOBALS['head']; } function doing_action() { return false; }
 function esc_html( $s ) { return htmlspecialchars( $s ); } function esc_url( $s ) { return $s; }
 function get_post_status() { return 'publish'; } function get_permalink( $id ) { return "https://x.in/$id/"; }
@@ -26,4 +26,5 @@ ob_start(); nss_ps_render( array( 'product' => new P( 1 ), 'type' => 'part', 'br
 $GLOBALS['head'] = 0; t( 'X' === nss_ps_heading( 'X', 10101 ), 'SEO title untouched' );
 $GLOBALS['head'] = 1; t( 0 === strpos( nss_ps_heading( 'X', 10101 ), 'Dell Latitude 7490' ) && 'X' === nss_ps_heading( 'X', 9606 ), 'Heading only for the current product' );
 $e = nss_ps_schema( array(), 10101 ); t( 'Model' === $e['additionalProperty'][0]['name'], 'Schema properties' );
+$GLOBALS['qid'] = 10185; t( 'LA-A992P. Replacement motherboard' === nss_pd_summary_text( 'LA-A992PGenuine replacement motherboard' ), 'Summary text' );
 exit( $fail ? 1 : 0 );

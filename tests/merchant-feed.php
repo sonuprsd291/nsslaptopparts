@@ -30,6 +30,7 @@ class WC_Product extends P {}
 require dirname( __DIR__ ) . '/inc/schema.php';
 require dirname( __DIR__ ) . '/inc/category-pages.php';
 function is_admin() { return false; }
+function get_queried_object_id() { return 10; }
 function nss_is_product() { return true; }
 function get_stylesheet_directory() { return sys_get_temp_dir() . '/nss-test-theme'; }
 function get_stylesheet_directory_uri() { return 'https://x.in/theme'; }

@@ -228,6 +228,16 @@ function nss_pd_filter_content( $content ) {
     return nss_pd_description( get_the_ID(), $content );
 }
 
+/* Stored excerpt of 10185 also feeds the page summary, meta and social text. */
+add_filter( 'woocommerce_short_description', 'nss_pd_summary_text', 5 );
+add_filter( 'rank_math/frontend/description', 'nss_pd_summary_text', 90 );
+add_filter( 'rank_math/opengraph/facebook/og_description', 'nss_pd_summary_text', 90 );
+add_filter( 'rank_math/opengraph/twitter/twitter_description', 'nss_pd_summary_text', 90 );
+function nss_pd_summary_text( $text ) {
+    if ( ! is_string( $text ) || ! nss_is_product() || 10185 !== (int) get_queried_object_id() ) return $text;
+    return str_replace( array( 'LA-A992PGenuine replacement', 'Genuine replacement' ), array( 'LA-A992P. Replacement', 'Replacement' ), $text );
+}
+
 /* ---------- page schema ---------- */
 
 add_filter( 'rank_math/json_ld', 'nss_pd_json_ld', 100 );
@@ -268,6 +278,6 @@ function nss_pd_product_schema( $entity, $product ) {
     if ( ! empty( $ids['mpn'] ) ) $entity['mpn'] = $ids['mpn'];
     if ( ! empty( $ids['brand'] ) ) $entity['brand'] = array( '@type' => 'Brand', 'name' => $ids['brand'] );
     if ( function_exists( 'nss_ps_schema' ) ) $entity = nss_ps_schema( $entity, $id );
-    if ( isset( $entity['description'] ) ) $entity['description'] = nss_pd_no_genuine( $id, $entity['description'] );
+    if ( isset( $entity['description'] ) ) $entity['description'] = nss_pd_no_genuine( $id, nss_pd_summary_text( $entity['description'] ) );
     return $entity;
 }
