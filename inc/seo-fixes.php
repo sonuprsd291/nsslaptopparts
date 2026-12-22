@@ -10,6 +10,7 @@
  *  6. Titles longer than Google shows -> shorter brand suffix
  *  7. Product search pages: their own heading and title
  *  8. Pages with no H1 -> first content heading becomes the H1
+ *  9. Duplicate landing pages and brand categories -> 301 to the main page
  *
  * @package nss-laptop-parts
  */
@@ -34,6 +35,52 @@ function nss_seo_slug_variants( $seg ) {
     $plain   = str_replace( array( "\xE2\x80\x91", "\xE2\x80\x90", "\xE2\x80\x93" ), '-', $raw ); /* non-breaking / unicode hyphens */
     $out     = array( $raw, strtolower( rawurlencode( $raw ) ), $plain, sanitize_title( $plain ) );
     return array_values( array_unique( array_filter( $out ) ) );
+}
+
+/* Categories that list the same repairs as a brand repair-cost page.
+   category slug => key in nss_rc_brands(), or 'hub'. */
+function nss_seo_brand_categories() {
+    return array(
+        'hp' => 'hp', 'dell' => 'dell', 'lenovo' => 'lenovo', 'asus' => 'asus', 'acer' => 'acer', 'msi' => 'msi',
+        'macbook' => 'apple', 'microsoft' => 'microsoft', 'laptop-services' => 'hub',
+    );
+}
+
+/* Old landing pages that repeat another page. page slug => array( type, target slug ) */
+function nss_seo_duplicate_pages() {
+    return array(
+        'laptop-repair-services-mumbai'       => array( 'page', 'laptop-repair-in-mumbai' ),
+        'refurbished-laptop-by-brand'         => array( 'cat', 'by-brand' ),
+        'refurbished-laptops-by-price-range'  => array( 'cat', 'by-price-range' ),
+        'laptop-refurbished-by-configuration' => array( 'cat', 'by-configuration' ),
+    );
+}
+
+/* Where a duplicate page or category should go, or '' to leave it alone. */
+function nss_seo_duplicate_target( $slug, $is_category ) {
+    if ( $is_category ) {
+        $map = nss_seo_brand_categories();
+        if ( ! isset( $map[ $slug ] ) || ! function_exists( 'nss_rc_brands' ) ) return '';
+        $page = 'hub' === $map[ $slug ] ? nss_rc_hub_slug() : nss_rc_brands()[ $map[ $slug ] ]['page'];
+        $p = get_page_by_path( $page, OBJECT, 'page' );
+        return $p && 'publish' === $p->post_status ? home_url( '/' . $page . '/' ) : '';
+    }
+    $map = nss_seo_duplicate_pages();
+    if ( ! isset( $map[ $slug ] ) ) return '';
+    if ( 'cat' === $map[ $slug ][0] ) {
+        $t = get_term_by( 'slug', $map[ $slug ][1], 'product_cat' );
+        $u = $t && ! is_wp_error( $t ) ? get_term_link( $t ) : '';
+        return is_string( $u ) ? $u : '';
+    }
+    $p = get_page_by_path( $map[ $slug ][1], OBJECT, 'page' );
+    return $p && 'publish' === $p->post_status ? home_url( '/' . $map[ $slug ][1] . '/' ) : '';
+}
+
+/* A category that shares its slug with a product, and is not a repair price page. */
+function nss_seo_category_is_product( $slug ) {
+    if ( function_exists( 'nss_rt_get' ) && nss_rt_get( $slug ) ) return null;
+    $p = get_page_by_path( $slug, OBJECT, 'product' );
+    return $p && 'publish' === $p->post_status ? $p : null;
 }
 
 add_action( 'template_redirect', 'nss_seo_redirects', 2 );
@@ -64,11 +111,28 @@ function nss_seo_redirects() {
     if ( is_tax( 'product_cat' ) ) {
         $term = get_queried_object();
         if ( $term && ! empty( $term->slug ) ) {
-            $p = get_page_by_path( $term->slug, OBJECT, 'product' );
-            if ( $p && 'publish' === $p->post_status ) {
+            /* 9. Brand category -> brand repair-cost page. Feeds and the old layout preview are left alone. */
+            $to = is_feed() || isset( $_GET['nss_classic'] ) ? '' : nss_seo_duplicate_target( $term->slug, true );
+            if ( '' !== $to ) {
+                wp_safe_redirect( $to, 301, 'NSS' );
+                exit;
+            }
+            $p = nss_seo_category_is_product( $term->slug );
+            if ( $p ) {
                 wp_safe_redirect( get_permalink( $p ), 301, 'NSS' );
                 exit;
             }
+        }
+        return;
+    }
+
+    /* 9. Duplicate landing pages */
+    if ( is_page() ) {
+        $o  = get_queried_object();
+        $to = $o && ! empty( $o->post_name ) && ! isset( $_GET['nss_classic'] ) && ! isset( $_GET['elementor-preview'] ) ? nss_seo_duplicate_target( $o->post_name, false ) : '';
+        if ( '' !== $to ) {
+            wp_safe_redirect( $to, 301, 'NSS' );
+            exit;
         }
         return;
     }
@@ -110,16 +174,27 @@ function nss_seo_sitemap_entry( $url, $type, $object ) {
     if ( 'post' === $type && is_object( $object ) ) {
         if ( isset( $object->post_type ) && 'elementor-hf' === $object->post_type ) return false;
         if ( isset( $object->post_name ) && in_array( $object->post_name, array( 'wishlist', 'cart', 'checkout', 'my-account' ), true ) ) return false;
+        if ( isset( $object->post_name ) && isset( nss_seo_duplicate_pages()[ $object->post_name ] )
+            && ( ! isset( $object->post_type ) || 'page' === $object->post_type ) ) return false;
         if ( isset( $object->post_name ) && isset( $object->post_type ) && 'product' === $object->post_type
             && isset( nss_seo_duplicate_products()[ $object->post_name ] ) ) return false;
     }
     if ( 'term' === $type && is_object( $object ) && ! empty( $object->slug ) && isset( $object->taxonomy ) && 'product_cat' === $object->taxonomy ) {
         /* Slugs with a special hyphen do not open (404) until renamed */
         if ( false !== stripos( $object->slug, '%e2%80%9' ) ) return false;
-        $p = get_page_by_path( $object->slug, OBJECT, 'product' );
-        if ( $p && 'publish' === $p->post_status ) return false;
+        if ( 'uncategorized' === $object->slug || isset( nss_seo_brand_categories()[ $object->slug ] ) ) return false;
+        if ( nss_seo_category_is_product( $object->slug ) ) return false;
     }
     return $url;
+}
+
+/* "Uncategorized" is not a page anyone should land on from Google. */
+add_filter( 'rank_math/frontend/robots', 'nss_seo_noindex_uncategorized', 20 );
+function nss_seo_noindex_uncategorized( $robots ) {
+    if ( ! function_exists( 'is_product_category' ) || ! is_product_category( 'uncategorized' ) || ! is_array( $robots ) ) return $robots;
+    $robots['index']  = 'noindex';
+    $robots['follow'] = 'follow';
+    return $robots;
 }
 
 /* =====================================================
@@ -201,48 +276,10 @@ function nss_seo_ensure_h1( $html ) {
 }
 
 /* =====================================================
-   9. TEXT CORRECTIONS ON ELEMENTOR PAGES
-   Built in Elementor, so their text is not editable through the REST API.
-   Exact-string corrections, applied in the page buffer, page by page.
-   ===================================================== */
-function nss_seo_text_corrections() {
-    return array(
-        /* /shipping-return/ : return window is 7 days sitewide */
-        'shipping-return' => array(
-            'reported within 3 days of delivery' => 'reported within 7 days of delivery',
-        ),
-        /* /laptop-repair-in-bangalore/ : Bangalore is served by a partner centre */
-        'laptop-repair-in-bangalore' => array(
-            'NSS Laptop Service Center Bangalore' => 'NSS laptop repair in Bangalore, through our partner service centre',
-            'Absolutely! You can visit our nearest branch without an appointment. Call ahead for faster service.' => 'Bangalore repairs are handled by an NSS partner service centre. Call or WhatsApp us first and we will share the address, or book doorstep pickup.',
-        ),
-    );
-}
-function nss_seo_apply_text_corrections( $html ) {
-    if ( ! is_string( $html ) || '' === $html || ! is_page() ) return $html;
-    $o = get_queried_object();
-    if ( ! $o || empty( $o->post_name ) ) return $html;
-    $all = nss_seo_text_corrections();
-    if ( empty( $all[ $o->post_name ] ) ) return $html;
-    return strtr( $html, $all[ $o->post_name ] );
-}
-
-/* =====================================================
    10. DESCRIPTION LENGTH (all pages)
    Last filter on the meta description: keep whole sentences that fit in
    about 158 characters (what Google shows).
    ===================================================== */
-add_filter( 'rank_math/frontend/description', 'nss_seo_desc_overrides', 98 );
-function nss_seo_desc_overrides( $desc ) {
-    if ( is_page() ) {
-        $o = get_queried_object();
-        $map = array(
-            'laptop-repair-in-bangalore' => 'Laptop repair in Bangalore through an NSS partner service centre. All brands, quality-checked parts, doorstep pickup. Call or WhatsApp NSS for the address.',
-        );
-        if ( $o && isset( $map[ $o->post_name ] ) ) return $map[ $o->post_name ];
-    }
-    return $desc;
-}
 add_filter( 'rank_math/frontend/description', 'nss_seo_desc_fit', 99 );
 function nss_seo_desc_fit( $desc ) {
     return function_exists( 'nss_meta_fit' ) && is_string( $desc ) ? nss_meta_fit( $desc ) : $desc;

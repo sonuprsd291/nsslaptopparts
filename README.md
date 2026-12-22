@@ -21,6 +21,15 @@ Miniture child theme for https://www.nsslaptopparts.in/.
 - Homepage corrections for imported demo copy, the main H1, and invalid category card links. These apply at render time without overwriting Elementor data. Category links resolve existing terms, with product search as a fallback.
 - The existing Kitify shop/category title is promoted to an H1. Child styles load after Miniture's main stylesheet. WooCommerce controls its own script execution order.
 
+## Category, repair and city pages
+
+- `inc/category-copy.php`: title, description, H1, intro, guide and FAQs for each sub-category, plus the rules that decide which refurbished laptops each brand, price, processor, RAM and SSD group lists. Values saved in WordPress (Rank Math title/description, "NSS on-page SEO" panel) win.
+- `inc/repair-types.php`: repair prices by problem (`/laptop-hinge/`, `/laptop-screen/` and 12 more), read live from the repair listings.
+- `inc/city-pages.php`: the four city pages and `/laptop-repair-service/`. Addresses and timings come from `inc/service-centres.php`. Titles and descriptions of these pages are set here, not in Rank Math.
+- `inc/seo-fixes.php`: brand categories (`/hp/`, `/dell/` ...) redirect to the brand repair-cost pages, and old duplicate landing pages to the page that replaced them.
+
+Add `?nss_classic=1` to a city or repair page to see the old layout.
+
 ## Google Merchant Center feed
 
 `inc/merchant-feed.php` serves a Google Shopping XML feed at
@@ -50,6 +59,7 @@ php tests/theme-regression.php
 php tests/merchant-feed.php
 php tests/policy-pages.php
 php tests/ga4-tracking.php
+php tests/landing-pages.php
 ```
 
 The standalone checks exercise product callbacks before the loop, missing products, canonical/robots behavior, FAQ parity, homepage corrections, and social metadata cleanup. They do not replace live WordPress, Elementor, or checkout testing.

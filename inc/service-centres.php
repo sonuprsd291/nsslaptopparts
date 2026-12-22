@@ -200,40 +200,65 @@ function nss_sc_shortcode() {
     return ob_get_clean();
 }
 
+/* Schema for one centre. The @id is the same on every page that lists it. */
+function nss_sc_entity( $key, $c ) {
+    $hours = array();
+    foreach ( $c['hours'] as $h ) {
+        $hours[] = array( '@type' => 'OpeningHoursSpecification', 'dayOfWeek' => $h[1], 'opens' => $h[2], 'closes' => $h[3] );
+    }
+    return array(
+        '@type'      => 'ComputerStore',
+        '@id'        => nss_sc_url( $key ),
+        'name'       => 'NSS Laptop Service Center ' . $c['city'] . ( 'Mumbai' === $c['city'] ? ' (' . $c['area'] . ')' : '' ),
+        'url'        => nss_sc_url( $key ),
+        'telephone'  => '+91' . $c['phone'],
+        'address'    => array(
+            '@type'           => 'PostalAddress',
+            'streetAddress'   => $c['street'],
+            'addressLocality' => $c['locality'],
+            'addressRegion'   => $c['state'],
+            'postalCode'      => $c['pin'],
+            'addressCountry'  => 'IN',
+        ),
+        'openingHoursSpecification' => $hours,
+        'parentOrganization' => array( '@id' => home_url( '/#organization' ) ),
+    );
+}
+
 /* One LocalBusiness entity per centre, on the service-centres page only. */
 add_action( 'wp_head', 'nss_sc_schema', 20 );
 function nss_sc_schema() {
     if ( ! nss_sc_is_page() ) return;
     $graph = array();
-    foreach ( nss_sc_centres() as $key => $c ) {
-        $hours = array();
-        foreach ( $c['hours'] as $h ) {
-            $hours[] = array( '@type' => 'OpeningHoursSpecification', 'dayOfWeek' => $h[1], 'opens' => $h[2], 'closes' => $h[3] );
-        }
-        $graph[] = array(
-            '@type'      => 'ComputerStore',
-            '@id'        => nss_sc_url( $key ),
-            'name'       => 'NSS Laptop Service Center ' . $c['city'] . ( 'Mumbai' === $c['city'] ? ' (' . $c['area'] . ')' : '' ),
-            'url'        => nss_sc_url( $key ),
-            'telephone'  => '+91' . $c['phone'],
-            'address'    => array(
-                '@type'           => 'PostalAddress',
-                'streetAddress'   => $c['street'],
-                'addressLocality' => $c['locality'],
-                'addressRegion'   => $c['state'],
-                'postalCode'      => $c['pin'],
-                'addressCountry'  => 'IN',
-            ),
-            'openingHoursSpecification' => $hours,
-            'parentOrganization' => array( '@id' => home_url( '/#organization' ) ),
-        );
-    }
+    foreach ( nss_sc_centres() as $key => $c ) $graph[] = nss_sc_entity( $key, $c );
     echo '<script type="application/ld+json">' . wp_json_encode( array( '@context' => 'https://schema.org', '@graph' => $graph ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . '</script>' . "\n";
 }
 
 /* =====================================================
    RENDER
    ===================================================== */
+/* Address card. Shared with the city pages. */
+function nss_sc_card( $key, $c ) {
+    ?>
+                        <article class="nss-sc-card" id="<?php echo esc_attr( $key ); ?>">
+                            <header>
+                                <h3><?php echo esc_html( $c['name'] ); ?></h3>
+                                <?php if ( ! empty( $c['head'] ) ) : ?><span class="nss-sc-tag">Head office</span><?php endif; ?>
+                            </header>
+                            <p class="nss-sc-addr"><?php echo nss_pp_icon( 'pin' ); ?><span><?php echo esc_html( $c['street'] . ', ' . $c['locality'] . ' - ' . $c['pin'] ); ?><small><?php echo esc_html( $c['landmark'] ); ?></small></span></p>
+                            <div class="nss-sc-hours">
+                                <?php foreach ( $c['hours'] as $h ) : ?>
+                                <span><strong><?php echo esc_html( $h[0] ); ?></strong> <?php echo esc_html( nss_sc_time( $h[2] ) . ' - ' . nss_sc_time( $h[3] ) ); ?></span>
+                                <?php endforeach; ?>
+                            </div>
+                            <div class="nss-sc-actions">
+                                <a class="nss-btn nss-btn--line" href="tel:+91<?php echo esc_attr( $c['phone'] ); ?>"><?php echo nss_pp_icon( 'phone' ); ?> <?php echo esc_html( nss_sc_phone_display( $c['phone'] ) ); ?></a>
+                                <a class="nss-btn nss-btn--line" href="<?php echo esc_url( nss_sc_maps_url( $c ) ); ?>" target="_blank" rel="noopener"><?php echo nss_pp_icon( 'pin' ); ?> Directions</a>
+                            </div>
+                        </article>
+    <?php
+}
+
 function nss_sc_render() {
     $f  = function_exists( 'nss_pp_facts' ) ? nss_pp_facts() : array( 'wa' => '919711308884' );
     $wa = 'https://wa.me/' . $f['wa'] . '?text=' . rawurlencode( 'Hi NSS, I want to book a laptop repair. My city is: ' );
@@ -265,22 +290,7 @@ function nss_sc_render() {
                     <h2 class="nss-h2"><?php echo esc_html( $region ); ?></h2>
                     <div class="nss-sc-grid">
                         <?php foreach ( $list as $key => $c ) : ?>
-                        <article class="nss-sc-card" id="<?php echo esc_attr( $key ); ?>">
-                            <header>
-                                <h3><?php echo esc_html( $c['name'] ); ?></h3>
-                                <?php if ( ! empty( $c['head'] ) ) : ?><span class="nss-sc-tag">Head office</span><?php endif; ?>
-                            </header>
-                            <p class="nss-sc-addr"><?php echo nss_pp_icon( 'pin' ); ?><span><?php echo esc_html( $c['street'] . ', ' . $c['locality'] . ' - ' . $c['pin'] ); ?><small><?php echo esc_html( $c['landmark'] ); ?></small></span></p>
-                            <div class="nss-sc-hours">
-                                <?php foreach ( $c['hours'] as $h ) : ?>
-                                <span><strong><?php echo esc_html( $h[0] ); ?></strong> <?php echo esc_html( nss_sc_time( $h[2] ) . ' - ' . nss_sc_time( $h[3] ) ); ?></span>
-                                <?php endforeach; ?>
-                            </div>
-                            <div class="nss-sc-actions">
-                                <a class="nss-btn nss-btn--line" href="tel:+91<?php echo esc_attr( $c['phone'] ); ?>"><?php echo nss_pp_icon( 'phone' ); ?> <?php echo esc_html( nss_sc_phone_display( $c['phone'] ) ); ?></a>
-                                <a class="nss-btn nss-btn--line" href="<?php echo esc_url( nss_sc_maps_url( $c ) ); ?>" target="_blank" rel="noopener"><?php echo nss_pp_icon( 'pin' ); ?> Directions</a>
-                            </div>
-                        </article>
+                        <?php nss_sc_card( $key, $c ); ?>
                         <?php endforeach; ?>
                     </div>
                 </div>

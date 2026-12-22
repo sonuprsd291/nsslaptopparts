@@ -94,9 +94,9 @@ function nss_hf_menu() {
             array( 't' => 'All laptop parts', 'u' => $h( '/laptop-parts/' ) ),
         ) ),
         array( 't' => 'Refurbished Laptops', 'u' => $h( '/refurbished-laptops/' ), 'c' => array(
-            array( 't' => 'By brand', 'u' => $h( '/refurbished-laptop-by-brand/' ) ),
-            array( 't' => 'By price range', 'u' => $h( '/refurbished-laptops-by-price-range/' ) ),
-            array( 't' => 'By configuration', 'u' => $h( '/laptop-refurbished-by-configuration/' ) ),
+            array( 't' => 'By brand', 'u' => $h( '/by-brand/' ) ),
+            array( 't' => 'By price range', 'u' => $h( '/by-price-range/' ) ),
+            array( 't' => 'By configuration', 'u' => $h( '/by-configuration/' ) ),
             array( 't' => 'All refurbished laptops', 'u' => $h( '/refurbished-laptops/' ) ),
         ) ),
         array( 't' => 'Repair Cost', 'u' => $h( '/laptop-repair-cost/' ), 'c' => nss_hf_repair_menu() ),
@@ -463,7 +463,6 @@ function nss_hf_inject_steps( $html ) {
         $html = nss_hf_rewrite_whatsapp( $html );
         $html = nss_hf_rewrite_call_number( $html );
         if ( function_exists( 'nss_seo_ensure_h1' ) ) $html = nss_seo_ensure_h1( $html );
-        if ( function_exists( 'nss_seo_apply_text_corrections' ) ) $html = nss_seo_apply_text_corrections( $html );
         if ( function_exists( 'nss_home_seo_buffer' ) ) $html = nss_home_seo_buffer( $html );
         if ( function_exists( 'nss_seo_fix_alts' ) ) $html = nss_seo_fix_alts( $html );
         if ( function_exists( 'nss_seo_price_buffer' ) ) $html = nss_seo_price_buffer( $html );
