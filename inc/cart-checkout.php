@@ -4,7 +4,7 @@
  *
  * Works on WooCommerce's classic [woocommerce_cart] / [woocommerce_checkout]
  * pages through hooks and filters only: no template overrides, no change
- * to payment gateways, shipping or tax settings.
+ * to shipping or tax settings. Cash on Delivery is switched off here.
  *
  * @package nss-laptop-parts
  */
@@ -49,11 +49,11 @@ function nss_cc_trust( $context ) {
     <div class="nss-cc-trust nss-cc-trust--<?php echo esc_attr( $context ); ?>">
         <ul>
             <li><?php echo nss_pp_icon( 'shield' ); ?> Secure payment: UPI, cards, netbanking</li>
-            <li><?php echo nss_pp_icon( 'cash' ); ?> Cash on Delivery available</li>
+            <li><?php echo nss_pp_icon( 'card' ); ?> Prepaid orders only, no Cash on Delivery</li>
             <li><?php echo nss_pp_icon( 'truck' ); ?> Free delivery across India</li>
             <li><?php echo nss_pp_icon( 'return' ); ?> 7-day replacement for faulty parts</li>
         </ul>
-        <a class="nss-cc-help" href="<?php echo esc_url( $wa ); ?>" target="_blank" rel="noopener"><?php echo nss_pp_wa_svg( 16 ); ?> Questions? WhatsApp us or call <?php echo esc_html( $f['phone_display'] ); ?></a>
+        <a class="nss-cc-help" href="<?php echo esc_url( $wa ); ?>" target="_blank" rel="noopener"><?php echo nss_pp_wa_svg( 16 ); ?> Not sure it fits? Check with support before you order: WhatsApp or call <?php echo esc_html( $f['phone_display'] ); ?></a>
     </div>
     <?php
 }
@@ -66,6 +66,33 @@ function nss_cc_free_row() {
 }
 add_action( 'woocommerce_cart_totals_before_order_total', 'nss_cc_free_row' );
 add_action( 'woocommerce_review_order_before_order_total', 'nss_cc_free_row' );
+
+/* =====================================================
+   PREPAID ORDERS ONLY
+   ===================================================== */
+/* Removes Cash on Delivery everywhere orders can be paid, even if it is still
+ * enabled in WooCommerce > Settings > Payments. */
+add_filter( 'woocommerce_available_payment_gateways', 'nss_cc_prepaid_only', 100 );
+function nss_cc_prepaid_only( $gateways ) {
+    if ( is_array( $gateways ) ) unset( $gateways['cod'] );
+    return $gateways;
+}
+
+/* Shown if online payment is ever unavailable, so buyers can still reach us. */
+add_filter( 'woocommerce_no_available_payment_methods_message', 'nss_cc_no_payment_message' );
+function nss_cc_no_payment_message() {
+    $f = nss_pp_facts();
+    return 'Online payment is not available right now. Please WhatsApp or call us on ' . $f['phone_display'] . ' and we will help you place your order.';
+}
+
+/* Above the payment options: check the part with support, then pay. */
+add_action( 'woocommerce_review_order_before_payment', 'nss_cc_check_first' );
+function nss_cc_check_first() {
+    $f = nss_pp_facts();
+    ?>
+    <p class="nss-cc-check"><strong>Not sure the part fits?</strong> Talk to our support team first, then place your order. <a href="<?php echo esc_url( nss_pp_wa( 'Hi NSS, please check this part fits my laptop before I order. My laptop model is: ' ) ); ?>" target="_blank" rel="noopener">WhatsApp</a> or call <a href="<?php echo esc_attr( 'tel:' . preg_replace( '/[^0-9+]/', '', $f['phone_display'] ) ); ?>"><?php echo esc_html( $f['phone_display'] ); ?></a>.</p>
+    <?php
+}
 
 /* =====================================================
    CART
@@ -226,7 +253,7 @@ function nss_cc_checkout_fields( $fields ) {
     return $fields;
 }
 
-/* Indian mobile number check: catches typos before a COD order is created. */
+/* Indian mobile number check: catches typos before an order is created. */
 add_action( 'woocommerce_after_checkout_validation', 'nss_cc_validate_phone', 10, 2 );
 function nss_cc_validate_phone( $data, $errors ) {
     if ( empty( $data['billing_phone'] ) ) return;

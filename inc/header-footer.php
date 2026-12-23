@@ -150,6 +150,7 @@ function nss_hf_svg( $name, $size = 20 ) {
         'mail'   => '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/>',
         'pin'    => '<path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
         'truck'  => '<path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',
+        'card'   => '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
         'cash'   => '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
         'return' => '<path d="M3 7v6h6"/><path d="M3 13a9 9 0 1 0 3-7.7L3 8"/>',
         'star'   => '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
@@ -195,7 +196,7 @@ function nss_hf_header_html() {
     <div class="nss-container nss-topbar__in">
         <ul class="nss-topbar__usp">
             <li><?php echo nss_hf_svg( 'truck', 15 ); ?> Free delivery across India</li>
-            <li><?php echo nss_hf_svg( 'cash', 15 ); ?> Cash on Delivery</li>
+            <li><?php echo nss_hf_svg( 'card', 15 ); ?> Prepaid orders: UPI, cards, netbanking</li>
             <li><?php echo nss_hf_svg( 'return', 15 ); ?> 7-day replacement</li>
             <li class="nss-topbar__rating"><?php echo nss_hf_svg( 'star', 14 ); ?> <?php echo esc_html( $f['rating'] ); ?> on Google &middot; <?php echo esc_html( $f['reviews'] ); ?> reviews</li>
         </ul>
@@ -357,7 +358,7 @@ function nss_hf_footer_html() {
     <div class="nss-footer__trust">
         <div class="nss-container nss-trust">
             <div class="nss-trust__item"><?php echo nss_hf_svg( 'truck', 26 ); ?><div><strong>Free delivery</strong><span>Across India</span></div></div>
-            <div class="nss-trust__item"><?php echo nss_hf_svg( 'cash', 26 ); ?><div><strong>Cash on Delivery</strong><span>Pay when it arrives</span></div></div>
+            <div class="nss-trust__item"><?php echo nss_hf_svg( 'card', 26 ); ?><div><strong>Prepaid orders</strong><span>UPI, cards, netbanking</span></div></div>
             <div class="nss-trust__item"><?php echo nss_hf_svg( 'return', 26 ); ?><div><strong>7-day replacement</strong><span>Faulty or wrong parts</span></div></div>
             <div class="nss-trust__item"><?php echo nss_hf_svg( 'star', 26 ); ?><div><strong><?php echo esc_html( $f['rating'] ); ?> on Google</strong><span><?php echo esc_html( $f['reviews'] ); ?> reviews</span></div></div>
         </div>
