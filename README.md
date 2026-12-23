@@ -31,6 +31,16 @@ Miniture child theme for https://www.nsslaptopparts.in/.
 
 A part is called "Listed for your model" only when its listing names that model. Near matches and parts with something to confirm say "Confirm before you order", and everything else goes to WhatsApp. Set the models in "Fits laptop models" on the product in WooCommerce; while that box is empty, the list in `nss_mc_models()` is used. Products in `nss_mf_excluded_ids()` never get a match.
 
+## Stock app
+
+`/stock/` (`inc/stock-app.php`, `templates/stock-app.php`, `js/stock-app.js`, `css/stock-app.css`) is a phone-first page where the shop manager finds a part, changes its count, stock or price, and adds new parts. It saves WooCommerce products directly, so the shop, the model check and the Google feed follow. Repair-cost listings are not shown.
+
+- Access: admins, shop managers and the "Stock manager" role, which the theme creates. A stock manager can use `/stock/` only, not wp-admin. Add one in Users > Add New.
+- A part without a count is only "in stock" or "out of stock". Entering a number turns on WooCommerce stock management for it, and orders then lower the count.
+- Renaming a part here switches off its title correction in `nss_pd_feed_titles()`. The IDs are in the `nss_stock_rewritten` option.
+- The last 20 changes of a part are kept in `_nss_stock_log`.
+- Parts are hidden, never deleted.
+
 ## Category, repair and city pages
 
 - `inc/category-copy.php`: title, description, H1, intro, guide and FAQs for each sub-category, plus the rules that decide which refurbished laptops each brand, price, processor, RAM and SSD group lists. Values saved in WordPress (Rank Math title/description, "NSS on-page SEO" panel) win.

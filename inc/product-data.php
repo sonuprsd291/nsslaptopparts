@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 /* ---------- feed titles ---------- */
 
 function nss_pd_feed_titles() {
-    return array(
+    $titles = array(
         8456  => 'ASUS ROG G531GT Laptop Speaker Set, Left and Right, Replacement',
         8473  => 'Seagate ST1000LM035 1TB 2.5 inch SATA Laptop Hard Disk Drive 5400 RPM',
         8489  => 'HP 15-da Series DC Power Jack Cable, Laptop Charging Port Replacement',
@@ -99,6 +99,8 @@ function nss_pd_feed_titles() {
         10185 => 'HP Pavilion 15-r Laptop Motherboard Core i5 LA-B972P LA-A992P Replacement',
         11873 => 'Dell Inspiron 15 3510 3511 3515 3520 3525 LCD Back Cover with Front Bezel, Replacement',
     );
+    /* A part renamed in the stock app uses its new name. */
+    return function_exists( 'nss_stock_rewritten' ) ? array_diff_key( $titles, nss_stock_rewritten( 'name' ) ) : $titles;
 }
 
 function nss_pd_feed_title( $id, $title, $mode = 'parts' ) {
