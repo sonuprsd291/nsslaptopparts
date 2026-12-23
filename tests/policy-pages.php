@@ -19,4 +19,6 @@ t( false === strpos( nss_policy_shipping_meta( 'We are not responsible for any d
 $GLOBALS['slug'] = 'privacy-policy';
 $priv = nss_policy_content( 'old text' );
 t( 0 === strpos( $priv, 'old text' ) && false !== strpos( $priv, 'Google Analytics' ) && false !== strpos( $priv, 'hashed' ), 'Privacy policy keeps its text and discloses analytics' );
+$GLOBALS['slug'] = 'shipping-return';
+t( 1 === substr_count( nss_policy_content( 'old' ), '<h1' ), 'Shipping & Return has its own H1' );
 exit( $fail ? 1 : 0 );

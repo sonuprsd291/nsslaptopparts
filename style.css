@@ -4,7 +4,7 @@
  Description:  NSS Laptop Parts child theme - SEO, schema & UX enhancements
  Author:       NSS Laptop Service Center
  Template:     miniture
- Version:      3.14.0
+ Version:      3.15.2
  Text Domain:  nss-laptop-parts
 */
 
@@ -1096,6 +1096,9 @@ html.nss-lock #ht-ctc-chat { display: none !important; }
 .nss-rc-item__price small { font-size: 11px; font-weight: 600; color: var(--nss-muted); text-transform: uppercase; letter-spacing: .04em; }
 .nss-rc-item__price s { font-size: 12px; font-weight: 400; color: var(--nss-muted); }
 .nss-rc-item__go { color: var(--nss-red); font-size: 18px; font-weight: 700; }
+.nss-rt .nss-grid-2 { grid-template-columns: 1fr 1fr; }
+@media (max-width: 1024px) { .nss-rt .nss-grid-2 { grid-template-columns: 1fr; } }
+.nss-rc-item--plain { grid-template-columns: minmax(0, 1fr) auto 20px; padding: 16px; }
 .nss-rc-empty { margin-top: 16px; padding: 24px; border: 1px dashed #d6d6d6; border-radius: 12px; background: #fff; }
 .nss-rc-empty p { margin: 0 0 14px; }
 
@@ -1123,6 +1126,7 @@ html.nss-lock #ht-ctc-chat { display: none !important; }
 @media (max-width: 600px) {
     .nss-rc-hero { padding: 18px 0 32px; }
     .nss-rc-item { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 12px; padding: 10px 12px 10px 10px; }
+    .nss-rc-item--plain { grid-template-columns: minmax(0, 1fr) auto; padding: 14px; }
     .nss-rc-item img, .nss-rc-item__ph { width: 48px; height: 48px; }
     .nss-rc-item__go { display: none; }
     .nss-rc-brands { grid-template-columns: 1fr; }

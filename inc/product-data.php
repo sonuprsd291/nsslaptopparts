@@ -184,14 +184,20 @@ function nss_pd_descriptions() {
     );
 }
 
-function nss_pd_genuine_ids() {
-    return array( 8456, 9540, 9546, 9932, 9938, 9941, 9948, 10182, 10185 );
-}
-
+/* No product claims to be "genuine" or "original" until the supplier can prove
+ * it, so this runs on every product. */
 function nss_pd_no_genuine( $id, $text ) {
-    if ( ! is_string( $text ) || ! in_array( (int) $id, nss_pd_genuine_ids(), true ) ) return $text;
-    $out = preg_replace( '/\bgenuine(?:\s|&nbsp;)+/iu', '', $text );
-    return is_string( $out ) ? $out : $text;
+    if ( ! is_string( $text ) || ! preg_match( '/genuine|original/i', $text ) ) return $text;
+    $out = str_replace( array( ' (4.5mm Pin, Original)', 'SR03XL Original OEM', 'Display Screen**' ), array( ' (4.5mm Pin)', 'SR03XL', 'Display Screen.' ), $text );
+    /* Tags already stripped: "Laptop BatteryGenuine HP" -> "Laptop Battery. HP" */
+    $out = preg_replace( '/(?<=[\w)])Genuine(?:\s|&nbsp;)+/u', '. ', $out );
+    $out = preg_replace_callback( '/(?<=[\w)]\. )replacement/u', function () { return 'Replacement'; }, (string) $out );
+    /* "Genuine replacement" -> "Replacement", also across an opening tag. */
+    $out = preg_replace_callback( '/\bGenuine(?:\s|&nbsp;)+((?:<[^>]*>)*)(\w)/u', function ( $m ) {
+        return $m[1] . strtoupper( $m[2] );
+    }, (string) $out );
+    $out = preg_replace( '/\bgenuine(?:\s|&nbsp;)+/u', '', (string) $out );
+    return is_string( $out ) && '' !== $out ? $out : $text;
 }
 
 function nss_pd_description( $id, $text ) {
@@ -226,6 +232,15 @@ add_filter( 'the_content', 'nss_pd_filter_content', 1 );
 function nss_pd_filter_content( $content ) {
     if ( is_admin() || ! nss_is_product() || (int) get_the_ID() !== (int) get_queried_object_id() ) return $content;
     return nss_pd_description( get_the_ID(), $content );
+}
+
+/* The stored excerpt also feeds the page summary, meta and social text. */
+add_filter( 'woocommerce_short_description', 'nss_pd_summary_text', 5 );
+add_filter( 'rank_math/frontend/description', 'nss_pd_summary_text', 90 );
+add_filter( 'rank_math/opengraph/facebook/og_description', 'nss_pd_summary_text', 90 );
+add_filter( 'rank_math/opengraph/twitter/twitter_description', 'nss_pd_summary_text', 90 );
+function nss_pd_summary_text( $text ) {
+    return nss_is_product() ? nss_pd_no_genuine( 0, $text ) : $text;
 }
 
 /* ---------- page schema ---------- */
@@ -270,4 +285,61 @@ function nss_pd_product_schema( $entity, $product ) {
     if ( function_exists( 'nss_ps_schema' ) ) $entity = nss_ps_schema( $entity, $id );
     if ( isset( $entity['description'] ) ) $entity['description'] = nss_pd_no_genuine( $id, $entity['description'] );
     return $entity;
+}
+
+/* ---------- posters with a wrong phone number ---------- */
+
+/* These uploaded posters print phone numbers that are not ours. Show the clean
+ * photo instead until corrected posters are uploaded. */
+function nss_pd_poster_map() {
+    return array(
+        'Acer-Laptop-Motherboard-Cost-Ad.webp'                 => 11420,
+        'Acer-Laptop-Headphone-Jack-Cost-Poster.webp'          => 11426,
+        'Acer-Laptop-Power-Components-Ad.webp'                 => 11432,
+        'Acer-Laptop-Touchpad-Product-Ad.webp'                 => 11438,
+        'Acer-Laptop-Hardware-Repair-Graphic.webp'             => 11444,
+        'Acer-Laptop-SSD-HDD-Cost.webp'                        => 11450,
+        'Acer-Laptop-Speaker-Cost-Promo.webp'                  => 11456,
+        'Acer-Laptop-Fan-Cost-Advertisement-1.webp'            => 11462,
+        'Acer-Laptop-Hinge-Cost-Graphic.webp'                  => 11468,
+        'Acer-Laptop-Battery-Cost-Infographic.webp'            => 11474,
+        'Acer-Laptop-Keyboard-Upgrade-Ad.webp'                 => 11480,
+        'Acer-Laptop-Screen-Cost-Ad.webp'                      => 11486,
+        'Acer-Laptop-Body-Cost-Promo.webp'                     => 11492,
+        'NSS_Microsoft20Surface20Hard20Drive20Cost.jpg'        => 11694,
+    );
+}
+
+/** Clean photo array( url, width, height ) for an attachment, or false. */
+function nss_pd_clean_poster( $attachment_id ) {
+    static $cache = array();
+    $attachment_id = (int) $attachment_id;
+    if ( isset( $cache[ $attachment_id ] ) ) return $cache[ $attachment_id ];
+    $name = basename( (string) get_post_meta( $attachment_id, '_wp_attached_file', true ) );
+    $map  = nss_pd_poster_map();
+    $out  = false;
+    if ( isset( $map[ $name ] ) ) {
+        $file = '/assets/repair-photos/' . $map[ $name ] . '.jpg';
+        $path = get_stylesheet_directory() . $file;
+        $size = is_readable( $path ) ? getimagesize( $path ) : false;
+        if ( $size ) $out = array( get_stylesheet_directory_uri() . $file, $size[0], $size[1] );
+    }
+    return $cache[ $attachment_id ] = $out;
+}
+
+add_filter( 'wp_get_attachment_image_src', 'nss_pd_poster_src', 20, 2 );
+function nss_pd_poster_src( $image, $attachment_id ) {
+    if ( is_admin() || ! $image ) return $image;
+    $clean = nss_pd_clean_poster( $attachment_id );
+    return $clean ? array( $clean[0], $clean[1], $clean[2], false ) : $image;
+}
+add_filter( 'wp_get_attachment_url', 'nss_pd_poster_url', 20, 2 );
+function nss_pd_poster_url( $url, $attachment_id ) {
+    if ( is_admin() ) return $url;
+    $clean = nss_pd_clean_poster( $attachment_id );
+    return $clean ? $clean[0] : $url;
+}
+add_filter( 'wp_calculate_image_srcset', 'nss_pd_poster_srcset', 20, 5 );
+function nss_pd_poster_srcset( $sources, $size, $src, $meta, $attachment_id ) {
+    return ! is_admin() && nss_pd_clean_poster( $attachment_id ) ? array() : $sources;
 }

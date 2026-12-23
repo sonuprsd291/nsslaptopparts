@@ -457,6 +457,7 @@ function nss_rc_render_hub() {
                 </div>
             </div>
         </section>
+        <?php if ( function_exists( 'nss_rt_render_overview' ) ) nss_rt_render_overview( 'Laptop repair prices by problem', 'Lowest starting price across all brands. Tap a repair to compare brands.' ); ?>
         <?php if ( function_exists( 'nss_render_why_nss' ) ) nss_render_why_nss(); ?>
         <?php if ( function_exists( 'nss_render_final_cta' ) ) nss_render_final_cta( $ctx ); ?>
     </div>

@@ -133,7 +133,7 @@ $shop_page = true;
 check( nss_archive_heading( '<h3 class="kitify-breadcrumbs__title">Shop</h3>' ) === '<h1 class="kitify-breadcrumbs__title">Laptop Parts &amp; Accessories</h1>', 'Promote the existing Kitify archive title to one H1' );
 $shop_page = false;
 $org = output_of( 'nss_schema_website_org' );
-check( str_contains( $org, '9560998071' ) && str_contains( $org, 'New Delhi' ) && ! str_contains( $org, '9999999999' ), 'Business schema matches published contact details' );
+check( str_contains( $org, '9711308884' ) && str_contains( $org, 'New Delhi' ) && ! str_contains( $org, '9999999999' ), 'Business schema matches published contact details' );
 echo "All regression checks passed.\n";
 check( 'Touchpad' === nss_pp_service_label( 'HP Laptop Touchpad Cost', 'HP' ), 'Brand removal is whole-word (HP does not eat touchpad)' );
 

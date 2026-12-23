@@ -24,7 +24,7 @@ function nss_cat_root_slug() {
 
 /* Category trees that use this template. */
 function nss_cat_root_slugs() {
-    return array( 'laptop-parts', 'refurbished-laptops', 'macbook-spare-parts' );
+    return array( 'laptop-parts', 'refurbished-laptops', 'macbook-spare-parts', 'monitors', 'electronic' );
 }
 
 /* The root term (one of nss_cat_root_slugs) a term belongs to, or null. */
@@ -167,8 +167,15 @@ function nss_cat_defaults() {
     );
 }
 
-/* Defaults for a term: its own, else its closest ancestor's. */
+/* Written copy for a sub-category (inc/category-copy.php), or null. */
+function nss_cat_copy( $term ) {
+    return function_exists( 'nss_cc_get' ) && $term && ! empty( $term->slug ) ? nss_cc_get( $term->slug ) : null;
+}
+
+/* Defaults for a term: its own copy, else its closest ancestor's. */
 function nss_cat_default_for( $term ) {
+    $copy = nss_cat_copy( $term );
+    if ( $copy ) return $copy;
     $d = nss_cat_defaults();
     if ( isset( $d[ $term->slug ] ) ) return $d[ $term->slug ];
     foreach ( array_reverse( get_ancestors( $term->term_id, 'product_cat', 'taxonomy' ) ) as $aid ) {
@@ -187,12 +194,16 @@ function nss_cat_name( $term ) {
 
 function nss_cat_h1( $term ) {
     $v = trim( (string) get_term_meta( $term->term_id, 'nss_cat_h1', true ) );
-    return '' !== $v ? $v : nss_cat_name( $term );
+    if ( '' !== $v ) return $v;
+    $copy = nss_cat_copy( $term );
+    return $copy ? $copy['h1'] : nss_cat_name( $term );
 }
 
 function nss_cat_intro( $term ) {
     $v = trim( (string) get_term_meta( $term->term_id, 'nss_cat_intro', true ) );
     if ( '' !== $v ) return $v;
+    $copy = nss_cat_copy( $term );
+    if ( $copy ) return $copy['intro'];
     $desc = trim( wp_strip_all_tags( (string) $term->description ) );
     if ( '' !== $desc ) return $desc;
     $d = nss_cat_default_for( $term );
@@ -247,6 +258,17 @@ function nss_cat_products( $term ) {
     static $cache = array();
     if ( isset( $cache[ $term->term_id ] ) ) return $cache[ $term->term_id ];
     if ( ! function_exists( 'wc_get_products' ) ) return array();
+    /* Refurbished brand / price / configuration groups: list every laptop that
+       fits the group, not only the one filed under it. */
+    if ( 'refurbished-laptops' !== $term->slug && function_exists( 'nss_cc_in_group' ) && null !== nss_cc_in_group( $term->slug, '', 0 ) ) {
+        $root = get_term_by( 'slug', 'refurbished-laptops', 'product_cat' );
+        if ( $root && ! is_wp_error( $root ) ) {
+            $group = array_values( array_filter( nss_cat_products( $root ), function ( $p ) use ( $term ) {
+                return nss_cc_in_group( $term->slug, $p->get_name(), $p->get_price() );
+            } ) );
+            return $cache[ $term->term_id ] = nss_cc_sort( $term->slug, $group );
+        }
+    }
     $products = wc_get_products( array(
         'status'     => 'publish',
         'limit'      => 200,
@@ -280,14 +302,37 @@ function nss_cat_seo_title( $title ) {
 }
 
 function nss_cat_auto_title( $term ) {
+    $copy = nss_cat_copy( $term );
+    if ( $copy ) return $copy['title'];
+    /* The homepage already uses "Buy Laptop Parts Online in India". */
+    if ( 'laptop-parts' === $term->slug ) return 'Laptop Spare Parts: Prices for All Brands | NSS Laptop Parts';
     $t = 'Buy ' . nss_cat_name( $term ) . ' Online in India | NSS Laptop Parts';
     if ( strlen( $t ) > 62 ) $t = nss_cat_name( $term ) . ' | NSS Laptop Parts';
     return $t;
 }
 
+/* {n} and {from} in written descriptions. With no priced product the phrase is dropped. */
+function nss_cat_fill( $text, $count, $from ) {
+    if ( $from > 0 ) return strtr( $text, array( '{n}' => (string) (int) $count, '{from}' => "\u{20B9}" . number_format( (float) $from ) ) );
+    $text = preg_replace( '/,? from \{from\}/', '', $text );
+    return trim( preg_replace( '/\s+/', ' ', str_replace( array( '{n} laptops', '{n} ', '{n}' ), '', $text ) ) );
+}
+
+/* Rank Math falls back to the category's short description; use ours unless a
+   description was written for this category. */
+add_filter( 'rank_math/frontend/description', 'nss_cat_seo_description', 25 );
+function nss_cat_seo_description( $desc ) {
+    $term = nss_cat_current_term();
+    if ( ! $term || ! nss_cat_copy( $term ) ) return $desc;
+    if ( '' !== trim( (string) get_term_meta( $term->term_id, 'rank_math_description', true ) ) ) return $desc;
+    return nss_cat_auto_description( $term );
+}
+
 function nss_cat_auto_description( $term ) {
     $products = nss_cat_products( $term );
     $range = nss_cat_price_range( $products );
+    $copy = nss_cat_copy( $term );
+    if ( $copy ) return nss_cat_fill( $copy['desc'], count( $products ), $range[0] );
     $name = strtolower( nss_cat_name( $term ) );
     $d = 'Buy ' . $name . ' online';
     if ( $products ) $d .= ': ' . count( $products ) . ' ' . ( 1 === count( $products ) ? 'product' : 'products' ) . ( $range[0] ? ' from ₹' . number_format( $range[0] ) : '' );
@@ -465,7 +510,7 @@ function nss_cat_render( $term ) {
     $refurb   = nss_cat_is_refurb( $term );
     $wa       = 'https://wa.me/' . $f['wa'] . '?text=' . rawurlencode( $refurb
         ? 'Hi NSS, I am looking for a refurbished laptop. My budget and use: '
-        : 'Hi NSS, I am looking for a ' . strtolower( nss_cat_name( $term ) ) . ' part. My laptop model is: ' );
+        : 'Hi NSS, I have a question about ' . strtolower( nss_cat_h1( $term ) ) . '. My laptop model is: ' );
     /* Chips: root shows its sections; a section shows its own sub-categories
        (or the other sections if it has none); a sub-category shows its siblings. */
     $root = nss_cat_root_for( $term );
@@ -579,7 +624,7 @@ function nss_cat_render( $term ) {
 
         <section class="nss-section" id="nss-faq">
             <div class="nss-wrap nss-wrap--narrow">
-                <h2 class="nss-h2"><?php echo esc_html( nss_cat_name( $term ) ); ?>: questions</h2>
+                <h2 class="nss-h2"><?php echo esc_html( nss_cat_h1( $term ) ); ?>: questions</h2>
                 <div class="nss-faq-list">
                 <?php foreach ( nss_cat_faqs( $term ) as $i => $q ) : ?>
                     <details class="nss-faq-item"<?php echo 0 === $i ? ' open' : ''; ?>>

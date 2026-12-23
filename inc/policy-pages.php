@@ -10,6 +10,9 @@
  *    order is confirmed until full payment), and no "images are illustrative".
  *  - Any page: transit damage is covered by the 7-day replacement, matching the
  *    Return & Refund policy, instead of "not responsible".
+ *  - Shipping & Return (/shipping-return/): had unfilled "[Your Email Address]"
+ *    placeholders and different terms; now a summary of the two real policies.
+ *  - Section headings: H5 -> H2 / H3, so each policy has a proper outline.
  *  - Privacy policy: states what inc/ga4-tracking.php sends to Google.
  *
  * @package nss-laptop-parts
@@ -49,6 +52,37 @@ function nss_policy_shipping_html() {
         . '<p>NSS Laptop Parts, A-357, Ground Floor, Gulab Bagh, Uttam Nagar, New Delhi 110059. Phone and WhatsApp +91 97113 08884, email support@nsslaptopparts.in. <a href="' . $contact . '">Contact us</a>.</p>';
 }
 
+/* Summary of the shipping policy and the Return & Refund Policy. Keep the
+ * terms the same as those two pages. */
+function nss_policy_shipping_return_html() {
+    $ship    = esc_url( home_url( '/shipping-policy/' ) );
+    $returns = esc_url( home_url( '/return-refund-policy/' ) );
+    $contact = esc_url( home_url( '/contact-us/' ) );
+    return '<h1>Shipping &amp; Return</h1><p>A summary of how we deliver orders and handle returns. The full terms are in our <a href="' . $ship . '">Shipping Policy</a> and <a href="' . $returns . '">Return &amp; Refund Policy</a>.</p>'
+        . '<h2>Shipping</h2>'
+        . '<ul><li>Delivery is free on every order to any serviceable PIN code in India.</li><li>Orders are dispatched within 1&ndash;3 business days, Monday to Saturday, excluding public holidays.</li><li>Delivery time after dispatch depends on your location and our courier partner.</li><li>Pay online by UPI, card or netbanking, or choose Cash on Delivery.</li><li>We ship only within India.</li></ul>'
+        . '<h2>What you can return</h2>'
+        . '<p>You can ask for a replacement or refund within 7 days of delivery if the item is damaged, defective or not as described. It must be unused, in its original condition and packaging, with all accessories and labels.</p>'
+        . '<h2>What cannot be returned</h2>'
+        . '<ul><li>Items that have been used, installed or altered</li><li>Items with physical damage, burn marks or signs of tampering</li><li>Items ordered by mistake or no longer needed</li><li>Requests made more than 7 days after delivery</li></ul>'
+        . '<h2>How to request a return</h2>'
+        . '<ol><li>Email support@nsslaptopparts.in with your order ID, the reason and clear photos if the item is damaged or defective.</li><li>We check the request and guide you through the return.</li><li>Once approved, send the item to our return address. Return shipping charges may apply in some cases, unless the fault is ours.</li></ol>'
+        . '<h2>Refunds</h2>'
+        . '<p>After we receive and inspect the item, we replace it or refund you. Refunds go to your original payment method within 7&ndash;10 business days of approval.</p>'
+        . '<h2>Contact</h2>'
+        . '<p>NSS Laptop Parts, A-357, Ground Floor, Gulab Bagh, Uttam Nagar, New Delhi 110059. Phone and WhatsApp +91 97113 08884, email support@nsslaptopparts.in. <a href="' . $contact . '">Contact us</a>.</p>';
+}
+
+/* The saved policies use H5 for every heading. Numbered sections become H2,
+ * the unnumbered ones inside a section H3. */
+function nss_policy_headings( $html ) {
+    return preg_replace_callback( '#<h5(\s[^>]*)?>(.*?)</h5>#is', function ( $m ) {
+        $text = trim( html_entity_decode( strip_tags( $m[2] ), ENT_QUOTES, 'UTF-8' ) );
+        $tag  = preg_match( '/^(\d+\.|Analytics)/', $text ) ? 'h2' : 'h3';
+        return '<' . $tag . $m[1] . '>' . $m[2] . '</' . $tag . '>';
+    }, $html );
+}
+
 function nss_policy_analytics_html() {
     return '<h5><strong>Analytics and ad measurement</strong></h5>'
         . '<p>We use Google Analytics to understand how visitors use our website and which pages lead to enquiries and orders. It records page visits, WhatsApp and call button clicks, enquiry form submissions and purchases.</p>'
@@ -60,8 +94,13 @@ add_filter( 'the_content', 'nss_policy_content', 20 );
 function nss_policy_content( $content ) {
     if ( ! is_string( $content ) || ! function_exists( 'is_page' ) || ! is_page() ) return $content;
     if ( is_page( 'shipping-policy' ) ) return nss_policy_shipping_html();
+    if ( is_page( 'shipping-return' ) ) return nss_policy_shipping_return_html();
     if ( is_page( 'privacy-policy' ) ) $content .= nss_policy_analytics_html();
-    return strtr( $content, nss_policy_replacements() );
+    $content = strtr( $content, nss_policy_replacements() );
+    foreach ( array( 'privacy-policy', 'terms-conditions', 'return-refund-policy', 'disclaimer' ) as $slug ) {
+        if ( is_page( $slug ) ) return (string) nss_policy_headings( $content );
+    }
+    return $content;
 }
 
 /* Shipping page meta: Rank Math reads the saved page text, which still had the

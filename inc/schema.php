@@ -51,7 +51,7 @@ function nss_schema_website_org() {
             ),
             'image'       => nss_logo_url(),
             'description' => 'NSS Laptop Service Center provides professional laptop repair, spare parts and service across multiple cities in India.',
-            'telephone'   => '+91-9560998071',
+            'telephone'   => '+91-9711308884',
             'email'       => 'support@nsslaptopparts.in',
             'address'     => array(
                 '@type'           => 'PostalAddress',
@@ -203,7 +203,13 @@ function nss_schema_breadcrumb() {
         );
         /* Primary category */
         $terms = get_the_terms( get_the_ID(), 'product_cat' );
-        if ( $terms && ! is_wp_error( $terms ) ) {
+        $brand_page = nss_schema_repair_brand( nss_get_current_product() );
+        if ( $brand_page ) {
+            /* Repair listing: Home > Laptop Repair Cost > brand page > listing */
+            $items[1]['name'] = 'Laptop Repair Cost';
+            $items[1]['item'] = nss_rc_url( 'hub' );
+            $items[] = array( '@type' => 'ListItem', 'position' => $position++, 'name' => nss_rc_title( $brand_page ), 'item' => nss_rc_url( $brand_page ) );
+        } elseif ( $terms && ! is_wp_error( $terms ) ) {
             $term = reset( $terms );
             $items[] = array(
                 '@type'    => 'ListItem',
@@ -222,11 +228,12 @@ function nss_schema_breadcrumb() {
 
     } elseif ( nss_is_product_category() ) {
         $term    = get_queried_object();
+        $repair  = function_exists( 'nss_rt_current_term' ) && nss_rt_current_term();
         $items[] = array(
             '@type'    => 'ListItem',
             'position' => $position++,
-            'name'     => 'Shop',
-            'item'     => get_permalink( wc_get_page_id( 'shop' ) ),
+            'name'     => $repair ? 'Laptop Repair Cost' : 'Shop',
+            'item'     => $repair ? nss_rc_url( 'hub' ) : get_permalink( wc_get_page_id( 'shop' ) ),
         );
         $items[] = array(
             '@type'    => 'ListItem',
@@ -255,6 +262,14 @@ function nss_schema_breadcrumb() {
     echo '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE ) . '</script>' . "\n";
 }
 add_action( 'wp_head', 'nss_schema_breadcrumb', 8 );
+
+/* Key of the brand repair-cost page a repair listing belongs to, or ''. */
+function nss_schema_repair_brand( $product ) {
+    if ( ! $product || ! function_exists( 'nss_rc_brands' ) || ! nss_is_cost_page( $product ) ) return '';
+    $brand = strtolower( nss_get_product_brand( $product ) );
+    if ( '' === $brand && false !== stripos( $product->get_name(), 'macbook' ) ) $brand = 'apple';
+    return isset( nss_rc_brands()[ $brand ] ) ? $brand : '';
+}
 
 
 /* =====================================================

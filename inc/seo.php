@@ -138,10 +138,9 @@ function nss_page_meta_map() {
         'privacy-policy'              => 'How NSS Laptop Parts collects, uses and protects your personal data when you browse, order parts or book a laptop repair.',
         'terms-conditions'            => 'Terms for buying laptop parts and repair services from NSS Laptop Parts: orders, pricing, payments, delivery, returns and warranty.',
         'return-refund-policy'        => 'Return a laptop part within 7 days of delivery. What can be returned, how to raise a request and when your refund is paid.',
-        'shipping-return'             => 'Free delivery across India, dispatch in 1-3 business days, Cash on Delivery and 7-day replacement for faulty parts on laptop parts from NSS.',
+        'shipping-return'             => 'Shipping and returns at NSS Laptop Parts: free delivery across India, dispatch in 1-3 business days, and return requests accepted within 7 days of delivery.',
         'shipping-policy'             => 'Free delivery across India on every order. Dispatch in 1-3 business days, Cash on Delivery available, and damaged parcels replaced or refunded.',
         'disclaimer'                  => 'Disclaimer for NSS Laptop Parts: product information, brand names, prices and the limits of our liability.',
-        'laptop-repair-services-mumbai' => 'Laptop repair and laptop parts in Mumbai. Walk in at NSS Dadar West, Thane or Navi Mumbai, or book doorstep pickup.',
     );
 }
 
