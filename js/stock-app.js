@@ -44,7 +44,7 @@
     function toast(text, action, run) {
         var t = $('toast');
         /* An open sheet covers the page, so the message goes inside it. */
-        ($('sheet').open ? $('sheet') : document.body).appendChild(t);
+        ($('sheet').open ? $('sheet') : $('order').open ? $('order') : document.body).appendChild(t);
         t.textContent = '';
         t.appendChild(el('span', '', text));
         if (action) {
@@ -78,6 +78,7 @@
     }
 
     function draw() {
+        if (view === 'orders') return;
         var chips = $('chips');
         chips.textContent = '';
         filters.forEach(function (f) {
@@ -238,18 +239,188 @@
             });
             draw();
         }).catch(function (e) {
-            $('list').textContent = '';
-            $('list').removeAttribute('aria-busy');
-            var box = $('empty');
-            box.hidden = false;
-            box.textContent = '';
-            box.appendChild(el('p', '', e.login ? 'You are signed out.' : 'The stock could not be loaded.'));
-            var b = el('button', 'btn', e.login ? 'Sign in' : 'Try again');
-            b.type = 'button';
-            b.addEventListener('click', function () { if (e.login) location.reload(); else load(); });
-            box.appendChild(b);
+            if (view === 'stock') notLoaded(e, 'The stock could not be loaded.', load);
         });
     }
+    function notLoaded(e, text, retry) {
+        $('list').textContent = '';
+        $('list').removeAttribute('aria-busy');
+        var box = $('empty');
+        box.hidden = false;
+        box.textContent = '';
+        box.appendChild(el('p', '', e.login ? 'You are signed out.' : text));
+        var b = el('button', 'btn', e.login ? 'Sign in' : 'Try again');
+        b.type = 'button';
+        b.addEventListener('click', function () { if (e.login) location.reload(); else retry(); });
+        box.appendChild(b);
+    }
+
+    /* ---------- orders ---------- */
+    var view = 'stock';
+    var orders = { rows: [], groups: [], show: 'all', page: 1, more: false, ask: 0, q: '' };
+
+    function loadOrders(older) {
+        /* Only the newest question may answer: typing sends several. */
+        var ask = ++orders.ask;
+        var page = older ? orders.page + 1 : 1;
+        $('older').disabled = true;
+        return call('/orders?show=' + orders.show + '&page=' + page + '&q=' + encodeURIComponent(orders.q)).then(function (data) {
+            if (ask !== orders.ask) return;
+            orders.page = page;
+            orders.groups = data.groups;
+            orders.more = data.more;
+            var have = {};
+            orders.rows = (older ? orders.rows : []).concat(data.orders).filter(function (o) { return have[o.id] ? false : (have[o.id] = true); });
+            drawOrders();
+        }).catch(function (e) {
+            if (ask !== orders.ask || view !== 'orders') return;
+            $('older').disabled = false;
+            if (older) failed(e); else notLoaded(e, 'The orders could not be loaded.', loadOrders);
+        });
+    }
+
+    function drawOrders() {
+        if (view !== 'orders') return;
+        var chips = $('chips');
+        chips.textContent = '';
+        orders.groups.forEach(function (g) {
+            if (!g.count && g.key !== 'all' && g.key !== orders.show) return;
+            var b = el('button', 'chip', g.name + ' ');
+            b.type = 'button';
+            b.appendChild(el('b', '', String(g.count)));
+            b.setAttribute('aria-pressed', String(orders.show === g.key));
+            b.addEventListener('click', function () { orders.show = g.key; drawOrders(); window.scrollTo(0, 0); $('list').setAttribute('aria-busy', 'true'); $('list').textContent = ''; loadOrders(); });
+            chips.appendChild(b);
+        });
+        var list = $('list');
+        list.textContent = '';
+        list.removeAttribute('aria-busy');
+        orders.rows.forEach(function (o) { list.appendChild(orderRow(o)); });
+        $('count').textContent = orders.q && orders.rows.length ? orders.rows.length + (orders.rows.length === 1 ? ' order' : ' orders') + ' found' : '';
+        $('older').hidden = !orders.more;
+        $('older').disabled = false;
+        $('empty').hidden = orders.rows.length > 0;
+        $('empty').textContent = '';
+        if (!orders.rows.length) $('empty').appendChild(el('p', '', orders.q ? 'No order matches "' + orders.q + '".' : 'No orders here.'));
+    }
+
+    function tag(o) { return el('span', 'tag' + (o.tone ? ' tag-' + o.tone : ''), o.status); }
+
+    function orderRow(o) {
+        var li = el('li', 'row');
+        var b = el('button', 'row-open order-open');
+        b.type = 'button';
+        var top = el('span', 'order-line');
+        top.appendChild(el('b', '', o.name || 'Order ' + o.number));
+        top.appendChild(el('b', '', rupees(o.total)));
+        var what = o.items.map(function (i) { return (i.qty > 1 ? i.qty + ' × ' : '') + i.name; }).join(', ');
+        var low = el('span', 'order-line');
+        low.appendChild(el('span', 'order-when', ['#' + o.number, o.city, o.day].filter(Boolean).join(' · ')));
+        low.appendChild(tag(o));
+        b.appendChild(top);
+        b.appendChild(el('span', 'order-what', what));
+        b.appendChild(low);
+        b.addEventListener('click', function () { openOrder(o.id); });
+        li.appendChild(b);
+        return li;
+    }
+
+    function block(title) {
+        var s = el('section', 'block');
+        s.appendChild(el('h3', '', title));
+        $('order-body').appendChild(s);
+        return s;
+    }
+    function sumLine(name, value, strong) {
+        var d = el('p', 'sum' + (strong ? ' sum-all' : ''));
+        d.appendChild(el('span', '', name));
+        d.appendChild(el('span', '', value));
+        return d;
+    }
+
+    function openOrder(id) {
+        call('/orders/' + id).then(function (o) {
+            var body = $('order-body');
+            body.textContent = '';
+            $('order-title').textContent = 'Order #' + o.number;
+            var head = el('p', 'order-head');
+            head.appendChild(tag(o));
+            head.appendChild(el('span', '', o.when));
+            body.appendChild(head);
+
+            var parts = block('Parts');
+            var ul = el('ul');
+            o.items.forEach(function (i) {
+                var li = el('li', 'item');
+                li.appendChild(thumb(i));
+                var t = el('span', 'item-text');
+                t.appendChild(el('span', '', i.name));
+                t.appendChild(el('small', '', ['Quantity ' + i.qty, i.sku].filter(Boolean).join(' · ')));
+                li.appendChild(t);
+                li.appendChild(el('b', '', rupees(i.total)));
+                ul.appendChild(li);
+            });
+            parts.appendChild(ul);
+            if (o.discount) parts.appendChild(sumLine('Discount', '−' + rupees(o.discount)));
+            parts.appendChild(sumLine('Delivery', o.shipping ? rupees(o.shipping) : 'Free'));
+            parts.appendChild(sumLine('Total', rupees(o.total), true));
+            if (o.refunded) parts.appendChild(sumLine('Refunded', '−' + rupees(o.refunded)));
+
+            var pay = block('Payment');
+            pay.appendChild(el('p', '', [o.payment, o.paid ? 'paid ' + o.paid : 'not marked as paid'].filter(Boolean).join(', ')));
+
+            var to = block('Send to');
+            var lines = o.address.length ? o.address : [o.name || 'No address'];
+            to.appendChild(el('address', '', lines.join('\n')));
+            if (o.phone) to.appendChild(el('p', '', o.phone));
+            if (o.email) to.appendChild(el('p', '', o.email));
+            if (o.address.length) {
+                var copy = el('button', 'btn', 'Copy the address');
+                copy.type = 'button';
+                copy.addEventListener('click', function () {
+                    navigator.clipboard.writeText(lines.concat(o.phone ? ['Phone: ' + o.phone] : []).join('\n'))
+                        .then(function () { toast('Address copied.'); }, function () { toast('Could not copy. Press and hold the address instead.'); });
+                });
+                to.appendChild(copy);
+            }
+            if (o.note) block('Note from the customer').appendChild(el('p', 'order-note', o.note));
+
+            var digits = o.phone.replace(/\D/g, '').replace(/^0+/, '');
+            if (digits.length === 10) digits = '91' + digits;
+            $('order-foot').hidden = digits.length < 11;
+            $('order-call').href = 'tel:+' + digits;
+            $('order-wa').href = 'https://wa.me/' + digits + '?text=' + encodeURIComponent('Hello' + (o.name ? ' ' + o.name : '') + ', this is NSS Laptop Parts about your order #' + o.number + '.');
+            $('order').showModal();
+            body.scrollTop = 0;
+        }).catch(failed);
+    }
+
+    /* The address of the page holds the tab, so the phone's back button works. */
+    function go() {
+        var next = location.hash === '#orders' ? 'orders' : 'stock';
+        if ($('order').open) $('order').close();
+        if (next === view && $('list').children.length) return;
+        view = next;
+        var on = view === 'orders';
+        $('tab-stock').toggleAttribute('aria-current', !on);
+        $('tab-orders').toggleAttribute('aria-current', on);
+        if (!on) $('tab-stock').setAttribute('aria-current', 'page'); else $('tab-orders').setAttribute('aria-current', 'page');
+        $('q').value = on ? orders.q : '';
+        $('q').placeholder = on ? 'Name, phone or order number' : 'Find by name, model or code';
+        $('q-label').textContent = on ? 'Find an order' : 'Find a part';
+        $('add').hidden = on;
+        $('older').hidden = true;
+        $('empty').hidden = true;
+        $('count').textContent = '';
+        $('chips').textContent = '';
+        $('list').textContent = '';
+        $('list').setAttribute('aria-busy', 'true');
+        window.scrollTo(0, 0);
+        if (on) loadOrders(); else if (state.parts.length) draw(); else load();
+    }
+    window.addEventListener('hashchange', go);
+    $('older').addEventListener('click', function () { loadOrders(true); });
+    $('order-close').addEventListener('click', function () { $('order').close(); });
 
     /* ---------- the form ---------- */
     var texts = ['name', 'category', 'price', 'mrp', 'qty', 'fits', 'description', 'sku', 'barcode'];
@@ -465,14 +636,18 @@
     $('sheet').addEventListener('cancel', function (e) { e.preventDefault(); closeSheet(); });
     $('add').addEventListener('click', function () { openNew(''); });
     var timer;
-    $('q').addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(draw, 120); });
+    $('q').addEventListener('input', function () { clearTimeout(timer); 
+        if (view === 'orders') timer = setTimeout(function () { orders.q = $('q').value.trim(); loadOrders(); }, 400);
+        else timer = setTimeout(draw, 120);
+    });
 
     /* Orders change the stock while the app is in the background. */
     var left = 0;
     document.addEventListener('visibilitychange', function () {
         if (document.hidden) { left = Date.now(); return; }
-        if (left && Date.now() - left > 60000 && !$('sheet').open && !Object.keys(waiting).length) load();
+        if (!left || Date.now() - left < 60000 || $('sheet').open || $('order').open || Object.keys(waiting).length) return;
+        if (view === 'orders') loadOrders(); else load();
     });
 
-    load();
+    go();
 }());

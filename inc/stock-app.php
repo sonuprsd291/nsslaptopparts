@@ -4,6 +4,8 @@
  *
  *  - One phone-first page to find a part, change its stock or price, and add a
  *    new part. It can be put on the phone's home screen and opens like an app.
+ *  - An Orders tab shows the website's orders and what is needed to send them.
+ *    It only reads: an order's status is changed in WooCommerce.
  *  - It reads and saves WooCommerce products, so the shop, the model check and
  *    the Google feed follow every change. There is no second stock list.
  *  - Who can use it: shop managers, admins, and the "Stock manager" role made
@@ -305,6 +307,144 @@ function nss_stock_rest_create( $request ) {
 function nss_stock_rest_update( $request ) {
     $p = nss_stock_find( $request );
     return is_wp_error( $p ) ? $p : nss_stock_apply( $p, $request, false );
+}
+
+/* =====================================================
+   ORDERS, read only
+   ===================================================== */
+add_action( 'rest_api_init', 'nss_stock_orders_rest' );
+function nss_stock_orders_rest() {
+    register_rest_route( 'nss/v1', '/stock/orders', array(
+        'methods'             => 'GET',
+        'callback'            => 'nss_stock_rest_orders',
+        'permission_callback' => 'nss_stock_can',
+        'args'                => array(
+            'show' => array( 'type' => 'string', 'default' => 'all' ),
+            'q'    => array( 'type' => 'string', 'default' => '' ),
+            'page' => array( 'type' => 'integer', 'default' => 1, 'minimum' => 1 ),
+        ),
+    ) );
+    register_rest_route( 'nss/v1', '/stock/orders/(?P<id>\d+)', array(
+        'methods'             => 'GET',
+        'callback'            => 'nss_stock_rest_order',
+        'permission_callback' => 'nss_stock_can',
+        'args'                => array( 'id' => array( 'type' => 'integer', 'required' => true ) ),
+    ) );
+}
+
+/* The buttons above the list: name, WooCommerce statuses. */
+function nss_stock_order_groups() {
+    return array(
+        'all'       => array( 'All', array() ),
+        'send'      => array( 'To send', array( 'processing', 'on-hold' ) ),
+        'unpaid'    => array( 'Not paid', array( 'pending', 'failed' ) ),
+        'done'      => array( 'Completed', array( 'completed' ) ),
+        'cancelled' => array( 'Cancelled', array( 'cancelled', 'refunded' ) ),
+    );
+}
+
+/* Status in the manager's words, and its colour. */
+function nss_stock_order_status( $o ) {
+    $map = array(
+        'processing' => array( 'To send', 'low' ),
+        'on-hold'    => array( 'On hold', 'low' ),
+        'pending'    => array( 'Not paid', 'out' ),
+        'failed'     => array( 'Payment failed', 'out' ),
+        'completed'  => array( 'Completed', 'ok' ),
+        'cancelled'  => array( 'Cancelled', '' ),
+        'refunded'   => array( 'Refunded', '' ),
+    );
+    return $map[ $o->get_status() ] ?? array( wc_get_order_status_name( $o->get_status() ), '' );
+}
+
+/* Statuses that count as an order: not carts left at checkout. */
+function nss_stock_order_statuses() {
+    return array_values( array_diff( array_map( function ( $s ) { return preg_replace( '/^wc-/', '', $s ); }, array_keys( wc_get_order_statuses() ) ), array( 'checkout-draft' ) ) );
+}
+
+function nss_stock_plain( $text ) {
+    return trim( html_entity_decode( wp_strip_all_tags( (string) $text ), ENT_QUOTES, 'UTF-8' ) );
+}
+
+function nss_stock_order_row( $o, $full = false ) {
+    $items = array();
+    foreach ( $o->get_items() as $item ) {
+        $x = array( 'name' => nss_stock_plain( $item->get_name() ), 'qty' => (int) $item->get_quantity() );
+        if ( $full ) {
+            $p          = $item->get_product();
+            $x['total'] = (float) $item->get_total() + (float) $item->get_total_tax();
+            $x['sku']   = $p ? (string) $p->get_sku() : '';
+            $x['photo'] = $p && $p->get_image_id() ? (string) wp_get_attachment_image_url( $p->get_image_id(), 'woocommerce_thumbnail' ) : '';
+        }
+        $items[] = $x;
+    }
+    $made   = $o->get_date_created();
+    $status = nss_stock_order_status( $o );
+    $row    = array(
+        'id'     => $o->get_id(),
+        'number' => (string) $o->get_order_number(),
+        'when'   => $made ? wp_date( 'j M Y, g:i a', $made->getTimestamp() ) : '',
+        'day'    => $made ? wp_date( wp_date( 'Y' ) === wp_date( 'Y', $made->getTimestamp() ) ? 'j M' : 'j M Y', $made->getTimestamp() ) : '',
+        'name'   => nss_stock_plain( $o->get_formatted_billing_full_name() ),
+        'city'   => nss_stock_plain( $o->get_shipping_city() ?: $o->get_billing_city() ),
+        'total'  => (float) $o->get_total(),
+        'status' => $status[0],
+        'tone'   => $status[1],
+        'items'  => $items,
+    );
+    if ( $full ) {
+        $address = $o->get_formatted_shipping_address() ?: $o->get_formatted_billing_address();
+        $paid    = $o->get_date_paid();
+        $row    += array(
+            'phone'    => nss_stock_plain( $o->get_billing_phone() ),
+            'email'    => nss_stock_plain( $o->get_billing_email() ),
+            'address'  => array_values( array_filter( array_map( 'nss_stock_plain', preg_split( '#<br\s*/?>#i', (string) $address ) ), 'strlen' ) ),
+            'note'     => nss_stock_plain( $o->get_customer_note() ),
+            'payment'  => nss_stock_plain( $o->get_payment_method_title() ),
+            'paid'     => $paid ? wp_date( 'j M Y, g:i a', $paid->getTimestamp() ) : '',
+            'shipping' => (float) $o->get_shipping_total() + (float) $o->get_shipping_tax(),
+            'discount' => (float) $o->get_discount_total() + (float) $o->get_discount_tax(),
+            'refunded' => (float) $o->get_total_refunded(),
+        );
+    }
+    return $row;
+}
+
+function nss_stock_rest_orders( $request ) {
+    $all    = nss_stock_order_groups();
+    $show   = isset( $all[ (string) $request['show'] ] ) ? (string) $request['show'] : 'all';
+    $status = $all[ $show ][1] ?: nss_stock_order_statuses();
+    $page   = max( 1, (int) $request['page'] );
+    $q      = trim( mb_substr( wp_strip_all_tags( (string) $request['q'] ), 0, 60 ) );
+    $limit  = 30;
+    $more   = false;
+    $orders = array();
+    if ( '' !== $q ) {
+        /* Order number, name, phone, email, address or part. */
+        $ids = array_unique( array_map( 'intval', wc_order_search( ltrim( $q, '#' ) ) ) );
+        rsort( $ids );
+        foreach ( array_slice( $ids, 0, 100 ) as $id ) {
+            $o = wc_get_order( $id );
+            if ( $o && 'shop_order' === $o->get_type() && in_array( $o->get_status(), $status, true ) ) $orders[] = $o;
+        }
+    } else {
+        $orders = wc_get_orders( array( 'type' => 'shop_order', 'status' => $status, 'limit' => $limit + 1, 'offset' => ( $page - 1 ) * $limit, 'orderby' => 'date', 'order' => 'DESC' ) );
+        $more   = count( $orders ) > $limit;
+        $orders = array_slice( $orders, 0, $limit );
+    }
+    $groups = array();
+    foreach ( $all as $key => $g ) {
+        $n = 0;
+        foreach ( $g[1] ?: nss_stock_order_statuses() as $s ) $n += (int) wc_orders_count( $s );
+        $groups[] = array( 'key' => $key, 'name' => $g[0], 'count' => $n );
+    }
+    return rest_ensure_response( array( 'orders' => array_map( 'nss_stock_order_row', $orders ), 'more' => $more, 'groups' => $groups ) );
+}
+
+function nss_stock_rest_order( $request ) {
+    $o = wc_get_order( (int) $request['id'] );
+    if ( ! $o || 'shop_order' !== $o->get_type() || ! in_array( $o->get_status(), nss_stock_order_statuses(), true ) ) return nss_stock_error( 'This order is no longer in the shop.', '', 404 );
+    return rest_ensure_response( nss_stock_order_row( $o, true ) );
 }
 
 /* =====================================================

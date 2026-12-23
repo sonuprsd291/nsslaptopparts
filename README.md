@@ -35,7 +35,8 @@ A part is called "Listed for your model" only when its listing names that model.
 
 `/stock/` (`inc/stock-app.php`, `templates/stock-app.php`, `js/stock-app.js`, `css/stock-app.css`) is a phone-first page where the shop manager finds a part, changes its count, stock or price, and adds new parts. It saves WooCommerce products directly, so the shop, the model check and the Google feed follow. Repair-cost listings are not shown.
 
-- Access: admins, shop managers and the "Stock manager" role, which the theme creates. A stock manager can use `/stock/` only, not wp-admin. Add one in Users > Add New.
+- The Orders tab lists website orders with parts, payment, address and phone. It is read only; an order's status is changed in WooCommerce.
+- Access: admins, shop managers and the "Stock manager" role, which the theme creates. A stock manager can use `/stock/` only, not wp-admin, and sees customers' names, phones and addresses there. Add one in Users > Add New.
 - A part without a count is only "in stock" or "out of stock". Entering a number turns on WooCommerce stock management for it, and orders then lower the count.
 - Renaming a part here switches off its title correction in `nss_pd_feed_titles()`. The IDs are in the `nss_stock_rewritten` option.
 - The last 20 changes of a part are kept in `_nss_stock_log`.

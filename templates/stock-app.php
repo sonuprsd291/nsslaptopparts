@@ -54,7 +54,11 @@ $can  = nss_stock_can();
 <header class="top">
     <div class="wrap">
         <div class="top-line">
-            <h1>Stock</h1>
+            <h1 class="sr">NSS Stock</h1>
+            <nav class="tabs" aria-label="Sections">
+                <a href="#stock" id="tab-stock" aria-current="page">Stock</a>
+                <a href="#orders" id="tab-orders">Orders</a>
+            </nav>
             <details class="menu">
                 <summary aria-label="Menu"><?php echo esc_html( mb_strtoupper( mb_substr( $user->display_name, 0, 1 ) ) ); ?></summary>
                 <div class="menu-box">
@@ -65,7 +69,7 @@ $can  = nss_stock_can();
             </details>
         </div>
         <label class="search">
-            <span class="sr">Find a part</span>
+            <span class="sr" id="q-label">Find a part</span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
             <input type="search" id="q" placeholder="Find by name, model or code" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
         </label>
@@ -77,6 +81,7 @@ $can  = nss_stock_can();
     <p class="count" id="count" role="status"></p>
     <ul class="list" id="list" aria-busy="true"></ul>
     <div class="empty" id="empty" hidden></div>
+    <button type="button" class="btn older" id="older" hidden>Show older orders</button>
 </main>
 
 <button type="button" class="btn btn-main add" id="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add a part</button>
@@ -171,6 +176,20 @@ $can  = nss_stock_can();
         </div>
         <footer class="sheet-foot"><button type="submit" class="btn btn-main" id="save">Save</button></footer>
     </form>
+</dialog>
+
+<dialog class="sheet" id="order" aria-labelledby="order-title">
+    <div class="sheet-in">
+        <header class="sheet-top">
+            <button type="button" class="icon" id="order-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            <h2 id="order-title"></h2>
+        </header>
+        <div class="sheet-body" id="order-body"></div>
+        <footer class="sheet-foot pair" id="order-foot">
+            <a class="btn" id="order-call">Call</a>
+            <a class="btn" id="order-wa" target="_blank" rel="noopener">WhatsApp</a>
+        </footer>
+    </div>
 </dialog>
 
 <div class="toast" id="toast" role="status" hidden></div>
