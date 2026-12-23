@@ -21,6 +21,10 @@ Miniture child theme for https://www.nsslaptopparts.in/.
 - Homepage corrections for imported demo copy, the main H1, and invalid category card links. These apply at render time without overwriting Elementor data. Category links resolve existing terms, with product search as a fallback.
 - The existing Kitify shop/category title is promoted to an H1. Child styles load after Miniture's main stylesheet. WooCommerce controls its own script execution order.
 
+## Homepage
+
+`inc/home-page.php`, `templates/home.php` and `css/home.css` replace the Elementor homepage at render time. Products, prices, repair rates, service centres and FAQs are read live and cached for 1 hour (cleared when a product, its stock or a category changes). Title, description and schema stay in `inc/home-seo.php`. `inc/white-photos.php` makes copies of the grey-background product photos on white (`uploads/nss-white/`, needs PHP GD); the originals are not changed. Add `?nss_classic=1` to see the old layout.
+
 ## Category, repair and city pages
 
 - `inc/category-copy.php`: title, description, H1, intro, guide and FAQs for each sub-category, plus the rules that decide which refurbished laptops each brand, price, processor, RAM and SSD group lists. Values saved in WordPress (Rank Math title/description, "NSS on-page SEO" panel) win.
@@ -60,6 +64,7 @@ php tests/merchant-feed.php
 php tests/policy-pages.php
 php tests/ga4-tracking.php
 php tests/landing-pages.php
+php tests/home-page.php
 ```
 
 The standalone checks exercise product callbacks before the loop, missing products, canonical/robots behavior, FAQ parity, homepage corrections, and social metadata cleanup. They do not replace live WordPress, Elementor, or checkout testing.
