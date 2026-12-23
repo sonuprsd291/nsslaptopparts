@@ -196,7 +196,7 @@ function nss_hf_header_html() {
     <div class="nss-container nss-topbar__in">
         <ul class="nss-topbar__usp">
             <li><?php echo nss_hf_svg( 'truck', 15 ); ?> Free delivery across India</li>
-            <li><?php echo nss_hf_svg( 'card', 15 ); ?> Prepaid orders: UPI, cards, netbanking</li>
+            <li><?php echo nss_hf_svg( 'card', 15 ); ?> Prepaid orders only</li>
             <li><?php echo nss_hf_svg( 'return', 15 ); ?> 7-day replacement</li>
             <li class="nss-topbar__rating"><?php echo nss_hf_svg( 'star', 14 ); ?> <?php echo esc_html( $f['rating'] ); ?> on Google &middot; <?php echo esc_html( $f['reviews'] ); ?> reviews</li>
         </ul>
