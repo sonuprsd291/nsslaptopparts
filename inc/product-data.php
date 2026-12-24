@@ -119,7 +119,9 @@ function nss_pd_feed_title( $id, $title, $mode = 'parts' ) {
 /* Main photo shows a whole laptop, or the wrong version of the part; the
  * second photo shows what is sold. */
 function nss_pd_second_photo_first() {
-    return array( 9591, 9595, 9726, 9764, 9777 );
+    $ids = array( 9591, 9595, 9726, 9764, 9777 );
+    /* Photos arranged in the stock app keep that order. */
+    return function_exists( 'nss_stock_rewritten' ) ? array_values( array_diff( $ids, array_keys( nss_stock_rewritten( 'photos' ) ) ) ) : $ids;
 }
 
 function nss_pd_feed_images( $id, $urls, $mode = 'parts' ) {

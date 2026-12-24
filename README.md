@@ -40,6 +40,7 @@ A part is called "Listed for your model" only when its listing names that model.
 - A part without a count is only "in stock" or "out of stock". Entering a number turns on WooCommerce stock management for it, and orders then lower the count.
 - Renaming a part here switches off its title correction in `nss_pd_feed_titles()`. The IDs are in the `nss_stock_rewritten` option.
 - The last 20 changes of a part are kept in `_nss_stock_log`.
+- A part can have up to 8 photos (`NSS_STOCK_PHOTOS`). The first is the main photo, the others are the WooCommerce gallery. Removed photos stay in the media library.
 - Parts are hidden, never deleted.
 
 ## Category, repair and city pages
