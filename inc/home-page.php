@@ -381,7 +381,7 @@ function nss_home_render() {
             <div class="nss-wrap">
                 <div class="nss-hhead">
                     <h2>Laptop parts in stock</h2>
-                    <p>Free delivery across India, Cash on Delivery and <span class="nss-nb">7-day</span> replacement for a faulty or wrong part.</p>
+                    <p>Free delivery across India, secure online payment and <span class="nss-nb">7-day</span> replacement for a faulty or wrong part.</p>
                     <?php if ( $parts ) : ?><a href="<?php echo esc_url( $parts ); ?>">See all laptop parts</a><?php endif; ?>
                 </div>
                 <?php nss_home_cards( $d['popular'] ); ?>

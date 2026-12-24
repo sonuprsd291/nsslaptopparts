@@ -4,7 +4,7 @@
  Description:  NSS Laptop Parts child theme - SEO, schema & UX enhancements
  Author:       NSS Laptop Service Center
  Template:     miniture
- Version:      3.20.0
+ Version:      3.21.0
  Text Domain:  nss-laptop-parts
 */
 
@@ -1464,6 +1464,8 @@ html.nss-lock #ht-ctc-chat { display: none !important; }
 .nss-cc-trust ul { display: grid; gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
 .nss-cc-trust li { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; color: var(--nss-ink); }
 .nss-cc-trust .nss-ic { flex: 0 0 18px; width: 18px; height: 18px; color: var(--nss-ok); }
+.nss-cc-check { margin: 20px 0 14px; padding: 12px 14px; border-radius: 10px; background: #ecfdf3; color: var(--nss-ink); font-size: 14px; line-height: 1.5; }
+.nss-cc-check a { color: var(--nss-wa-dark); font-weight: 700; text-decoration: underline; }
 .nss-cc-help { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 12px; border-radius: 10px; background: #ecfdf3; color: var(--nss-wa-dark) !important; font-size: 13px; font-weight: 700; text-decoration: none !important; text-align: center; }
 .nss-cc-help svg { flex: 0 0 auto; }
 
