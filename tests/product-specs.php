@@ -31,7 +31,7 @@ $e = nss_ps_schema( array(), 10101 ); t( 'Model' === $e['additionalProperty'][0]
 $GLOBALS['qid'] = 10185; t( 'LA-A992P. Replacement motherboard' === nss_pd_summary_text( 'LA-A992PGenuine replacement motherboard' ), 'Summary text' );
 $i = nss_pd_poster_src( array( 'u', 300, 300, true ), 5 );
 t( 'https://x.in/t/assets/repair-photos/11486.jpg' === $i[0] && $i[1] >= 500 && 'u' === nss_pd_poster_url( 'u', 6 ), 'Wrong-number posters replaced' );
-foreach ( nss_pd_poster_map() as $n => $rid ) if ( ! is_readable( dirname( __DIR__ ) . "/assets/repair-photos/$rid.jpg" ) ) t( false, "Photo $rid" );
+foreach ( nss_pd_poster_map() as $n => $rid ) if ( '' === nss_pd_clean_file( $rid ) ) t( false, "Photo $rid" );
 t( 'HP SR03XL Laptop Battery. HP SR03XL' === nss_pd_summary_text( 'HP SR03XL Original OEM Laptop BatteryGenuine HP SR03XL' ), 'Glued sentence' );
 t( '<br />Replacement board' === nss_pd_summary_text( '<br />Genuine replacement board' ) && '<br /><strong a="1">HP</strong>' === nss_pd_summary_text( '<br />Genuine <strong a="1">HP</strong>' ), 'Sentence start' );
 exit( $fail ? 1 : 0 );

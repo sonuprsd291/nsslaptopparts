@@ -141,6 +141,7 @@ function nss_mf_excluded_ids() {
 
 function nss_mf_eligible( $product, $mode = 'parts' ) {
     if ( in_array( (int) $product->get_id(), nss_mf_excluded_ids(), true ) ) return false;
+    if ( in_array( (int) $product->get_id(), nss_pd_shopping_hold(), true ) ) return false;
     if ( 'publish' !== $product->get_status() ) return false;
     if ( '' !== (string) $product->get_post_password() ) return false;
     if ( in_array( $product->get_catalog_visibility(), array( 'hidden', 'search' ), true ) ) return false;

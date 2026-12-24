@@ -11,18 +11,18 @@ $fail = 0;
 function t( $ok, $m ) { global $fail; echo ( $ok ? 'PASS' : 'FAIL' ) . ": $m\n"; if ( ! $ok ) $fail++; }
 
 $r = nss_pl_repair( 1, 'dell-laptop-power-button-jack-ic-cost' );
-t( 'Dell Laptop Charging Port & Power Repair' === $r['name'] && 'Dell laptop charging port and power repair' === $r['phrase'], 'Repair name' );
+t( 'Dell Laptop Charging Port & Power IC Repair' === $r['name'] && 'Dell laptop charging port and power IC repair' === $r['phrase'], 'Repair name' );
 t( 'MacBook SSD & Hard Drive Replacement' === nss_pl_repair( 1, 'macbook-laptop-hard-drive-cost' )['name'], 'MacBook name' );
 t( null === nss_pl_repair( 1, 'laptop-dc-power-jack' ) && 'HP Pavilion 14-CE fan replacement' === nss_pl_repair( 11878, 'x' )['phrase'], 'Parts are not repairs; model repair' );
-t( 'HP Laptop Hinge Repair Cost in India from ₹850 | NSS' === nss_pl_cost_title( 'HP Laptop Hinge Repair', 850 ), 'Price in title' );
+t( 'HP Laptop Hinge Repair Cost in India from ₹850 | NSS' === nss_pl_cost_title( nss_pl_repair( 1, 'hp-laptop-hinge-cost' ), 850 ), 'Price in title' );
 
 $long = array(); $seen = array();
 foreach ( array_keys( nss_pl_repair_brands() ) as $b ) foreach ( array_keys( nss_pl_repair_kinds() ) as $k ) {
-    $x = nss_pl_cost_title( nss_pl_repair( 1, "$b-laptop-$k-cost" )['name'], 16999 );
+    $x = nss_pl_cost_title( nss_pl_repair( 1, "$b-laptop-$k-cost" ), 16999 ); echo "  $x\n";
     if ( mb_strlen( $x ) > 60 || false === strpos( $x, '₹' ) ) $long[] = $x;
     $seen[] = $x;
 }
-foreach ( nss_pl_model_repairs() as $m ) { $x = nss_pl_cost_title( $m[0], 16999 ); if ( mb_strlen( $x ) > 65 ) $long[] = $x; $seen[] = $x; }
+foreach ( nss_pl_model_repairs() as $mid => $m ) { $x = nss_pl_cost_title( nss_pl_repair( $mid, '' ), 16999 ); if ( mb_strlen( $x ) > 65 ) $long[] = $x; $seen[] = $x; }
 t( ! $long, 'Repair titles fit and show the price ' . implode( '; ', $long ) );
 $bad = array();
 foreach ( nss_pl_short_names() as $id => $n ) {

@@ -96,6 +96,39 @@ function nss_ps_data() {
         10182 => 'Part: Motherboard | Board number: IDH50 LA-M369P | Fits: Dell Inspiron 15 3530 | Processor: Intel Core i3-N305, on board',
         10185 => 'Part: Motherboard | Board number: LA-B972P or LA-A992P | Fits: HP Pavilion 15-r series | Processor: Intel Core i5',
         11873 => 'Part: LCD back cover with front bezel | Fits: Dell Inspiron 15 3510, 3511, 3515, 3520, 3525 | Colour: Black or silver, subject to stock',
+        12149 => 'Part: Keyboard | Fits: Dell Latitude 14 3420 | Dell part number: 04PX9K | Layout: US English | Backlight: Yes | Colour: Grey',
+        12152 => 'Part: Detachable keyboard | Touchpad: Built in | Works with: Surface Pro 8, 9, 11 and Pro 10 for Business | Attachment: Magnetic | Pen storage: Slim Pen slot | Colour: Black',
+        12154 => 'Part: Laptop LCD screen | Maker: InnoLux | Model number: N156HCA-EAB Rev.C4 | Size: 15.6 inch | Resolution: Full HD 1920 x 1080 | Panel: IPS, slim | Connector: 30 pin',
+        12156 => 'Part: Detachable keyboard | Touchpad: Built in | Works with: Surface Pro 3, 4, 5, 6, 7 and 7+ | Layout: English QWERTY | Backlight: Yes | Attachment: Magnetic | Colour: Grey, Alcantara-style finish',
+        12158 => 'Part: Keyboard | Fits: Surface Laptop 3 and 4, models 1867, 1868, 1872, 1873, 1950, 1951, 1953 | Layout: US English | Backlight: No',
+        12161 => 'Part: Detachable keyboard | Touchpad: Built in | Works with: Surface Pro 8, 9, 10 and 11 | Model number: 1964 | Product code: EP2-01942 | Layout: English | Pen storage: Slim Pen slot | Colour: Platinum, Alcantara',
+        12163 => 'Part: Keyboard | Fits: Surface Laptop 1 and 2, 13.5 inch, models 1769 and 1782 | Layout: US English | Colour: Grey | Touchpad: Not included',
+        12165 => 'Part: AC adapter | Output: 65W | Connector: Surface magnetic connector | Works with: Surface Laptop, Surface Pro and Surface Go with the magnetic port | Colour: Black',
+        12167 => 'Part: AC adapter | Output: 44W, 15 V 2.58 A | Connector: Surface magnetic connector | Works with: Surface Pro and Surface Laptop models that use a 44W charger | Colour: Black',
+        12169 => 'Part: AC adapter | Model number: 1798 | Output: 102W, 15 V 6.33 A | Input: 100 to 240 V, 50 to 60 Hz | Connector: Surface Connect, magnetic | Extra port: USB-A charging | Colour: Black',
+        12173 => 'Part: Battery | Available for: Surface Book 1, 2 and 3, Surface Laptop 2, 3 and 4 | Before you order: Send your model number. Each model uses its own battery',
+        12176 => 'Part: Body panel | Fits: HP Omen 16, by model number | Panels: A cover (lid), B cover (bezel), C cover (palmrest), D cover (bottom base) | Before you order: Tell us which panel you need',
+        12178 => 'Part: Battery | Battery model: G3HTA038H | Fits: Surface Pro 5 and Pro 6, models 1796, 1807 and 1809 | Capacity: 5400 mAh, 41.3 Wh | Voltage: 7.57 V | Cells: 4 | Cell type: Lithium-ion',
+        12180 => 'Part: Touchpad (trackpad) | Fits: HP Envy laptops, model specific, send your laptop model number',
+        12182 => 'Part: LCD screen | Fits: HP Pavilion Aero 13 | Size: 13.3 inch | Panel: IPS | Resolution: WUXGA 1920 x 1200 or WQXGA 2560 x 1600, depending on your model | Before you order: Tell us your resolution',
+        12184 => 'Part: Battery | Battery model: G3HTA052H, DYNT02 | Fits: Surface Laptop 3 13.5 inch, models 1867 and 1868 | Replaces: G3HTA053H, G3HTA057H, G3HTA058H | Capacity: 6041 mAh | Voltage: 7.58 V | Cell type: Lithium-ion',
+        12186 => 'Part: Battery | Battery model: G3HTA027H | Fits: Surface Pro 4, model 1724, 12.3 inch | Cells: 2 | Cell type: Lithium-ion',
+        12188 => 'Part: LCD screen | Fits: HP Pavilion Gaming 15-ec series, such as 15-ec1544AX, 15-ec2004AX, 15-ec2008AX and 15-ec2048AX | Size: 15.6 inch | Resolution: Full HD 1920 x 1080 | Refresh rate: 144 Hz',
+        12190 => 'Part: Touchpad (trackpad) with flex cable | Fits: HP Victus 15 and 16 series, including 15-fa and 15-fb',
+        12192 => 'Part: Battery | Battery model: G3HTA036H, DYNK01 | Fits: Surface Laptop 1 and 2, models 1769 and 1782 | Capacity: 5970 mAh',
+        12194 => 'Part: Hinge set, left and right | Fits: ASUS Vivobook 16X M1603, X1603, X1605 and K3605 series | Material: Metal',
+        12196 => 'Part: Body panel | Fits: ASUS Vivobook Pro 15 K3500, X3500 and M6500 series, by model number | Panels: A cover (lid), B cover (bezel), C cover (palmrest), D cover (bottom base) | Before you order: Tell us which panel you need',
+        12198 => 'Part: Hinge set, left and right | Fits: ASUS Vivobook, ZenBook, TUF and ROG, model specific, send your laptop model number | Material: Metal',
+        12200 => 'Part: OLED display screen | Fits: ASUS ZenBook 14 OLED UX3402 | Size: 14 inch | Panel: OLED',
+        12202 => 'Part: LCD screen | Fits: HP Pavilion, Victus, Envy, EliteBook, ProBook and Omen, model specific, send your laptop model number | Before you order: Tell us your model number. Size, resolution and connector differ',
+        12204 => 'Part: Body panel | Fits: HP Victus, by model number | Panels: A cover (lid), B cover (bezel), C cover (palmrest), D cover (bottom base) | Before you order: Tell us which panel you need',
+        12206 => 'Part: Laptop battery | Fits: HP Victus gaming laptops, model specific, send your laptop model number',
+        12208 => 'Part: Hinge set, left and right | Fits: HP Victus gaming laptops, model specific, send your laptop model number',
+        12210 => 'Part: LCD screen | Fits: HP laptops, model specific, send your laptop model number | Before you order: Tell us your model number. Size, resolution and connector differ',
+        12212 => 'Part: LCD screen | Fits: HP Omen 16 | Size: 16.1 inch | Panel: IPS | Resolution: Full HD or QHD, depending on your model | Refresh rate: 144, 165 or 240 Hz, depending on your model | Before you order: Tell us your model number',
+        12214 => 'Part: LCD screen | Fits: HP 15s-fq, 15s-eq and 15s-du series | Size: 15.6 inch | Resolution: HD or Full HD, depending on your model | Before you order: Check your connector (30 or 40 pin)',
+        12216 => 'Part: Touchpad (trackpad) | Fits: HP Envy x360 13, 14, 15 and 16, model specific, send your laptop model number',
+        9960  => 'Part: Bottom base cover | Fits: HP laptops, model specific, send your laptop model number',
     );
 }
 
@@ -115,7 +148,7 @@ function nss_ps_get( $id ) {
 function nss_ps_kind( $id ) {
     $specs = nss_ps_get( $id );
     $part  = strtolower( $specs['Part'] ?? '' );
-    foreach ( array( 'back cover' => 'body', 'hinge set' => 'hinge', 'speaker' => 'speaker', 'touchpad' => 'touchpad', 'keyboard' => 'keyboard', 'battery' => 'battery', 'motherboard' => 'motherboard', 'logic board' => 'motherboard', 'power jack' => 'charging port', 'display' => 'screen', 'screen' => 'screen', 'lcd' => 'screen' ) as $needle => $kind ) {
+    foreach ( array( 'back cover' => 'body', 'body panel' => 'body', 'hinge set' => 'hinge', 'speaker' => 'speaker', 'touchpad' => 'touchpad', 'keyboard' => 'keyboard', 'battery' => 'battery', 'motherboard' => 'motherboard', 'logic board' => 'motherboard', 'power jack' => 'charging port', 'display' => 'screen', 'screen' => 'screen', 'lcd' => 'screen' ) as $needle => $kind ) {
         if ( false !== strpos( $part, $needle ) ) return $kind;
     }
     return '';
@@ -123,6 +156,7 @@ function nss_ps_kind( $id ) {
 
 function nss_ps_signs( $kind ) {
     $map = array(
+        'panel'         => array( 'The lid, bezel or palmrest is cracked or broken', 'The body splits near the hinges', 'The bottom cover is loose or its screw mounts are broken' ),
         'body'          => array( 'The lid or bezel is cracked or broken', 'The cover is loose or lifts at a corner', 'The screen no longer sits firmly in the lid' ),
         'hinge'         => array( 'The lid does not stay at an angle', 'The screen wobbles while you type', 'The hinge is loose, stiff or cracked' ),
         'speaker'       => array( 'There is no sound from the speakers', 'Sound crackles or is distorted', 'Only one side plays sound' ),
@@ -156,14 +190,15 @@ function nss_ps_render( $c ) {
     $specs = nss_ps_get( $id );
     if ( ! $specs ) return;
     $kind   = 'part' === $c['type'] ? nss_ps_kind( $id ) : '';
-    $signs  = nss_ps_signs( $kind );
+    $panel  = 0 === strpos( $specs['Part'] ?? '', 'Body panel' );
+    $signs  = nss_ps_signs( $panel ? 'panel' : $kind );
     $repair = $kind ? nss_ps_repair_id( $c['brand'], $kind ) : 0;
     $url    = $repair && 'publish' === get_post_status( $repair ) ? get_permalink( $repair ) : '';
     ?>
     <section class="nss-section nss-section--tint" id="nss-specs">
         <div class="nss-wrap<?php echo $signs ? ' nss-grid-2' : ''; ?>">
             <div>
-                <h2 class="nss-h2">Specifications</h2>
+                <h2 class="nss-h2"><?php echo esc_html( ucfirst( trim( ( function_exists( 'nss_pl_short_name' ) ? nss_pl_short_name( $id ) : '' ) . ' specifications' ) ) ); ?></h2>
                 <table class="nss-specs">
                     <tbody>
                     <?php foreach ( $specs as $k => $v ) : ?>
@@ -174,7 +209,7 @@ function nss_ps_render( $c ) {
             </div>
             <?php if ( $signs ) : ?>
             <div>
-                <h2 class="nss-h2">Signs you need a new <?php echo esc_html( 'body' === $kind ? 'back cover' : $kind ); ?></h2>
+                <h2 class="nss-h2">Signs you need a new <?php echo esc_html( $panel ? 'body panel' : ( 'body' === $kind ? 'back cover' : $kind ) ); ?></h2>
                 <ul class="nss-list nss-list--signs">
                     <?php foreach ( $signs as $s ) : ?><li><?php echo esc_html( $s ); ?></li><?php endforeach; ?>
                 </ul>

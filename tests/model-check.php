@@ -101,7 +101,7 @@ foreach ( nss_mc_index() as $row ) if ( preg_match( '/genuine|guarantee|fits per
 
 /* ---------- search ---------- */
 $s = nss_mc_suggest( 'HP 15s-du0094tu screen' );
-t( 'laptop-screens' === $s['part'] && 'HP 15s-du0094tu' === $s['model'] && array( 9735 ) === array_keys( $s['fits'] ), 'The part and model are read from one search' );
+t( 'laptop-screens' === $s['part'] && 'HP 15s-du0094tu' === $s['model'] && array( 9735, 12214 ) === array_keys( $s['fits'] ), 'The part and model are read from one search' );
 t( array( 11318 ) === array_keys( nss_mc_suggest( 'HP 250 G8 screen' )['repairs'] ), 'A model we have no part for offers the repair price' );
 t( array( 9941 ) === array_keys( nss_mc_suggest( 'HP 15s charger' )['other'] ), 'Chargers of the brand are offered for a model' );
 t( ! nss_mc_suggest( 'HP 250 G8 keyboard' )['other'], 'A keyboard for other models is not offered' );

@@ -98,6 +98,38 @@ function nss_pd_feed_titles() {
         10182 => 'Dell Inspiron 15 3530 Laptop Motherboard Core i3-N305 IDH50 LA-M369P Replacement',
         10185 => 'HP Pavilion 15-r Laptop Motherboard Core i5 LA-B972P LA-A992P Replacement',
         11873 => 'Dell Inspiron 15 3510 3511 3515 3520 3525 LCD Back Cover with Front Bezel, Replacement',
+        12149 => 'Dell Latitude 3420 Laptop Keyboard Replacement, US Layout, Backlit, Grey',
+        12152 => 'Microsoft Surface Pro 13 inch Keyboard with Slim Pen Storage, Black, for Surface Pro 8, 9, 10 for Business and 11',
+        12154 => 'InnoLux N156HCA-EAB 15.6 inch Laptop Screen, Full HD IPS, 30 Pin',
+        12156 => 'Backlit Keyboard with Touchpad for Microsoft Surface Pro 3, 4, 5, 6, 7 and 7+, Magnetic, Grey',
+        12158 => 'Microsoft Surface Laptop 3 and 4 Keyboard Replacement, 13.5 and 15 inch, US Layout, Not Backlit',
+        12161 => 'Microsoft Surface Pro Keyboard with Pen Storage 1964, Platinum Alcantara, for Surface Pro 8, 9, 10 and 11',
+        12163 => 'Microsoft Surface Laptop 1 and 2 Keyboard Replacement, 13.5 inch, Model 1769 1782, Grey, US Layout',
+        12165 => 'Microsoft Surface 65W Charger, Magnetic Connector Power Adapter for Surface Laptop, Pro and Go',
+        12167 => 'Microsoft Surface 44W Charger, 15V 2.58A Magnetic Connector Power Adapter',
+        12169 => 'Microsoft Surface 102W Charger Model 1798, Magnetic Connector Power Adapter with USB-A Port',
+        12173 => 'Microsoft Surface Book and Surface Laptop Battery Replacement, Matched to Your Model',
+        12176 => 'HP Omen 16 Laptop Body Parts: Top Lid, Bezel, Palmrest and Bottom Base',
+        12178 => 'Microsoft Surface Pro 5 and Pro 6 Battery G3HTA038H Replacement, 7.57V 5400mAh',
+        12180 => 'HP Envy Laptop Touchpad Replacement, Matched to Your Model',
+        12182 => 'HP Pavilion Aero 13 Laptop Screen Replacement, 13.3 inch IPS Display',
+        12184 => 'Microsoft Surface Laptop 3 13.5 inch Battery G3HTA052H DYNT02 Replacement, 7.58V 6041mAh',
+        12186 => 'Microsoft Surface Pro 4 Battery G3HTA027H Replacement, Model 1724, 12.3 inch',
+        12188 => 'HP Pavilion Gaming 15 Laptop Screen Replacement, 15.6 inch Full HD 144Hz',
+        12190 => 'HP Victus 15 and 16 Laptop Touchpad Replacement with Flex Cable',
+        12192 => 'Microsoft Surface Laptop 1 and 2 Battery G3HTA036H DYNK01 Replacement, 5970mAh, Model 1769 1782',
+        12194 => 'ASUS Vivobook 16X Laptop Hinge Replacement, Left and Right Set, M1603 X1603 X1605 K3605',
+        12196 => 'ASUS Vivobook Pro 15 Laptop Body Parts: Top Cover, Bezel, Palmrest and Bottom Base',
+        12198 => 'ASUS Laptop Hinge Replacement, Left and Right Set, for Vivobook, ZenBook, TUF and ROG',
+        12200 => 'ASUS ZenBook 14 OLED UX3402 Laptop Screen Replacement, 14 inch OLED Display',
+        12202 => 'HP Laptop Screen Replacement for Pavilion, Victus, Envy and EliteBook, Matched to Your Model',
+        12204 => 'HP Victus Laptop Body Parts: A, B, C and D Cover Replacement',
+        12206 => 'HP Victus Laptop Battery Replacement, Matched to Your Model',
+        12208 => 'HP Victus Laptop Hinge Replacement, Left and Right Hinge Set',
+        12210 => 'HP Laptop Screen Replacement, LCD LED Display, Matched to Your Model',
+        12212 => 'HP Omen 16 Laptop Screen Replacement, 16.1 inch Gaming Display',
+        12214 => 'HP 15s Laptop Screen Replacement, 15.6 inch LED Display',
+        12216 => 'HP Envy x360 Laptop Touchpad Replacement, Matched to Your Model',
     );
     /* A part renamed in the stock app uses its new name. */
     return function_exists( 'nss_stock_rewritten' ) ? array_diff_key( $titles, nss_stock_rewritten( 'name' ) ) : $titles;
@@ -158,16 +190,32 @@ function nss_pd_valid_gtin( $gtin ) {
 function nss_pd_identifiers( $id ) {
     $map = array(
         8473 => array( 'brand' => 'Seagate', 'mpn' => 'ST1000LM035' ),
+        12152 => array( 'brand' => 'Microsoft' ),
+        12154 => array( 'brand' => 'InnoLux', 'mpn' => 'N156HCA-EAB' ),
+        12161 => array( 'brand' => 'Microsoft', 'mpn' => 'EP2-01942' ),
+        12165 => array( 'brand' => 'Microsoft' ),
+        12167 => array( 'brand' => 'Microsoft' ),
+        12169 => array( 'brand' => 'Microsoft' ),
         9910 => array( 'brand' => 'HyperX' ),
         9919 => array( 'brand' => 'Zebronics' ),
     );
+    /* Replacement parts made for these laptops: the laptop brand is not the maker. */
+    $no_brand = array( 12149, 12156, 12158, 12163, 12173, 12176, 12178, 12180, 12182, 12184, 12186, 12188, 12190, 12192, 12194, 12196, 12198, 12200, 12202, 12204, 12206, 12208, 12210, 12212, 12214, 12216 );
+    if ( in_array( (int) $id, $no_brand, true ) ) return array( 'brand' => '' );
     return $map[ (int) $id ] ?? array();
+}
+
+/* Listings kept out of Google Shopping, but sold on the website: the picture is
+ * an illustration instead of a photo of the part, or one listing covers several
+ * different parts. Delete an ID once a real photo of that part is uploaded. */
+function nss_pd_shopping_hold() {
+    return array( 12149, 12173, 12176, 12180, 12182, 12188, 12190, 12194, 12196, 12198, 12200, 12202, 12204, 12206, 12208, 12210, 12212, 12214, 12216 );
 }
 
 /* Retail goods that do have a barcode we don't hold yet: don't tell Google
  * that no identifier exists. */
 function nss_pd_has_unknown_barcode( $id ) {
-    return in_array( (int) $id, array( 8473, 9910, 9919, 9980, 9988, 10023, 10147 ), true );
+    return in_array( (int) $id, array( 8473, 9910, 9919, 9980, 9988, 10023, 10147, 12152, 12161, 12165, 12167, 12169 ), true );
 }
 
 /* Third-party parts: the laptop brand is not the maker. */
@@ -186,6 +234,39 @@ function nss_pd_descriptions() {
         9764 => '<p>Replacement 13.5 inch touch screen display for the Microsoft Surface Book 2 (HNL-00001). It fits the detachable tablet part of the device.</p><ul><li>Size: 13.5 inch, 3:2</li><li>Resolution: 3000 x 2000</li><li>Touch: 10 point multi-touch, works with Surface Pen</li></ul><p>Send us your Surface model number before ordering and we will confirm the fit.</p>',
         9774 => '<p>Replacement 15 inch touch screen display for the Microsoft Surface Book 3. It fits the detachable tablet part of the device.</p><ul><li>Size: 15 inch, 3:2</li><li>Resolution: 3240 x 2160</li><li>Touch: 10 point multi-touch, works with Surface Pen</li></ul><p>Send us your Surface model number before ordering and we will confirm the fit.</p>',
         9777 => '<p>Replacement 13.5 inch touch screen display for the Microsoft Surface Laptop 5. Use it to replace a cracked, unresponsive or faulty screen.</p><ul><li>Size: 13.5 inch, 3:2</li><li>Resolution: 2256 x 1504</li><li>Touch: 10 point multi-touch</li></ul><p>This part is for the 13.5 inch model only. Send us your Surface model number before ordering and we will confirm the fit.</p>',
+        12149 => '<p>Replacement keyboard for the Dell Latitude 14 3420 laptop, part number 04PX9K. Use it to replace a keyboard with dead, sticking or worn keys, or one damaged by a liquid spill.</p><ul><li>US English layout with backlight</li><li>Colour: grey</li></ul><p>Similar Dell models such as the Latitude 3320, 3330, 3430 and 3440 use keyboards that look alike. Send us your model number or a photo of the old keyboard and we will confirm the match.</p>',
+        12152 => '<p>Black 13 inch keyboard with touchpad for the Microsoft Surface Pro 8, Surface Pro 9, Surface Pro 11 and Surface Pro 10 for Business. It attaches magnetically and has a storage slot for the Slim Pen.</p><ul><li>Built-in touchpad</li><li>Slim Pen storage slot</li><li>Magnetic attachment</li></ul><p>The pen is not listed as included. It does not fit the 12.3 inch Surface Pro 3 to Pro 7+, which use a different keyboard.</p>',
+        12154 => '<p>InnoLux N156HCA-EAB 15.6 inch laptop screen with a Full HD 1920 x 1080 IPS panel and a 30 pin connector. It can replace a cracked, flickering or dim screen in laptops that use this panel type.</p><ul><li>Slim panel</li><li>Resolution: 1920 x 1080</li><li>Connector: 30 pin</li></ul><p>Many laptops use a 15.6 inch 30 pin panel, but the mounting brackets and connector position differ. Send us the number printed on the back of your present screen and we will confirm the match.</p>',
+        12156 => '<p>Backlit keyboard with touchpad for the Microsoft Surface Pro 3, Pro 4, Pro 5, Pro 6, Pro 7 and Pro 7+. It attaches magnetically and has a grey Alcantara-style finish.</p><ul><li>Backlit keys, QWERTY layout</li><li>Built-in touchpad</li><li>Magnetic attachment</li></ul><p>It does not fit the 13 inch Surface Pro 8, 9, 10 or 11, which use a different keyboard.</p>',
+        12158 => '<p>Replacement keyboard for the Microsoft Surface Laptop 3 and Surface Laptop 4, 13.5 inch and 15 inch. Use it to replace keys that stick, stop working or were damaged by a spill.</p><ul><li>Fits models 1867, 1868, 1872, 1873, 1950, 1951 and 1953</li><li>US English layout</li><li>Not backlit</li></ul><p>The keyboard is fitted inside the top case, so we recommend having a technician install it.</p>',
+        12161 => '<p>Platinum Alcantara keyboard with Slim Pen storage for the Microsoft Surface Pro 8, Surface Pro 9, Surface Pro 10 and Surface Pro 11. Model number 1964, product code EP2-01942.</p><ul><li>Precision glass touchpad</li><li>Slim Pen storage slot</li><li>English layout</li></ul><p>The pen is not listed as included. Send us your Surface model before ordering and we will confirm the fit.</p>',
+        12163 => '<p>Replacement keyboard for the 13.5 inch Microsoft Surface Laptop 1 and Surface Laptop 2, models 1769 and 1782. Use it to replace a faulty or damaged keyboard.</p><ul><li>US English layout, grey</li><li>Keyboard only, touchpad not included</li></ul><p>Ask us about the backlight before ordering. The keyboard is fitted inside the top case, so we recommend having a technician install it.</p>',
+        12165 => '<p>65W power adapter with the magnetic Surface connector, for Surface Laptop, Surface Pro and Surface Go devices that charge through the magnetic port.</p><ul><li>Output: 65W</li><li>Colour: black</li></ul><p>Check the wattage printed on your present charger, or send us your Surface model and we will confirm the right one.</p>',
+        12167 => '<p>44W power adapter with the magnetic Surface connector, for Surface Pro and Surface Laptop models that use a 44W charger.</p><ul><li>Output: 15 V, 2.58 A</li><li>Colour: black</li></ul><p>Check the wattage printed on your present charger, or send us your Surface model and we will confirm the right one.</p>',
+        12169 => '<p>102W Surface power supply, model 1798, with the magnetic Surface Connect plug and an extra USB-A charging port. It suits the Surface Book and Surface Book 2, and also charges Surface Laptop 1 to 3, Surface Pro 3 to 7 and Surface Pro X.</p><ul><li>Main output: 15 V, 6.33 A</li><li>USB-A charging port</li><li>Input: 100 to 240 V</li></ul><p>Send us your Surface model before ordering and we will confirm the right charger.</p>',
+        12173 => '<p>Replacement batteries for the Microsoft Surface Book, Surface Book 2 and Surface Book 3, and for the Surface Laptop 2, 3 and 4. Each model uses its own battery, so we match the battery to your device before dispatch.</p><ul><li>Send the model number printed on your Surface</li><li>We confirm the battery part number and the price with you first</li></ul><p>A Surface Book has separate batteries in the tablet and in the keyboard base. Tell us which one you need. Stop using a device with a swollen battery and have it checked.</p>',
+        12176 => '<p>Replacement body panels for the HP Omen 16 gaming laptop: top lid, screen bezel, palmrest and bottom base. Use them to replace a cracked, broken or bent part, or a lid damaged around the hinges.</p><ul><li>A cover: lid behind the screen</li><li>B cover: bezel around the screen</li><li>C cover: palmrest and keyboard frame</li><li>D cover: bottom base</li></ul><p>Tell us which panel you need and send the model number from the sticker under the laptop. We confirm the part and the price before dispatch.</p>',
+        12178 => '<p>Compatible replacement battery G3HTA038H for the Microsoft Surface Pro 5 and Surface Pro 6, models 1796, 1807 and 1809. Use it when the battery drains quickly, does not hold a charge or the device switches off without warning.</p><ul><li>Capacity: 5400 mAh, 41.3 Wh</li><li>Voltage: 7.57 V</li><li>4 cells, lithium-ion</li></ul><p>The screen has to be lifted to reach the battery, so we recommend having a technician fit it. Stop using a device with a swollen battery.</p>',
+        12180 => '<p>Replacement touchpad for HP Envy laptops. Use it when the cursor does not move, clicks do not register, or the touchpad surface is damaged.</p><ul><li>Supplied for your exact HP Envy model</li></ul><p>HP Envy models use different touchpads. Send the model number from the sticker under the laptop and we will confirm the right one before you order.</p>',
+        12182 => '<p>Replacement 13.3 inch IPS screen for the HP Pavilion Aero 13. Use it to replace a screen that is cracked, flickering, very dim or shows lines.</p><ul><li>WUXGA 1920 x 1200 or WQXGA 2560 x 1600, to match your laptop</li><li>Panel: IPS</li></ul><p>Tell us your laptop model number, or the number on the back of the old screen, and we will send the version with the right resolution and connector.</p>',
+        12184 => '<p>Compatible replacement battery G3HTA052H (DYNT02) for the 13.5 inch Microsoft Surface Laptop 3, models 1867 and 1868. Use it when the battery drains quickly, does not charge or the laptop runs only on the charger.</p><ul><li>Capacity: 6041 mAh</li><li>Voltage: 7.58 V</li><li>Also replaces G3HTA053H, G3HTA057H and G3HTA058H</li></ul><p>This battery is for the 13.5 inch model, not the 15 inch. Stop using a laptop with a swollen battery.</p>',
+        12186 => '<p>Compatible replacement battery G3HTA027H for the 12.3 inch Microsoft Surface Pro 4, model 1724. Use it to replace a battery that is weak, damaged or no longer charges.</p><ul><li>2 cells, lithium-ion</li></ul><p>The screen has to be lifted to reach the battery, so we recommend having a technician fit it. Stop using a device with a swollen battery.</p>',
+        12188 => '<p>Replacement 15.6 inch Full HD 144 Hz screen for HP Pavilion Gaming laptops, including the 15-ec1544AX, 15-ec2004AX, 15-ec2008AX and 15-ec2048AX. Use it to replace a screen that is cracked, flickering or shows lines.</p><ul><li>Resolution: 1920 x 1080</li><li>Refresh rate: 144 Hz</li></ul><p>Some Pavilion Gaming models have a 60 Hz screen with a different connector. Send us your model number or the number on the back of the old screen and we will confirm the match.</p>',
+        12190 => '<p>Replacement touchpad with flex cable for HP Victus 15 and Victus 16 gaming laptops, including the 15-fa and 15-fb series. Use it when the cursor jumps, clicks do not register or the surface is damaged.</p><ul><li>Touchpad and flex cable</li><li>Left and right click, scrolling and gestures</li></ul><p>Send the model number from the sticker under the laptop before ordering and we will confirm the right version.</p>',
+        12192 => '<p>Replacement battery G3HTA036H (DYNK01) for the 13.5 inch Microsoft Surface Laptop 1 and Surface Laptop 2, models 1769 and 1782. Use it when the battery drains quickly, does not charge or the laptop runs only on the charger.</p><ul><li>Capacity: 5970 mAh</li></ul><p>Send us the model number printed on your Surface before ordering and we will confirm the match. Stop using a laptop with a swollen battery.</p>',
+        12194 => '<p>Left and right screen hinges for ASUS Vivobook 16X laptops: M1603, X1603, X1605 and K3605 series. Use them when the lid is loose, stiff or cracks as you open it.</p><ul><li>Set of two: left and right</li><li>Material: metal</li></ul><p>Stiff hinges often crack the lid around the screw mounts. Send us a photo of the damage and your model number, and we will tell you if the lid needs replacing too.</p>',
+        12196 => '<p>Replacement body panels for the ASUS Vivobook Pro 15, including the K3500, X3500 and M6500 series: top cover, screen bezel, palmrest and bottom base.</p><ul><li>A cover: lid behind the screen</li><li>B cover: bezel around the screen</li><li>C cover: palmrest and keyboard frame</li><li>D cover: bottom base</li></ul><p>Tell us which panel you need and send your laptop model number. We confirm the part and the price before dispatch.</p>',
+        12198 => '<p>Left and right screen hinges for ASUS laptops, including Vivobook, Vivobook Pro, ZenBook, TUF Gaming and ROG models. Use them when the lid is loose, stiff or does not stay at an angle.</p><ul><li>Set of two: left and right</li><li>Material: metal</li></ul><p>Each ASUS model uses its own hinges. Send the model number from the sticker under the laptop and we will match the set before you order.</p>',
+        12200 => '<p>Replacement 14 inch OLED screen for the ASUS ZenBook 14 OLED UX3402. Use it to replace a screen that is cracked, flickering, shows lines or has dark patches.</p><ul><li>Size: 14 inch</li><li>Panel: OLED</li></ul><p>Have a UX3404 or another ZenBook OLED? Send us the full model number first, because its screen size, resolution and touch version can differ.</p>',
+        12202 => '<p>Replacement laptop screens for HP Pavilion, Victus, Envy, EliteBook, ProBook and Omen models. HD, Full HD and 144 Hz panels are available, and we match the panel to your laptop.</p><ul><li>Sizes and resolutions to match your model</li><li>60 Hz and 144 Hz panels, by model</li></ul><p>HP laptops use different screen sizes, connectors and mounts. Send your model number or the number on the back of the old screen, and we confirm the panel and the price first.</p>',
+        12204 => '<p>Replacement body panels for HP Victus gaming laptops: lid, screen bezel, palmrest and bottom base. Use them to replace a cracked or broken part, or a lid damaged around the hinges.</p><ul><li>A cover: lid behind the screen</li><li>B cover: bezel around the screen</li><li>C cover: palmrest and keyboard frame</li><li>D cover: bottom base</li></ul><p>Tell us which panel you need and send the model number from the sticker under the laptop. We confirm the part and the price before dispatch.</p>',
+        12206 => '<p>Replacement battery for HP Victus gaming laptops. Use it when the battery drains fast, is not detected or the laptop works only with the charger connected.</p><ul><li>Matched to your HP Victus model</li></ul><p>HP Victus laptops use more than one battery type. Send your laptop model number or a photo of the old battery label and we will confirm the match before you order.</p>',
+        12208 => '<p>Left and right screen hinges for HP Victus gaming laptops. Use them when the lid is stiff, loose or does not close properly.</p><ul><li>Set of two: left and right</li></ul><p>Victus 15 and Victus 16 use different hinges. Send your model number and a photo of any damage around the hinge, and we will tell you if the lid needs replacing too.</p>',
+        12210 => '<p>Replacement LCD and LED screens for HP laptops, from HD and Full HD panels to IPS, touch and 144 Hz versions. We match the panel to your laptop before dispatch.</p><ul><li>HD, Full HD, IPS, touch and 144 Hz panels, by model</li></ul><p>The price depends on the panel your laptop needs. Send your model number or the number on the back of the old screen, and we confirm both first.</p>',
+        12212 => '<p>Replacement 16.1 inch screen for the HP Omen 16 gaming laptop. Use it to replace a screen that is cracked, black, flickering or shows lines.</p><ul><li>Full HD 1920 x 1080 or QHD 2560 x 1440, to match your laptop</li><li>144, 165 or 240 Hz, by model</li></ul><p>Send your model number or the number on the back of the old screen. We confirm the panel and the price with you first.</p>',
+        12214 => '<p>Replacement 15.6 inch screen for HP 15s laptops, including the 15s-fq, 15s-eq and 15s-du series. Use it to replace a screen that is cracked, black, flickering or shows lines.</p><ul><li>HD 1366 x 768 or Full HD 1920 x 1080, to match your laptop</li><li>30 pin or 40 pin connector, by model</li></ul><p>Send your model number or the number on the back of the old screen and we will confirm the resolution, connector and price first.</p>',
+        12216 => '<p>Replacement touchpad for HP Envy x360 convertible laptops. Use it when the cursor jumps, clicks do not register or gestures stop working.</p><ul><li>Supplied for your exact Envy x360 model</li></ul><p>Envy x360 models use different touchpads. Send the model number from the sticker under the laptop and we will confirm the right one before you order.</p>',
+        12171 => '<p>Repair for the MSI Claw A1M handheld gaming console. We repair consoles that do not charge, do not turn on or have a damaged charging port, at component level where possible.</p><h3>What we repair</h3><ul><li>Not charging, or charging only at an angle</li><li>Charging port and charging IC</li><li>No power, or a short circuit after a spill</li><li>Overheating</li></ul><h3>What decides the price</h3><p>The price shown is where the repair starts. It depends on the fault and on the parts the board needs. A technician checks the console first and confirms the price with you before any work starts.</p>',
     );
 }
 
@@ -275,21 +356,51 @@ function nss_pd_product_schema( $entity, $product ) {
     $conditions = array( 'refurbished' => 'RefurbishedCondition', 'used' => 'UsedCondition', 'new' => 'NewCondition' );
     $condition  = 'https://schema.org/' . $conditions[ nss_mf_condition( $product->get_name() ) ];
     if ( isset( $entity['itemCondition'] ) ) $entity['itemCondition'] = $condition;
+    /* The readable name, not the Google title with "Price in India | NSS". */
+    $entity['name'] = nss_pd_feed_title( $id, $product->get_name() );
+    $text = nss_plain_text( $product->get_description() );
+    if ( '' !== $text ) $entity['description'] = mb_strlen( $text ) > 1000 ? preg_replace( '/\s+\S*$/u', '', mb_substr( $text, 0, 1000 ) ) : $text;
     if ( ! empty( $entity['offers'] ) && is_array( $entity['offers'] ) ) {
         if ( isset( $entity['offers']['@type'] ) ) {
-            $entity['offers']['itemCondition'] = $condition;
+            $entity['offers'] = nss_pd_offer_schema( $entity['offers'], $condition );
         } else {
             foreach ( $entity['offers'] as $i => $offer ) {
-                if ( is_array( $offer ) ) $entity['offers'][ $i ]['itemCondition'] = $condition;
+                if ( is_array( $offer ) ) $entity['offers'][ $i ] = nss_pd_offer_schema( $offer, $condition );
             }
         }
     }
     $ids = nss_pd_identifiers( $id );
     if ( ! empty( $ids['mpn'] ) ) $entity['mpn'] = $ids['mpn'];
-    if ( ! empty( $ids['brand'] ) ) $entity['brand'] = array( '@type' => 'Brand', 'name' => $ids['brand'] );
+    $specs = function_exists( 'nss_ps_get' ) ? nss_ps_get( $id ) : array();
+    $brand = $ids['brand'] ?? ( $specs['Brand'] ?? '' );
+    if ( '' !== $brand ) $entity['brand'] = array( '@type' => 'Brand', 'name' => $brand );
+    elseif ( isset( $ids['brand'] ) ) unset( $entity['brand'] );
+    foreach ( array( 'Model', 'Model number', 'Battery model' ) as $k ) {
+        if ( empty( $entity['model'] ) && ! empty( $specs[ $k ] ) ) $entity['model'] = $specs[ $k ];
+    }
     if ( function_exists( 'nss_ps_schema' ) ) $entity = nss_ps_schema( $entity, $id );
     if ( isset( $entity['description'] ) ) $entity['description'] = nss_pd_no_genuine( $id, $entity['description'] );
     return $entity;
+}
+
+/* Condition, seller, delivery and returns, as the policy pages state them. */
+function nss_pd_offer_schema( $offer, $condition ) {
+    $offer['itemCondition'] = $condition;
+    $offer['seller'] = array( '@type' => 'Organization', '@id' => home_url( '/#organization' ), 'name' => 'NSS Laptop Parts', 'url' => home_url( '/' ) );
+    $offer['shippingDetails'] = array(
+        '@type'               => 'OfferShippingDetails',
+        'shippingRate'        => array( '@type' => 'MonetaryAmount', 'value' => 0, 'currency' => 'INR' ),
+        'shippingDestination' => array( '@type' => 'DefinedRegion', 'addressCountry' => 'IN' ),
+    );
+    $offer['hasMerchantReturnPolicy'] = array(
+        '@type'                => 'MerchantReturnPolicy',
+        'applicableCountry'    => 'IN',
+        'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
+        'merchantReturnDays'   => 7,
+        'returnMethod'         => 'https://schema.org/ReturnByMail',
+        'merchantReturnLink'   => home_url( '/return-refund-policy/' ),
+    );
+    return $offer;
 }
 
 /* ---------- posters with a wrong phone number ---------- */
@@ -312,7 +423,48 @@ function nss_pd_poster_map() {
         'Acer-Laptop-Screen-Cost-Ad.webp'                      => 11486,
         'Acer-Laptop-Body-Cost-Promo.webp'                     => 11492,
         'NSS_Microsoft20Surface20Hard20Drive20Cost.jpg'        => 11694,
+        /* December 2026 parts: posters with a logo, badges and a phone number,
+         * some saying "Original" or "Genuine". */
+        'laptop-keyboard-for-dell-latitude-14-3420-1.jpg' => 12149,
+        'microsoft-surface-pro-13-inch-keyboard-with-touchpad-slim-pen-storage-compatible.jpg' => 12152,
+        'premium-quality-innolux-15-6-inch-30-pin-connector-laptop-lcd-full-hd-ips-displa.jpg' => 12154,
+        'microsoft-surface-pro-3-4-5-6-7-7-magnetic-backlit-keyboard-with-touchpad-grey-a.jpg' => 12156,
+        'microsoft-surface-laptop-3-4-keyboard-13-5-15-us-layout-without-backlit-compatib-1.jpg' => 12158,
+        'microsoft-surface-pro-13-inch-keyboard-with-pen-storage-platinum-alcantara-compa.jpg' => 12161,
+        'microsoft-surface-laptop-1-2-keyboard-replacement-13-5-inch-model-1769-1782-grey.jpg' => 12163,
+        'microsoft-surface-65w-power-supply-charger-adapter-with-magnetic-connector-for-s.jpg' => 12165,
+        'microsoft-surface-44w-power-supply-charger-magnetic-connector.jpg' => 12167,
+        'microsoft-surface-102w-power-supply-charger-model-1798.jpg' => 12169,
+        'msi-claw-a1m-gaming-console-motherboard-repair-charging-issue-repair-service.jpg' => 12171,
+        'microsoft-surface-book-battery-surface-book-1-book-2-book-3-surface-laptop-2-3-4.jpg' => 12173,
+        'hp-omen-16-laptop-body-replacement-top-lid-bottom-base-palmrest-body-cover.jpg' => 12176,
+        'microsoft-surface-pro-5-pro-6-battery-g3hta038h-5400mah-4-cell-replacement-batte.jpg' => 12178,
+        'hp-envy-laptop-touchpad-replacement-hp-envy-series-touchpad-trackpad-available.jpg' => 12180,
+        'hp-pavilion-aero-13-laptop-display-replacement-13-3-inch-wuxga-wqxga-ips-lcd-scr.jpg' => 12182,
+        'microsoft-surface-laptop-3-battery-g3hta052h-dynt02-6041mah-replacement-battery-.jpg' => 12184,
+        'microsoft-surface-pro-4-battery-g3hta027h-4900mah-2-cell-replacement-battery-for.jpg' => 12186,
+        'hp-pavilion-gaming-144hz-fhd-laptop-display-screen-replacement-15-6-inch-full-hd.jpg' => 12188,
+        'hp-victus-laptop-touchpad-replacement-trackpad-with-flex-cable-hp-victus-15-16-s.jpg' => 12190,
+        'asus-vivobook-16x-laptop-screen-hinges-replacement-left-right-lcd-hinge-set.jpg' => 12194,
+        'asus-vivobook-pro-15-laptop-body-replacement-full-body-casing-top-cover-palmrest.jpg' => 12196,
+        'asus-laptop-hinge-replacement-lcd-screen-left-right-hinge-set-for-vivobook-zenbo.jpg' => 12198,
+        'asus-zenbook-14-oled-display-replacement-14-inch-laptop-screen-for-asus-zenbook-.jpg' => 12200,
+        'hp-laptop-display-replacement-hp-pavilion-victus-envy-elitebook-lcd-led-screen.jpg' => 12202,
+        'hp-victus-laptop-body-replacement-cost-a-cover-b-cover-c-cover-d-cover-all-model.jpg' => 12204,
+        'hp-victus-og-battery-replacement-hp-victus-gaming-laptop-battery.jpg' => 12206,
+        'hp-victus-hinge-replacement-cost-og-left-right-hinge-set-for-hp-victus-gaming-la.jpg' => 12208,
+        'hp-og-laptop-screen-replacement-hp-lcd-led-display-price-for-all-models.jpg' => 12210,
+        'hp-omen-16-og-laptop-screen-replacement-16-1-inch-fhd-qhd-gaming-display-price.jpg' => 12212,
+        'hp-15s-laptop-screen-replacement-og-lcd-led-display-price-15-6-inch.jpg' => 12214,
+        'hp-envy-x360-touchpad-replacement-og-touchpad-price-for-hp-envy-x360-2-in-1-lapt.jpg' => 12216,
     );
+}
+/* Theme file for a clean photo: parts and repairs are kept apart. */
+function nss_pd_clean_file( $id ) {
+    foreach ( array( 'part-photos', 'repair-photos' ) as $dir ) {
+        if ( is_readable( get_stylesheet_directory() . "/assets/$dir/$id.jpg" ) ) return "/assets/$dir/$id.jpg";
+    }
+    return '';
 }
 
 /** Clean photo array( url, width, height ) for an attachment, or false. */
@@ -324,9 +476,8 @@ function nss_pd_clean_poster( $attachment_id ) {
     $map  = nss_pd_poster_map();
     $out  = false;
     if ( isset( $map[ $name ] ) ) {
-        $file = '/assets/repair-photos/' . $map[ $name ] . '.jpg';
-        $path = get_stylesheet_directory() . $file;
-        $size = is_readable( $path ) ? getimagesize( $path ) : false;
+        $file = nss_pd_clean_file( $map[ $name ] );
+        $size = '' !== $file ? getimagesize( get_stylesheet_directory() . $file ) : false;
         if ( $size ) $out = array( get_stylesheet_directory_uri() . $file, $size[0], $size[1] );
     }
     return $cache[ $attachment_id ] = $out;

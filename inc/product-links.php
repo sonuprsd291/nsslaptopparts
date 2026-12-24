@@ -18,7 +18,7 @@
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 /* Raise with a release that changes product pages: refreshes caches once. */
-define( 'NSS_PL_BUILD', '3.22.0' );
+define( 'NSS_PL_BUILD', '3.23.0' );
 define( 'NSS_PL_UPDATED', '2026-12-24T00:00:00+05:30' );
 
 /* =====================================================
@@ -30,7 +30,7 @@ function nss_pl_repair_kinds() {
     return array(
         'motherboard'                 => array( 'Motherboard Repair', 'motherboard repair' ),
         'headphone-jack'              => array( 'Headphone Jack Repair', 'headphone jack repair' ),
-        'power-button-jack-ic'        => array( 'Charging Port & Power Repair', 'charging port and power repair' ),
+        'power-button-jack-ic'        => array( 'Charging Port & Power IC Repair', 'charging port and power IC repair' ),
         'touchpad'                    => array( 'Touchpad Replacement', 'touchpad replacement' ),
         'hardware-repair-diagnostics' => array( 'Hardware Diagnosis', 'hardware diagnosis' ),
         'hard-drive'                  => array( 'SSD & Hard Drive Replacement', 'SSD or hard drive replacement' ),
@@ -68,6 +68,7 @@ function nss_pl_model_repairs() {
         11888 => array( 'HP 15s-gr0012AU Screen Replacement', 'hp', 'screen' ),
         11890 => array( 'HP Pavilion 14-dh1178TU Battery Replacement', 'hp', 'battery' ),
         11892 => array( 'HP Pavilion 14-dh1178TU Touchscreen Replacement', 'hp', 'screen' ),
+        12171 => array( 'MSI Claw A1M Motherboard & Charging Repair', 'msi', 'motherboard' ),
         11894 => array( 'HP Envy x360 13-ay1059AU Touchscreen Replacement', 'hp', 'screen' ),
     );
 }
@@ -117,11 +118,42 @@ function nss_pl_first_fit( $options, $max = 60 ) {
     return end( $options );
 }
 
-/* "HP Laptop Hinge Repair Cost in India from Rs 850 | NSS" */
-function nss_pl_cost_title( $name, $price ) {
-    $name = preg_replace( '/^Microsoft Surface (?!Go)/', 'Surface ', $name ) . ' Cost';
-    if ( $price <= 0 ) return nss_pl_first_fit( array( $name . ' in India | NSS', $name . ' | NSS', $name ) );
-    $from = ' from ' . nss_pl_rupees( $price );
+/* Kind of repair => words people search for, longest first. */
+function nss_pl_title_words() {
+    $part = array( 'Price & Replacement Cost', 'Replacement Price', 'Price' );
+    return array(
+        'battery'  => array( 'Battery', $part ),
+        'screen'   => array( 'Screen', $part ),
+        'keyboard' => array( 'Keyboard', $part ),
+        'fan'      => array( 'Fan', $part ),
+        'speaker'  => array( 'Speaker', $part ),
+        'touchpad' => array( 'Touchpad', $part ),
+        'body'     => array( 'Body', $part ),
+        'motherboard'                 => array( 'Motherboard', array( 'Price & Repair Cost', 'Repair Price', 'Price' ) ),
+        'hinge'                       => array( 'Hinge', array( 'Repair Cost in India', 'Repair Cost' ) ),
+        'headphone-jack'              => array( 'Headphone Jack', array( 'Repair Cost in India', 'Repair Cost' ) ),
+        'power-button-jack-ic'        => array( 'IC &', array( 'Charging Port Repair Cost', 'Charging Port Cost' ) ),
+        'hardware-repair-diagnostics' => array( 'Repair', array( 'Service Charge & Diagnosis Cost', 'Service Charge' ) ),
+        'hard-drive'                  => array( 'SSD &', array( 'Hard Disk Replacement Cost', 'Hard Disk Price' ) ),
+        'upgrade'                     => array( 'RAM & SSD', array( 'Upgrade Price in India', 'Upgrade Price' ) ),
+    );
+}
+
+/* "HP Laptop Battery Price & Replacement Cost from Rs 1,850 | NSS" */
+function nss_pl_cost_title( $r, $price ) {
+    $from  = $price > 0 ? ' from ' . nss_pl_rupees( $price ) : '';
+    $words = nss_pl_title_words()[ $r['kind'] ] ?? null;
+    $opts  = array();
+    if ( $words && ! $r['model'] ) {
+        $device = str_replace( 'Microsoft Surface', 'Surface', nss_pl_repair_brands()[ $r['brand'] ][1] );
+        foreach ( $words[1] as $w ) {
+            $t = $device . ' ' . $words[0] . ' ' . $w . $from;
+            $opts[] = $t . ' | NSS';
+            $opts[] = $t;
+        }
+        return nss_pl_first_fit( $opts );
+    }
+    $name = preg_replace( '/^Microsoft Surface (?!Go)/', 'Surface ', $r['name'] ) . ' Cost';
     return nss_pl_first_fit( array( $name . ' in India' . $from . ' | NSS', $name . $from . ' | NSS', $name . $from, $name . ' | NSS', $name ) );
 }
 
@@ -135,7 +167,7 @@ function nss_pl_short_names() {
         8489  => 'HP 15-da DC Jack Charging Port Cable',
         8494  => 'HP 14s-cf0055TU Touchpad',
         8502  => 'Acer Aspire ES1-131 Motherboard',
-        9540  => 'MacBook Air M1 A2337 Screen',
+        9540  => 'MacBook Air M1 A2337 Display',
         9546  => 'MacBook Air A1369 Screen (Mid 2011)',
         9553  => 'MacBook Air 11 inch A1465 Battery',
         9556  => 'MacBook Air A1465 Battery (Early 2014)',
@@ -166,7 +198,7 @@ function nss_pl_short_names() {
         9720  => 'Dell Alienware 15 R4 Screen',
         9726  => 'Dell G3 3500 Screen',
         9729  => 'HP L20376-001 Laptop Screen',
-        9735  => 'HP 15s-du0094tu Screen 15.6 FHD',
+        9735  => 'HP 15s-du0094tu Display 15.6 FHD',
         9746  => 'Lenovo IdeaPad 110 Screen',
         9749  => 'Lenovo ThinkPad L420 Screen',
         9752  => 'Asus ZenBook 14 UX433FA Screen',
@@ -178,13 +210,16 @@ function nss_pl_short_names() {
         9891  => 'HP 2000, 430, 431, 435, 630 Keyboard',
         9904  => 'Dell Alienware 15 R2 Keyboard',
         9908  => 'Lenovo ThinkPad Edge E430 E435 Keyboard',
+        9910  => 'HyperX Alloy Core RGB Keyboard',
+        9919  => 'Zebronics K5000MW Wireless Keyboard',
         9932  => 'HP SR03XL Battery 4550mAh',
-        9935  => 'Dell Inspiron 15 Laptop Battery',
+        9935  => 'Dell Inspiron 15 Battery',
         9938  => 'Lenovo 45W Laptop Charger',
         9941  => 'HP 65W Laptop Charger Blue Pin',
         9945  => '90W Charger for HP Laptop, Blue Pin',
-        9948  => 'Dell 65W USB-C Laptop Charger',
-        9952  => 'HP Pavilion 15-p001tx Hinges',
+        9948  => 'Dell 65W Type-C Laptop Charger',
+        9952  => 'HP Pavilion 15 Hinges (15-p001tx)',
+        9960  => 'HP Laptop Bottom Base Cover',
         9980  => 'MSI G255F 25 inch 180Hz Monitor',
         9988  => 'Acer EK220Q 21.5 inch IPS Monitor',
         10023 => 'Sony INZONE M10S 480Hz Monitor',
@@ -206,6 +241,38 @@ function nss_pl_short_names() {
         10182 => 'Dell Inspiron 15 3530 Motherboard LA-M369P',
         10185 => 'HP Pavilion 15-r Motherboard LA-A992P',
         11873 => 'Dell Inspiron 15 3511 3520 Back Cover & Bezel',
+        12149 => 'Dell Latitude 3420 Laptop Keyboard',
+        12152 => 'Surface Pro 8 9 11 Keyboard, Black',
+        12154 => 'InnoLux 15.6 FHD IPS Screen 30 Pin',
+        12156 => 'Surface Pro 3 4 5 6 7 7+ Keyboard, Grey',
+        12158 => 'Surface Laptop 3 and 4 Keyboard',
+        12161 => 'Surface Pro 8 9 11 Keyboard, Platinum',
+        12163 => 'Surface Laptop 1 and 2 Keyboard',
+        12165 => 'Microsoft Surface 65W Charger',
+        12167 => 'Microsoft Surface 44W Charger',
+        12169 => 'Microsoft Surface 102W Charger 1798',
+        12173 => 'Surface Book Battery Replacement',
+        12176 => 'HP Omen 16 Body Parts',
+        12178 => 'Surface Pro 5 and Pro 6 Battery',
+        12180 => 'HP Envy Laptop Touchpad',
+        12182 => 'HP Pavilion Aero 13 Screen',
+        12184 => 'Surface Laptop 3 Battery G3HTA052H',
+        12186 => 'Surface Pro 4 Battery G3HTA027H',
+        12188 => 'HP Pavilion Gaming 15 Screen 144Hz',
+        12190 => 'HP Victus Touchpad with Flex Cable',
+        12192 => 'Surface Laptop 1 and 2 Battery G3HTA036H',
+        12194 => 'ASUS Vivobook 16X Hinge Set',
+        12196 => 'ASUS Vivobook Pro 15 Body Parts',
+        12198 => 'ASUS Laptop Hinge Set',
+        12200 => 'ASUS ZenBook 14 OLED UX3402 Screen',
+        12202 => 'HP Laptop Display Replacement',
+        12204 => 'HP Victus Laptop Body Parts',
+        12206 => 'HP Victus Laptop Battery',
+        12208 => 'HP Victus Hinge Set',
+        12210 => 'HP LCD LED Laptop Screen',
+        12212 => 'HP Omen 16 Screen 16.1 inch',
+        12214 => 'HP 15s Display 15.6 inch',
+        12216 => 'HP Envy x360 Touchpad',
     );
 }
 
@@ -243,7 +310,7 @@ function nss_pl_seo_title( $title ) {
         $p = nss_get_current_product();
         if ( ! $p ) return $title;
         $r = nss_pl_repair_of( $p );
-        if ( $r ) return nss_pl_cost_title( $r['name'], (float) $p->get_price() );
+        if ( $r ) return nss_pl_cost_title( $r, (float) $p->get_price() );
         $short = nss_pl_short_name( $p->get_id() );
         return '' !== $short && (float) $p->get_price() > 0 ? nss_pl_part_title( $short ) : $title;
     }
@@ -264,8 +331,11 @@ function nss_pl_seo_description( $desc ) {
     $price = (float) $p->get_price();
     $r = nss_pl_repair_of( $p );
     if ( $r ) {
+        if ( 'power-button-jack-ic' === $r['kind'] && $price > 0 ) {
+            return str_replace( ' Laptop', ' laptop', nss_pl_repair_brands()[ $r['brand'] ][1] ) . ' IC repair cost from ' . nss_pl_rupees( $price ) . ': charging IC, power IC, DC jack, USB-C port and power button. We check it and confirm the price first.';
+        }
         if ( ! $r['model'] ) return $desc; /* written one by one, with the live price */
-        return $r['name'] . ( $price > 0 ? ' from ' . nss_pl_rupees( $price ) : '' ) . '. A technician checks your laptop and confirms the price before any work starts. Walk in or book doorstep pickup.';
+        return $r['name'] . ( $price > 0 ? ' from ' . nss_pl_rupees( $price ) : '' ) . '. A technician checks ' . ( 12171 === (int) $p->get_id() ? 'the console' : 'your laptop' ) . ' and confirms the price before any work starts. Walk in or book doorstep pickup.';
     }
     $short = nss_pl_short_name( $p->get_id() );
     if ( '' === $short ) return $desc;

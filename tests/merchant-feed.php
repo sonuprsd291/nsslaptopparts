@@ -1,6 +1,7 @@
 <?php
 /* Unit checks for inc/merchant-feed.php. Run: php tests/merchant-feed.php */
 define( 'ABSPATH', 1 );
+function home_url( $p = '' ) { return 'https://x.in' . $p; }
 function add_action() {} function add_filter() {}
 function get_woocommerce_currency() { return 'INR'; }
 function wp_attachment_stub() {}
@@ -31,9 +32,10 @@ require dirname( __DIR__ ) . '/inc/schema.php';
 require dirname( __DIR__ ) . '/inc/category-pages.php';
 function is_admin() { return false; }
 function get_queried_object_id() { return 10; }
-function nss_is_product() { return true; }
+function is_product() { return true; }
 function get_stylesheet_directory() { return sys_get_temp_dir() . '/nss-test-theme'; }
 function get_stylesheet_directory_uri() { return 'https://x.in/theme'; }
+require dirname( __DIR__ ) . '/inc/helpers.php';
 require dirname( __DIR__ ) . '/inc/product-data.php';
 require dirname( __DIR__ ) . '/inc/product-specs.php';
 require dirname( __DIR__ ) . '/inc/merchant-feed.php';
