@@ -7,7 +7,6 @@
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 $uri  = get_stylesheet_directory_uri();
-$v    = rawurlencode( (string) wp_get_theme()->get( 'Version' ) );
 $user = wp_get_current_user();
 $can  = nss_stock_can();
 ?>
@@ -25,7 +24,7 @@ $can  = nss_stock_can();
 <link rel="manifest" href="<?php echo esc_url( nss_stock_url() . 'app.webmanifest' ); ?>">
 <link rel="apple-touch-icon" href="<?php echo esc_url( $uri . '/assets/stock-app/icon-180.png' ); ?>">
 <link rel="icon" type="image/png" href="<?php echo esc_url( $uri . '/assets/stock-app/icon-192.png' ); ?>">
-<link rel="stylesheet" href="<?php echo esc_url( $uri . '/css/stock-app.css?ver=' . $v ); ?>">
+<link rel="stylesheet" href="<?php echo esc_url( nss_stock_asset( '/css/stock-app.css' ) ); ?>">
 </head>
 <body>
 <?php if ( ! $can ) : ?>
@@ -96,12 +95,15 @@ $can  = nss_stock_can();
         <div class="sheet-body">
             <p class="error error-top" id="error" role="alert" hidden></p>
 
-            <div class="field photo" data-field="photo">
-                <label class="photo-pick">
-                    <span class="photo-frame" id="photo-frame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
-                    <span class="photo-text" id="photo-text">Add a photo</span>
-                    <input type="file" id="photo" accept="image/*">
+            <div class="field photos" data-field="photo">
+                <h3>Photos</h3>
+                <ul class="photo-list" id="photo-list"></ul>
+                <label class="photo-add" id="photo-add">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+                    <span>Add photos</span>
+                    <input type="file" id="photo" accept="image/*" multiple>
                 </label>
+                <small>The main photo is the one customers and Google see first. Use a clear photo of the part, with no logo, text or phone number on it.</small>
             </div>
 
             <div class="field" data-field="name">
@@ -196,13 +198,14 @@ $can  = nss_stock_can();
 
 <script>window.nssStock=<?php
 echo wp_json_encode( array(
-    'api'   => rest_url( 'nss/v1/stock' ),
-    'nonce' => wp_create_nonce( 'wp_rest' ),
-    'renew' => admin_url( 'admin-ajax.php?action=rest-nonce' ),
-    'login' => nss_stock_url(),
+    'api'    => rest_url( 'nss/v1/stock' ),
+    'nonce'  => wp_create_nonce( 'wp_rest' ),
+    'renew'  => admin_url( 'admin-ajax.php?action=rest-nonce' ),
+    'login'  => nss_stock_url(),
+    'photos' => NSS_STOCK_PHOTOS,
 ), JSON_HEX_TAG | JSON_HEX_AMP );
 ?>;</script>
-<script src="<?php echo esc_url( $uri . '/js/stock-app.js?ver=' . $v ); ?>"></script>
+<script src="<?php echo esc_url( nss_stock_asset( '/js/stock-app.js' ) ); ?>"></script>
 <?php endif; ?>
 </body>
 </html>
