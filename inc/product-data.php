@@ -130,6 +130,7 @@ function nss_pd_feed_titles() {
         12212 => 'HP Omen 16 Laptop Screen Replacement, 16.1 inch Gaming Display',
         12214 => 'HP 15s Laptop Screen Replacement, 15.6 inch LED Display',
         12216 => 'HP Envy x360 Laptop Touchpad Replacement, Matched to Your Model',
+        12229 => 'ASUS ZenBook 14 LCD Screen Replacement, 14 inch, Matched to Your Model',
     );
     /* A part renamed in the stock app uses its new name. */
     return function_exists( 'nss_stock_rewritten' ) ? array_diff_key( $titles, nss_stock_rewritten( 'name' ) ) : $titles;
@@ -200,7 +201,7 @@ function nss_pd_identifiers( $id ) {
         9919 => array( 'brand' => 'Zebronics' ),
     );
     /* Replacement parts made for these laptops: the laptop brand is not the maker. */
-    $no_brand = array( 12149, 12156, 12158, 12163, 12173, 12176, 12178, 12180, 12182, 12184, 12186, 12188, 12190, 12192, 12194, 12196, 12198, 12200, 12202, 12204, 12206, 12208, 12210, 12212, 12214, 12216 );
+    $no_brand = array( 12149, 12156, 12158, 12163, 12173, 12176, 12178, 12180, 12182, 12184, 12186, 12188, 12190, 12192, 12194, 12196, 12198, 12200, 12202, 12204, 12206, 12208, 12210, 12212, 12214, 12216, 12229 );
     if ( in_array( (int) $id, $no_brand, true ) ) return array( 'brand' => '' );
     return $map[ (int) $id ] ?? array();
 }
@@ -209,7 +210,7 @@ function nss_pd_identifiers( $id ) {
  * an illustration instead of a photo of the part, or one listing covers several
  * different parts. Delete an ID once a real photo of that part is uploaded. */
 function nss_pd_shopping_hold() {
-    return array( 12149, 12173, 12176, 12180, 12182, 12188, 12190, 12194, 12196, 12198, 12200, 12202, 12204, 12206, 12208, 12210, 12212, 12214, 12216 );
+    return array( 12149, 12173, 12176, 12180, 12182, 12188, 12190, 12194, 12196, 12198, 12200, 12202, 12204, 12206, 12208, 12210, 12212, 12214, 12216, 12229 );
 }
 
 /* Retail goods that do have a barcode we don't hold yet: don't tell Google
@@ -266,6 +267,7 @@ function nss_pd_descriptions() {
         12212 => '<p>Replacement 16.1 inch screen for the HP Omen 16 gaming laptop. Use it to replace a screen that is cracked, black, flickering or shows lines.</p><ul><li>Full HD 1920 x 1080 or QHD 2560 x 1440, to match your laptop</li><li>144, 165 or 240 Hz, by model</li></ul><p>Send your model number or the number on the back of the old screen. We confirm the panel and the price with you first.</p>',
         12214 => '<p>Replacement 15.6 inch screen for HP 15s laptops, including the 15s-fq, 15s-eq and 15s-du series. Use it to replace a screen that is cracked, black, flickering or shows lines.</p><ul><li>HD 1366 x 768 or Full HD 1920 x 1080, to match your laptop</li><li>30 pin or 40 pin connector, by model</li></ul><p>Send your model number or the number on the back of the old screen and we will confirm the resolution, connector and price first.</p>',
         12216 => '<p>Replacement touchpad for HP Envy x360 convertible laptops. Use it when the cursor jumps, clicks do not register or gestures stop working.</p><ul><li>Supplied for your exact Envy x360 model</li></ul><p>Envy x360 models use different touchpads. Send the model number from the sticker under the laptop and we will confirm the right one before you order.</p>',
+        12229 => '<p>Replacement 14 inch LCD screen for ASUS ZenBook 14 laptops. Use it to replace a screen that is cracked, flickering, black or shows lines.</p><ul><li>Size: 14 inch</li><li>Panel: LCD</li></ul><p>ZenBook 14 models use different resolutions and connectors, and OLED models need an OLED screen. Send us your model number or a photo of the label on the back of the old screen, and we will confirm the match before you order.</p>',
         12171 => '<p>Repair for the MSI Claw A1M handheld gaming console. We repair consoles that do not charge, do not turn on or have a damaged charging port, at component level where possible.</p><h3>What we repair</h3><ul><li>Not charging, or charging only at an angle</li><li>Charging port and charging IC</li><li>No power, or a short circuit after a spill</li><li>Overheating</li></ul><h3>What decides the price</h3><p>The price shown is where the repair starts. It depends on the fault and on the parts the board needs. A technician checks the console first and confirms the price with you before any work starts.</p>',
     );
 }
@@ -292,11 +294,11 @@ function nss_pd_description( $id, $text ) {
     if ( ! is_string( $text ) ) return $text;
     /* "Original" is only for parts the supplier can prove are original. */
     $original = array(
-        8502 => array( 'this original Acer' => 'this Acer' ),
+        8502 => array( 'original Acer Aspire' => 'Acer Aspire' ),
         9583 => array( ', designed for the 15-inch model featuring' => ', featuring' ),
-        9617 => array( 'this original 2.6 GHz' => 'this 2.6 GHz' ),
+        9617 => array( 'this original ' => 'this ' ),
         9932 => array( ' Original OEM' => '' ),
-        9938 => array( 'this original Lenovo' => 'this Lenovo' ),
+        9938 => array( 'original Lenovo 45W' => 'Lenovo 45W' ),
         9941 => array( 'Original Charger' => 'Charger' ),
     );
     if ( isset( $original[ (int) $id ] ) ) $text = strtr( $text, $original[ (int) $id ] );

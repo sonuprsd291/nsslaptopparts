@@ -18,7 +18,7 @@
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 /* Raise with a release that changes product pages: refreshes caches once. */
-define( 'NSS_PL_BUILD', '3.23.0' );
+define( 'NSS_PL_BUILD', '3.23.1' );
 define( 'NSS_PL_UPDATED', '2026-12-24T00:00:00+05:30' );
 
 /* =====================================================
@@ -273,6 +273,7 @@ function nss_pl_short_names() {
         12212 => 'HP Omen 16 Screen 16.1 inch',
         12214 => 'HP 15s Display 15.6 inch',
         12216 => 'HP Envy x360 Touchpad',
+        12229 => 'ASUS ZenBook 14 LCD Screen',
     );
 }
 

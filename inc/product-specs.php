@@ -128,6 +128,7 @@ function nss_ps_data() {
         12212 => 'Part: LCD screen | Fits: HP Omen 16 | Size: 16.1 inch | Panel: IPS | Resolution: Full HD or QHD, depending on your model | Refresh rate: 144, 165 or 240 Hz, depending on your model | Before you order: Tell us your model number',
         12214 => 'Part: LCD screen | Fits: HP 15s-fq, 15s-eq and 15s-du series | Size: 15.6 inch | Resolution: HD or Full HD, depending on your model | Before you order: Check your connector (30 or 40 pin)',
         12216 => 'Part: Touchpad (trackpad) | Fits: HP Envy x360 13, 14, 15 and 16, model specific, send your laptop model number',
+        12229 => 'Part: LCD display screen | Fits: ASUS ZenBook 14 with an LCD panel, model specific, send your laptop model number | Size: 14 inch | Panel: LCD',
         9960  => 'Part: Bottom base cover | Fits: HP laptops, model specific, send your laptop model number',
     );
 }

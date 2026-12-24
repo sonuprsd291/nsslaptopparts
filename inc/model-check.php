@@ -111,6 +111,7 @@ function nss_mc_models() {
         12212 => 'HP Omen 16*',
         12214 => 'HP 15s-fq*, HP 15s-eq*, HP 15s-du*',
         12216 => 'HP Envy x360 ?',
+        12229 => 'Asus ZenBook 14* ?',
     );
 }
 
