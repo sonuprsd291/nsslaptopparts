@@ -561,6 +561,7 @@ function nss_keyword_content_section() {
     elseif ( 'refurb' === $c['type'] )   { nss_ps_render( $c ); nss_render_refurb_content( $c ); }
     else                                 { nss_ps_render( $c ); nss_render_parts_content( $c ); }
     nss_render_why_nss();
+    nss_pl_render( $c );
     nss_render_faq( $c );
     nss_render_final_cta( $c );
     echo '</div>';
@@ -571,6 +572,8 @@ function nss_render_service_content( $c ) {
     $brand = $c['brand'] ? $c['brand'] : 'laptop';
     $label = $c['label'];
     $lower = strtolower( $label );
+    $named = nss_pl_repair_of( $c['product'] );
+    $title = $named ? $named['name'] : trim( $c['brand'] . ' laptop ' . $lower ) . ' repair';
 
     $signs_map = array(
         'battery'     => array( 'Laptop shuts down soon after unplugging', 'Battery percentage drops or jumps suddenly', 'Laptop runs only when the charger is connected', 'Battery looks swollen or the case is lifting' ),
@@ -590,6 +593,8 @@ function nss_render_service_content( $c ) {
         'ssd'         => array( 'Laptop is very slow to start', 'Files disappear or will not open', 'Laptop freezes during use', 'Error messages about the disk on start-up' ),
         'ram'         => array( 'Laptop freezes or restarts on its own', 'Blue screen errors', 'Beeping and no display on start-up', 'Slow with many apps open' ),
         'webcam'      => array( 'Camera not detected in apps', 'Black or frozen camera image', 'Blurry or discoloured image', 'Camera light on but no picture' ),
+        'hardware'    => array( 'Laptop restarts or freezes and you do not know why', 'Beeps or blinking lights on start-up', 'Laptop does not turn on after a fall or a spill', 'A repair elsewhere did not fix the problem' ),
+        'upgrade'     => array( 'Laptop is slow with several apps or tabs open', 'Start-up takes minutes', 'Storage is almost full', 'You still use a hard disk instead of an SSD' ),
         'headphone'   => array( 'No sound from headphones', 'Sound only in one ear', 'Headphones not detected', 'Crackling when the plug moves' ),
     );
     $signs = array();
@@ -613,10 +618,10 @@ function nss_render_service_content( $c ) {
         <div class="nss-wrap nss-grid-2">
             <div>
                 <p class="nss-eyebrow"><?php echo esc_html( trim( $c['brand'] . ' laptop repair' ) ); ?></p>
-                <h2 class="nss-h2"><?php echo esc_html( trim( $c['brand'] . ' laptop ' . strtolower( $label ) ) ); ?> repair: price and what to expect</h2>
+                <h2 class="nss-h2"><?php echo esc_html( $title ); ?>: price and what to expect</h2>
                 <p class="nss-lead">
                     <?php if ( $c['price'] > 0 ) : ?>
-                    <?php echo esc_html( $c['name'] ); ?> at NSS starts at <strong><?php echo nss_pp_money( $c['price'] ); ?></strong>.
+                    <?php echo esc_html( $title ); ?> at NSS starts at <strong><?php echo nss_pp_money( $c['price'] ); ?></strong>.
                     <?php endif; ?>
                     The final price depends on your exact model and the part it needs, so a technician checks your laptop first and confirms the price with you before starting work.
                 </p>

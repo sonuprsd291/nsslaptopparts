@@ -41,8 +41,10 @@ function nss_service_faqs( $product ) {
     $price = '' !== $product->get_price()
         ? html_entity_decode( wp_strip_all_tags( wc_price( wc_get_price_to_display( $product ) ) ), ENT_QUOTES, 'UTF-8' )
         : '';
+    $named = function_exists( 'nss_pl_repair_of' ) ? nss_pl_repair_of( $product ) : null;
+    $what  = $named ? $named['phrase'] : trim( $brand . ' laptop ' . $label ) . ' repair';
     return array(
-        array( 'q' => 'How much does ' . trim( $brand . ' laptop ' . $label ) . ' repair cost?',
+        array( 'q' => 'How much does ' . $what . ' cost?',
             'a' => ( $price ? 'It starts at ' . $price . '. ' : '' ) . 'The final price depends on your exact model and the part needed. A technician checks your laptop and confirms the price with you before starting work.' ),
         array( 'q' => 'How do I book the repair?',
             'a' => 'Send your laptop model and the problem on WhatsApp or call ' . $phone . '. We will arrange a pickup or you can visit your nearest NSS branch.' ),

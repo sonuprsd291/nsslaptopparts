@@ -105,7 +105,7 @@ function nss_schema_product() {
         '@context' => 'https://schema.org',
         '@type' => 'Service',
         '@id' => get_permalink() . '#service',
-        'name' => $product->get_name(),
+        'name' => ( $named = nss_pl_repair_of( $product ) ) ? $named['name'] : $product->get_name(),
         'description' => $description ?: $product->get_name(),
         'url' => get_permalink(),
         'image' => nss_get_product_images( $product ),

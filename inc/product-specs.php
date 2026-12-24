@@ -215,5 +215,7 @@ function nss_ps_heading( $title, $id = 0 ) {
     if ( ! $id || is_admin() || ! nss_is_product() || (int) $id !== (int) get_queried_object_id() ) return $title;
     if ( ! did_action( 'wp_head' ) || doing_action( 'wp_head' ) ) return $title;
     $titles = nss_pd_feed_titles();
-    return isset( $titles[ (int) $id ] ) ? esc_html( $titles[ (int) $id ] ) : $title;
+    if ( isset( $titles[ (int) $id ] ) ) return esc_html( $titles[ (int) $id ] );
+    $r = function_exists( 'nss_pl_repair' ) ? nss_pl_repair( $id, get_post_field( 'post_name', $id ) ) : null;
+    return $r ? esc_html( $r['name'] . ' Cost' ) : $title;
 }

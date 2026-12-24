@@ -106,6 +106,7 @@ function nss_pd_feed_titles() {
 function nss_pd_feed_title( $id, $title, $mode = 'parts' ) {
     $map = nss_pd_feed_titles();
     if ( isset( $map[ (int) $id ] ) ) return $map[ (int) $id ];
+    if ( 'repairs' === $mode && function_exists( 'nss_pl_repair' ) && ( $r = nss_pl_repair( $id, get_post_field( 'post_name', $id ) ) ) ) return $r['name'] . ' Cost';
     /* "HP Laptop Hinge Cost" -> "HP Laptop Hinge Repair Cost" */
     if ( 'repairs' === $mode && preg_match( '/\sCost$/i', $title ) && ! preg_match( '/\b(repair|replacement|upgrade|diagnostics)\b/i', $title ) ) {
         $verb = preg_match( '/\b(battery|screen|keyboard|touchpad|speaker|fan|hard drive|headphone jack|body)\b/i', $title ) ? 'Replacement' : 'Repair';

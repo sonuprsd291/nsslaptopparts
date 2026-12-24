@@ -48,6 +48,7 @@ require_once get_stylesheet_directory() . '/inc/part-search.php';
 require_once get_stylesheet_directory() . '/inc/product-data.php';
 require_once get_stylesheet_directory() . '/inc/product-specs.php';
 require_once get_stylesheet_directory() . '/inc/merchant-feed.php';
+require_once get_stylesheet_directory() . '/inc/product-links.php';
 require_once get_stylesheet_directory() . '/inc/model-check.php';
 require_once get_stylesheet_directory() . '/inc/stock-app.php';
 require_once get_stylesheet_directory() . '/inc/policy-pages.php';
