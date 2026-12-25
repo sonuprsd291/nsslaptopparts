@@ -4,7 +4,7 @@ define( 'ABSPATH', '/' );
 function add_filter() {} function add_action() {}
 function esc_html( $s ) { return htmlspecialchars( $s ); } function esc_url( $s ) { return $s; } function esc_attr( $s ) { return htmlspecialchars( $s ); }
 function get_stylesheet_directory() { return dirname( __DIR__ ); }
-require dirname( __DIR__ ) . '/inc/product-data.php';
+require dirname( __DIR__ ) . '/inc/listing-text.php'; require dirname( __DIR__ ) . '/inc/product-data.php';
 require dirname( __DIR__ ) . '/inc/product-specs.php';
 require dirname( __DIR__ ) . '/inc/product-links.php';
 $fail = 0;

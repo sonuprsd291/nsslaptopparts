@@ -36,6 +36,7 @@ function is_product() { return true; }
 function get_stylesheet_directory() { return sys_get_temp_dir() . '/nss-test-theme'; }
 function get_stylesheet_directory_uri() { return 'https://x.in/theme'; }
 require dirname( __DIR__ ) . '/inc/helpers.php';
+require dirname( __DIR__ ) . '/inc/listing-text.php';
 require dirname( __DIR__ ) . '/inc/product-data.php';
 require dirname( __DIR__ ) . '/inc/product-specs.php';
 require dirname( __DIR__ ) . '/inc/merchant-feed.php';

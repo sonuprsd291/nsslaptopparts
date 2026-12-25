@@ -39,7 +39,7 @@ function rest_ensure_response( $d ) { return new NSS_Test_Response( $d ); }
 function esc_html( $t ) { return htmlspecialchars( $t, ENT_QUOTES, 'UTF-8', false ); }
 function esc_attr( $t ) { return esc_html( $t ); } function esc_url( $t ) { return esc_html( $t ); }
 
-foreach ( array( 'schema', 'product-page', 'product-data', 'product-specs', 'white-photos', 'merchant-feed', 'part-search', 'model-check' ) as $f ) require dirname( __DIR__ ) . "/inc/$f.php";
+foreach ( array( 'schema', 'product-page', 'listing-text', 'product-data', 'product-specs', 'white-photos', 'merchant-feed', 'part-search', 'model-check' ) as $f ) require dirname( __DIR__ ) . "/inc/$f.php";
 
 $fail = 0;
 function t( $ok, $label ) { global $fail; if ( ! $ok ) $fail++; echo ( $ok ? 'PASS: ' : 'FAIL: ' ) . $label . "\n"; }

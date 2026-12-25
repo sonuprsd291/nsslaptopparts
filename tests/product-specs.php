@@ -9,6 +9,7 @@ function esc_html( $s ) { return htmlspecialchars( $s ); } function esc_url( $s 
 function get_post_status() { return 'publish'; } function get_permalink( $id ) { return "https://x.in/$id/"; }
 function get_stylesheet_directory() { return dirname( __DIR__ ); } function get_stylesheet_directory_uri() { return 'https://x.in/t'; }
 function get_post_meta( $id ) { return 5 === $id ? '2025/10/Acer-Laptop-Screen-Cost-Ad.webp' : '2025/10/Other.webp'; }
+require dirname( __DIR__ ) . '/inc/listing-text.php';
 require dirname( __DIR__ ) . '/inc/product-data.php';
 require dirname( __DIR__ ) . '/inc/product-specs.php';
 $fail = 0;

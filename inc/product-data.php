@@ -131,6 +131,60 @@ function nss_pd_feed_titles() {
         12214 => 'HP 15s Laptop Screen Replacement, 15.6 inch LED Display',
         12216 => 'HP Envy x360 Laptop Touchpad Replacement, Matched to Your Model',
         12229 => 'ASUS ZenBook 14 LCD Screen Replacement, 14 inch, Matched to Your Model',
+        12239 => 'HP Victus 15 and 16 Laptop Touchpad Replacement, Matched to Your Model',
+        12241 => 'JOGEEK P4X4 512GB NVMe SSD, M.2 2280, PCIe Gen4, for Laptops',
+        12243 => 'ASUS VivoBook 15 X512U, X512D and F512D Laptop Hinges, Left and Right Set',
+        12245 => 'ASUS Vivobook S14 OLED Laptop Screen Replacement, K3402 and M3402 Series',
+        12247 => 'ASUS ROG Strix G15 Laptop Screen Replacement, 15.6 inch, G512 and G513 Series',
+        12249 => 'ASUS TUF Gaming Laptop Body Replacement: Lid, Bezel, Palmrest or Bottom Base',
+        12251 => 'ASUS VivoBook Laptop Touchpad Replacement, Matched to Your Model',
+        12253 => 'ASUS TUF Gaming Laptop Hinges, Left and Right Set, Matched to Your Model',
+        12255 => 'ASUS VivoBook 16X Laptop Hinge Replacement, Left and Right, by Model Number',
+        12257 => 'ASUS ZenBook 14 Q407 Q407I Q407IQ Laptop Screen, 14 inch Full HD, 30 Pin, Non Touch',
+        12259 => 'ASUS VivoBook 16X Laptop Screen Replacement, 16 inch, Matched to Your Model',
+        12261 => 'ASUS VivoBook Laptop Body Replacement: Lid, Bezel, Palmrest or Bottom Base',
+        12263 => 'ASUS VivoBook 15 Laptop Screen Replacement, 15.6 inch, Matched to Your Model',
+        12265 => 'HP Laptop Cooling Fan for Pavilion, Victus, Omen, Envy and EliteBook, by Model',
+        12267 => 'HP Victus 15 and 16 Laptop Motherboard Replacement, Matched to Your Model',
+        12269 => 'HP x360 Laptop Touchscreen Replacement for Pavilion, Envy and Spectre x360',
+        12271 => 'HP Victus 15 and Victus 16 Laptop Hinge Replacement, Left and Right',
+        12273 => 'HP Pavilion Laptop Internal Speakers, Left and Right, Matched to Your Model',
+        12275 => 'HP Envy Laptop Hinge Replacement, Left and Right, Matched to Your Model',
+        12277 => 'HP Omen Gaming Laptop Touchpad Replacement, Matched to Your Model',
+        12279 => 'HP Envy Laptop Screen Replacement, LCD Display Matched to Your Model',
+        12281 => 'HP Victus 15 and 16 Laptop Battery Replacement, Matched to Your Model',
+        12283 => 'HP Pavilion Gaming Laptop Speakers, Left and Right, 15-dk and 15-ec Series',
+        12285 => 'HP Pavilion x360 Laptop Body Replacement: Lid, Bezel, Palmrest or Bottom Case',
+        12287 => 'HP Envy x360 Laptop Body Replacement: Lid, Bezel, Palmrest or Bottom Case',
+        12289 => 'Lenovo IdeaPad Slim 5 Laptop Hinge Replacement, Left and Right',
+        12291 => 'HP Envy x360 Laptop Keyboard Replacement, Backlit or Not Backlit, by Model',
+        12293 => 'Lenovo Yoga Slim 6 Laptop Motherboard Replacement, Matched to Your Model',
+        12295 => 'HP Pavilion Laptop Screen Replacement, LCD Display Matched to Your Model',
+        12297 => 'Lenovo Legion 5 Laptop Screen Replacement, Matched to Your Model',
+        12299 => 'HP Envy x360 Laptop Trackpad and Clickpad Replacement, by Model Number',
+        12301 => 'HP Envy x360 Laptop Hinge Replacement, Left and Right',
+        12305 => 'HP Victus Laptop Screen Hinges, Left and Right, for 15-fa, 15-fb, 16-d, 16-e, 16-r and 16-s',
+        12307 => 'HP Pavilion Gaming Laptop Body Replacement: Lid, Palmrest or Bottom Case',
+        12309 => 'HP Pavilion x360 Laptop Touchscreen Display Replacement, Matched to Your Model',
+        12311 => 'HP Pavilion Gaming 144Hz Laptop Display Replacement, Full HD, 15-dk and 15-ec',
+        12313 => 'Lenovo Legion 5i Gaming Laptop Motherboard Replacement, Matched to Your Model',
+        12315 => 'HP ZBook Laptop Screen Replacement, LCD Display Matched to Your Model',
+        12317 => 'HP Envy x360 Laptop Motherboard Replacement, Matched to Your Model',
+        12319 => 'Lenovo LOQ RTX 3050 Laptop Motherboard Replacement, 15IRH8, 15APH8, 15IAX9, 15IRX9',
+        12321 => 'HP Laptop Motherboard, Intel Core i5 12th Gen, Matched to Your Model',
+        12323 => 'HP 15s Laptop Body Replacement: Lid, Bezel, Palmrest or Bottom Base',
+        12325 => 'Lenovo ThinkPad Laptop Screen Replacement, LCD Display Matched to Your Model',
+        12327 => 'HP Chromebook x360 Laptop Display Replacement, Matched to Your Model',
+        12329 => 'HP Spectre x360 Touchscreen Display Replacement, LCD or OLED, by Model',
+        12331 => 'ASUS Laptop Internal Speaker Replacement, Matched to Your Model',
+        12333 => 'Lenovo LOQ Gaming Laptop Battery Replacement, Matched to Your Model',
+        12335 => 'ASUS OLED Laptop Screen Replacement for ZenBook, VivoBook and ProArt, by Model',
+        12337 => 'HP Chromebook Laptop Motherboard Replacement, Matched to Your Model',
+        12340 => 'ASUS Vivobook Pro 15 Laptop Motherboard Replacement, N3500 and K3500 Series',
+        12342 => 'ASUS Laptop CPU and GPU Cooling Fan Replacement, Matched to Your Model',
+        12344 => 'Lenovo LOQ 15IAX9 Laptop Motherboard, Core i5 12th Gen, RTX 2050',
+        12346 => 'HP Victus 15 and 16 Laptop Keyboard Replacement, Matched to Your Model',
+        12348 => 'ASUS ZenBook Laptop Screen Replacement, Display Matched to Your Model',
     );
     /* A part renamed in the stock app uses its new name. */
     return function_exists( 'nss_stock_rewritten' ) ? array_diff_key( $titles, nss_stock_rewritten( 'name' ) ) : $titles;
@@ -145,6 +199,8 @@ function nss_pd_feed_title( $id, $title, $mode = 'parts' ) {
         $verb = preg_match( '/\b(battery|screen|keyboard|touchpad|speaker|fan|hard drive|headphone jack|body)\b/i', $title ) ? 'Replacement' : 'Repair';
         return preg_replace( '/\sCost$/i', " $verb Cost", $title );
     }
+    /* New listings without a title here: no "Price" or "Cost" in a Google product title. */
+    if ( 'parts' === $mode && (int) $id >= NSS_LT_FROM ) return trim( preg_replace( array( '/\s+(?:Price|Cost)\b/i', '/\s{2,}/' ), array( '', ' ' ), nss_lt_name( $title ) ), " \t|&-" );
     return $title;
 }
 
@@ -201,7 +257,7 @@ function nss_pd_identifiers( $id ) {
         9919 => array( 'brand' => 'Zebronics' ),
     );
     /* Replacement parts made for these laptops: the laptop brand is not the maker. */
-    $no_brand = array( 12149, 12156, 12158, 12163, 12173, 12176, 12178, 12180, 12182, 12184, 12186, 12188, 12190, 12192, 12194, 12196, 12198, 12200, 12202, 12204, 12206, 12208, 12210, 12212, 12214, 12216, 12229 );
+    $no_brand = array( 12149, 12156, 12158, 12163, 12173, 12176, 12178, 12180, 12182, 12184, 12186, 12188, 12190, 12192, 12194, 12196, 12198, 12200, 12202, 12204, 12206, 12208, 12210, 12212, 12214, 12216, 12229, 12239, 12243, 12245, 12247, 12249, 12251, 12253, 12255, 12257, 12259, 12261, 12263, 12265, 12267, 12269, 12271, 12273, 12275, 12277, 12279, 12281, 12283, 12285, 12287, 12289, 12291, 12293, 12295, 12297, 12299, 12301, 12305, 12307, 12309, 12311, 12313, 12315, 12317, 12319, 12321, 12323, 12325, 12327, 12329, 12331, 12333, 12335, 12337, 12340, 12342, 12344, 12346, 12348 );
     if ( in_array( (int) $id, $no_brand, true ) ) return array( 'brand' => '' );
     return $map[ (int) $id ] ?? array();
 }
@@ -210,7 +266,9 @@ function nss_pd_identifiers( $id ) {
  * an illustration instead of a photo of the part, or one listing covers several
  * different parts. Delete an ID once a real photo of that part is uploaded. */
 function nss_pd_shopping_hold() {
-    return array( 12149, 12173, 12176, 12180, 12182, 12188, 12190, 12194, 12196, 12198, 12200, 12202, 12204, 12206, 12208, 12210, 12212, 12214, 12216, 12229 );
+    return array( 12149, 12173, 12176, 12180, 12182, 12188, 12190, 12194, 12196, 12198, 12200, 12202, 12204, 12206, 12208, 12210, 12212, 12214, 12216, 12229,
+        /* 25 Dec: another seller's mark on the photo, or one price for a whole range of laptops. */
+        12249, 12251, 12253, 12261, 12265, 12269, 12279, 12285, 12287, 12295, 12307, 12315, 12321, 12323, 12325, 12331, 12333, 12335, 12337, 12342, 12348 );
 }
 
 /* Retail goods that do have a barcode we don't hold yet: don't tell Google
@@ -268,6 +326,11 @@ function nss_pd_descriptions() {
         12214 => '<p>Replacement 15.6 inch screen for HP 15s laptops, including the 15s-fq, 15s-eq and 15s-du series. Use it to replace a screen that is cracked, black, flickering or shows lines.</p><ul><li>HD 1366 x 768 or Full HD 1920 x 1080, to match your laptop</li><li>30 pin or 40 pin connector, by model</li></ul><p>Send your model number or the number on the back of the old screen and we will confirm the resolution, connector and price first.</p>',
         12216 => '<p>Replacement touchpad for HP Envy x360 convertible laptops. Use it when the cursor jumps, clicks do not register or gestures stop working.</p><ul><li>Supplied for your exact Envy x360 model</li></ul><p>Envy x360 models use different touchpads. Send the model number from the sticker under the laptop and we will confirm the right one before you order.</p>',
         12229 => '<p>Replacement 14 inch LCD screen for ASUS ZenBook 14 laptops. Use it to replace a screen that is cracked, flickering, black or shows lines.</p><ul><li>Size: 14 inch</li><li>Panel: LCD</li></ul><p>ZenBook 14 models use different resolutions and connectors, and OLED models need an OLED screen. Send us your model number or a photo of the label on the back of the old screen, and we will confirm the match before you order.</p>',
+        12241 => '<p>JOGEEK P4X4 512GB NVMe SSD in the M.2 2280 size, with a PCIe Gen4 interface. Use it to replace a slow or failed drive, or to add faster storage to a laptop or desktop.</p><ul><li>Storage: 512GB</li><li>Interface: NVMe, PCIe Gen4</li><li>Form factor: M.2 2280</li></ul><p>Your laptop needs a free M.2 2280 slot that supports NVMe drives. In an older PCIe Gen3 slot it runs at Gen3 speed. Send us your laptop model number and we will check the slot before you order.</p>',
+        12243 => '<p>Left and right screen hinges for the ASUS VivoBook 15, models X512U, X512D and F512D. Use them when the lid is loose, stiff or cracks as you open it.</p><ul><li>Set of two: left and right</li></ul><p>Stiff hinges often crack the lid around the screw mounts. Send us a photo of the damage and your model number, and we will tell you if the lid needs replacing too.</p>',
+        12273 => '<p>Replacement internal speakers for HP Pavilion laptops. Use them when the sound is distorted, crackling or low, or when one side has stopped working.</p><ul><li>Left and right speaker</li><li>Matched to your laptop model</li></ul><p>Pavilion speakers differ in shape, cable length and connector. Send us your model number or a photo of the old speakers, and we will confirm the match before you order.</p>',
+        12277 => '<p>Replacement touchpad for HP Omen gaming laptops. Use it when the cursor jumps, clicks do not register or gestures stop working.</p><ul><li>Part: touchpad (trackpad)</li><li>Matched to your laptop model</li></ul><p>Omen touchpads differ by model in size, colour and connector. Send us your model number or a photo of the old part, and we will confirm the match before you order.</p>',
+        12303 => '<p>Repair for HP laptops that do not turn on, do not charge or switch off suddenly because of a fault in the power circuit. We test the motherboard, find the failed power IC and replace it.</p><ul><li>Diagnosis of the charging and power circuit</li><li>Power IC replacement on the motherboard</li><li>Testing after the repair</li></ul><p>A dead laptop can also have a faulty charger, charging port or battery, so a technician checks those first and confirms the price before any work starts.</p>',
         12171 => '<p>Repair for the MSI Claw A1M handheld gaming console. We repair consoles that do not charge, do not turn on or have a damaged charging port, at component level where possible.</p><h3>What we repair</h3><ul><li>Not charging, or charging only at an angle</li><li>Charging port and charging IC</li><li>No power, or a short circuit after a spill</li><li>Overheating</li></ul><h3>What decides the price</h3><p>The price shown is where the repair starts. It depends on the fault and on the parts the board needs. A technician checks the console first and confirms the price with you before any work starts.</p>',
     );
 }
@@ -276,7 +339,7 @@ function nss_pd_descriptions() {
  * it, so this runs on every product. */
 function nss_pd_no_genuine( $id, $text ) {
     if ( ! is_string( $text ) || ! preg_match( '/genuine|original/i', $text ) ) return $text;
-    $out = str_replace( array( ' (4.5mm Pin, Original)', 'SR03XL Original OEM', 'Display Screen**' ), array( ' (4.5mm Pin)', 'SR03XL', 'Display Screen.' ), $text );
+    $out = str_replace( array( ' (4.5mm Pin, Original)', 'SR03XL Original OEM', 'Display Screen**', 'Original 2.6 GHz logic board' ), array( ' (4.5mm Pin)', 'SR03XL', 'Display Screen.', 'Replacement 2.6 GHz logic board' ), $text );
     /* Tags already stripped: "Laptop BatteryGenuine HP" -> "Laptop Battery. HP" */
     $out = preg_replace( '/(?<=[\w)])Genuine(?:\s|&nbsp;)+/u', '. ', $out );
     $out = preg_replace_callback( '/(?<=[\w)]\. )replacement/u', function () { return 'Replacement'; }, (string) $out );
@@ -292,9 +355,10 @@ function nss_pd_description( $id, $text ) {
     $map = nss_pd_descriptions();
     if ( isset( $map[ (int) $id ] ) ) return $map[ (int) $id ];
     if ( ! is_string( $text ) ) return $text;
+    if ( (int) $id >= NSS_LT_FROM ) return nss_lt_clean( $text );
     /* "Original" is only for parts the supplier can prove are original. */
     $original = array(
-        8502 => array( 'original Acer Aspire' => 'Acer Aspire' ),
+        8502 => array( 'original Acer Aspire' => 'Acer Aspire', 'ES1-131 Original Motherboard' => 'ES1-131 Motherboard' ),
         9583 => array( ', designed for the 15-inch model featuring' => ', featuring' ),
         9617 => array( 'this original ' => 'this ' ),
         9932 => array( ' Original OEM' => '' ),

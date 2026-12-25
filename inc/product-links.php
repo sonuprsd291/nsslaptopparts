@@ -18,8 +18,8 @@
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 /* Raise with a release that changes product pages: refreshes caches once. */
-define( 'NSS_PL_BUILD', '3.23.1' );
-define( 'NSS_PL_UPDATED', '2026-12-24T00:00:00+05:30' );
+define( 'NSS_PL_BUILD', '3.24.0' );
+define( 'NSS_PL_UPDATED', '2026-12-25T00:00:00+05:30' );
 
 /* =====================================================
    1. REPAIR LISTING NAMES
@@ -69,6 +69,7 @@ function nss_pl_model_repairs() {
         11890 => array( 'HP Pavilion 14-dh1178TU Battery Replacement', 'hp', 'battery' ),
         11892 => array( 'HP Pavilion 14-dh1178TU Touchscreen Replacement', 'hp', 'screen' ),
         12171 => array( 'MSI Claw A1M Motherboard & Charging Repair', 'msi', 'motherboard' ),
+        12303 => array( 'HP Laptop Power IC Repair', 'hp', 'power-button-jack-ic' ),
         11894 => array( 'HP Envy x360 13-ay1059AU Touchscreen Replacement', 'hp', 'screen' ),
     );
 }
@@ -274,6 +275,60 @@ function nss_pl_short_names() {
         12214 => 'HP 15s Display 15.6 inch',
         12216 => 'HP Envy x360 Touchpad',
         12229 => 'ASUS ZenBook 14 LCD Screen',
+        12239 => 'HP Victus Touchpad Replacement',
+        12241 => 'JOGEEK P4X4 512GB NVMe SSD Gen4',
+        12243 => 'ASUS VivoBook 15 X512 Hinge Set',
+        12245 => 'ASUS Vivobook S14 OLED Screen',
+        12247 => 'ASUS ROG Strix G15 Screen',
+        12249 => 'ASUS TUF Gaming Body Parts',
+        12251 => 'ASUS VivoBook Touchpad',
+        12253 => 'ASUS TUF Gaming Hinge Set',
+        12255 => 'ASUS VivoBook 16X Left and Right Hinges',
+        12257 => 'ASUS ZenBook 14 Q407 Screen FHD 30 Pin',
+        12259 => 'ASUS VivoBook 16X Screen',
+        12261 => 'ASUS VivoBook Body Parts',
+        12263 => 'ASUS VivoBook 15 Screen',
+        12265 => 'HP Laptop Cooling Fan',
+        12267 => 'HP Victus Motherboard',
+        12269 => 'HP x360 Touchscreen Display',
+        12271 => 'HP Victus 15 and 16 Hinges',
+        12273 => 'HP Pavilion Laptop Speakers',
+        12275 => 'HP Envy Hinge Set',
+        12277 => 'HP Omen Touchpad',
+        12279 => 'HP Envy Laptop Screen',
+        12281 => 'HP Victus Battery Replacement',
+        12283 => 'HP Pavilion Gaming Speakers',
+        12285 => 'HP Pavilion x360 Body Parts',
+        12287 => 'HP Envy x360 Body Parts',
+        12289 => 'Lenovo IdeaPad Slim 5 Hinges',
+        12291 => 'HP Envy x360 Keyboard',
+        12293 => 'Lenovo Yoga Slim 6 Motherboard',
+        12295 => 'HP Pavilion Laptop Screen',
+        12297 => 'Lenovo Legion 5 Screen',
+        12299 => 'HP Envy x360 Trackpad / Clickpad',
+        12301 => 'HP Envy x360 Hinge Set',
+        12305 => 'HP Victus Left and Right Screen Hinges',
+        12307 => 'HP Pavilion Gaming Body Parts',
+        12309 => 'HP Pavilion x360 Touchscreen',
+        12311 => 'HP Pavilion Gaming 144Hz Display',
+        12313 => 'Lenovo Legion 5i Motherboard',
+        12315 => 'HP ZBook Laptop Screen',
+        12317 => 'HP Envy x360 Motherboard',
+        12319 => 'Lenovo LOQ RTX 3050 Motherboard',
+        12321 => 'HP i5 12th Gen Motherboard',
+        12323 => 'HP 15s Laptop Body Parts',
+        12325 => 'Lenovo ThinkPad Screen',
+        12327 => 'HP Chromebook x360 Display',
+        12329 => 'HP Spectre x360 Display',
+        12331 => 'ASUS Laptop Internal Speakers',
+        12333 => 'Lenovo LOQ Battery',
+        12335 => 'ASUS OLED Laptop Screen',
+        12337 => 'HP Chromebook Motherboard',
+        12340 => 'ASUS Vivobook Pro 15 Motherboard',
+        12342 => 'ASUS Laptop Cooling Fan',
+        12344 => 'Lenovo LOQ i5 RTX 2050 Motherboard',
+        12346 => 'HP Victus Laptop Keyboard',
+        12348 => 'ASUS ZenBook Laptop Screen',
     );
 }
 
@@ -332,7 +387,7 @@ function nss_pl_seo_description( $desc ) {
     $price = (float) $p->get_price();
     $r = nss_pl_repair_of( $p );
     if ( $r ) {
-        if ( 'power-button-jack-ic' === $r['kind'] && $price > 0 ) {
+        if ( 'power-button-jack-ic' === $r['kind'] && ! $r['model'] && $price > 0 ) {
             return str_replace( ' Laptop', ' laptop', nss_pl_repair_brands()[ $r['brand'] ][1] ) . ' IC repair cost from ' . nss_pl_rupees( $price ) . ': charging IC, power IC, DC jack, USB-C port and power button. We check it and confirm the price first.';
         }
         if ( ! $r['model'] ) return $desc; /* written one by one, with the live price */
