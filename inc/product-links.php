@@ -18,7 +18,7 @@
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 /* Raise with a release that changes product pages: refreshes caches once. */
-define( 'NSS_PL_BUILD', '3.24.1' );
+define( 'NSS_PL_BUILD', '3.25.0' );
 define( 'NSS_PL_UPDATED', '2026-12-25T00:00:00+05:30' );
 
 /* =====================================================
@@ -329,6 +329,17 @@ function nss_pl_short_names() {
         12344 => 'Lenovo LOQ i5 RTX 2050 Motherboard',
         12346 => 'HP Victus Laptop Keyboard',
         12348 => 'ASUS ZenBook Laptop Screen',
+        12350 => 'Lenovo IdeaPad Flex 5 Screen',
+        12352 => 'Lenovo LOQ 15 Laptop Battery',
+        12355 => 'Lenovo LOQ Laptop Keyboard',
+        12357 => 'Lenovo IdeaPad Slim 3 Hinges',
+        12359 => 'Lenovo IdeaPad Slim 3 Screen',
+        12361 => 'ASUS VivoBook 14 Motherboard',
+        12363 => 'ASUS TUF F15 CPU and GPU Fan',
+        12365 => 'ASUS VivoBook Laptop Speakers',
+        12367 => 'ASUS VivoBook Laptop Trackpad',
+        12369 => 'ASUS TUF F17 Top Panel',
+        12371 => 'ASUS TUF F17 Body Cover Set',
     );
 }
 

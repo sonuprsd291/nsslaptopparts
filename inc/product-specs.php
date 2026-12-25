@@ -183,6 +183,17 @@ function nss_ps_data() {
         12344 => 'Part: Motherboard | Fits: Lenovo LOQ 15IAX9 with Core i5 12th Gen and RTX 2050, confirm your model | Processor: Intel Core i5 12th Gen | Graphics: NVIDIA GeForce RTX 2050',
         12346 => 'Part: Keyboard | Fits: HP Victus 15 and 16, model specific, send your laptop model number | Backlight: By model',
         12348 => 'Part: LCD screen | Fits: ASUS ZenBook, model specific, send your laptop model number',
+        12350 => 'Part: Display screen | Fits: Lenovo IdeaPad Flex 5, model specific, send your laptop model number | Touchscreen: By model',
+        12352 => 'Part: Laptop battery | Fits: Lenovo LOQ 15IRH8, 15APH8, 15IAX9, 15IRX9 and 15AHP9, confirm your model',
+        12355 => 'Part: Keyboard | Fits: Lenovo LOQ, model specific, send your laptop model number | Backlight: By model',
+        12357 => 'Part: Hinge set, left and right | Fits: Lenovo IdeaPad Slim 3, model specific, send your laptop model number',
+        12359 => 'Part: LCD screen | Fits: Lenovo IdeaPad Slim 3, model specific, send your laptop model number | Resolution: HD or Full HD, by model',
+        12361 => 'Part: Motherboard | Fits: ASUS VivoBook 14 X1400, X1402, X1403, X1404, X1405, M1402 and M1405, confirm your model | Before you order: Tell us your processor and RAM',
+        12363 => 'Part: CPU and GPU cooling fans | Fits: ASUS TUF Gaming F15 FX506LH, FX506LU, FX506HC, FX506HE, FX506HM and FX507 series, confirm your model',
+        12365 => 'Part: Speaker set, left and right | Fits: ASUS VivoBook, model specific, send your laptop model number',
+        12367 => 'Part: Touchpad (trackpad) | Fits: ASUS VivoBook, model specific, send your laptop model number',
+        12369 => 'Part: Body panel | Fits: ASUS TUF Gaming F17, model specific, send your laptop model number | Before you order: Tell us if you need the lid or the palmrest',
+        12371 => 'Part: Body covers | Fits: ASUS TUF Gaming F17 FX706 and FX707 series, confirm your model | Before you order: Tell us which panels you need',
         9960  => 'Part: Bottom base cover | Fits: HP laptops, model specific, send your laptop model number',
     );
 }

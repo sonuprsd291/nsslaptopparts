@@ -17,10 +17,10 @@ define( 'NSS_LT_FROM', 12205 );
 
 /* "HP Victus OG Battery" -> "HP Victus Battery": we can't prove a part is original. */
 function nss_lt_name( $name ) {
-    if ( ! is_string( $name ) || ! preg_match( '/\bOG\b|original|genuine/i', $name ) ) return $name;
+    if ( ! is_string( $name ) || ! preg_match( '/^\s*:|\bOG\b|original|genuine/i', $name ) ) return $name;
     $out = preg_replace( '/\b(?:OG|Original|Genuine)\s*(?:&(?:amp;|\#0?38;)?|and)\s*(?=compatible)/i', '', $name );
     $out = preg_replace( '/\b(?:OG|Original OEM|Original|Genuine)(?=[A-Z\s,|]|$)\s*/', '', (string) $out );
-    $out = trim( (string) preg_replace( '/\s{2,}/', ' ', (string) $out ) );
+    $out = trim( (string) preg_replace( '/\s{2,}/', ' ', (string) $out ), " :" );
     return '' !== $out ? $out : $name;
 }
 
@@ -33,7 +33,7 @@ function nss_lt_filter_name( $name ) {
 /* Product cards and breadcrumbs print the post title. */
 add_filter( 'the_title', 'nss_lt_filter_title', 5, 2 );
 function nss_lt_filter_title( $title, $id = 0 ) {
-    if ( ! $id || ! preg_match( '/\bOG\b|original|genuine/i', (string) $title ) || 'product' !== get_post_type( $id ) ) return $title;
+    if ( ! $id || ! preg_match( '/^\s*:|\bOG\b|original|genuine/i', (string) $title ) || 'product' !== get_post_type( $id ) ) return $title;
     return nss_lt_filter_name( $title );
 }
 
@@ -65,7 +65,7 @@ function nss_lt_clean( $html ) {
         /* Everything after these headings is notes for the editor. */
         if ( preg_match( '/^(?:rank math|seo\b|google search keywords|focus keyword|search keywords|keywords?\b|meta (?:title|description)|url slug|image alt|pricing guidance|(?:\w+ )?price reference)/i', $plain ) ) break;
         if ( preg_match( '/\+\d+$/', $plain ) && strlen( $plain ) < 60 && false === strpos( $plain, ':' ) ) continue; /* "Other Shop+1" */
-        if ( preg_match( '/not (?:confirmed )?NSS selling|price checker|parts lookup tool|indicative/i', $plain ) ) continue;
+        if ( preg_match( '/not (?:confirmed )?NSS selling|price checker|parts lookup tool|indicative|^(?:important: |product authenticity: )?use the term\b|\bon your product page\b/i', $plain ) ) continue;
         if ( preg_match( '/^(?:call|whats ?app|call \/ whatsapp|contact NSS)\b/i', $plain ) || false !== stripos( $plain, 'Review. Upgrade. Dominate' ) || preg_match( '/^Available at NSS/i', $plain ) ) continue;
         if ( preg_match( '/^For .*\bcontact NSS\b/i', $plain ) ) continue;
         if ( ! $blocks && preg_match( '/^(?:Buy .* at NSS Laptop Parts|.* Replacement\b.*[^.?!])$/i', $plain ) && strlen( $plain ) < 110 ) continue; /* repeats the page heading */
@@ -84,7 +84,7 @@ function nss_lt_clean( $html ) {
             $plain = trim( preg_replace( '/^[\x{2013}\x{2014}\x{2022}*-]\s*/u', '', $plain ) );
             if ( preg_match( '/\b(?:original|genuine|OG)\b/i', $plain ) ) continue;
         } else {
-            $plain = preg_replace( '/\b(?:Original|Genuine|OG|original|genuine) (?=HP|Lenovo|A[Ss][Uu][Ss]|Dell|Acer|Apple|MSI|Microsoft|Laptop)/', '', $plain );
+            $plain = preg_replace( '/\b(?:Original|Genuine|OG|original|genuine) (?=HP|Lenovo|A[Ss][Uu][Ss]|Dell|Acer|Apple|MSI|Microsoft|Laptop|(?:display|battery|screen|keyboard|motherboard|touchpad|hinge|fan|speaker)s?\b)/', '', $plain );
         }
         if ( '' === $plain ) continue;
         $plain = preg_replace_callback( '/^\p{Ll}/u', function ( $m ) { return mb_strtoupper( $m[0] ); }, $plain );

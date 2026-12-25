@@ -185,6 +185,17 @@ function nss_pd_feed_titles() {
         12344 => 'Lenovo LOQ 15IAX9 Laptop Motherboard, Core i5 12th Gen, RTX 2050',
         12346 => 'HP Victus 15 and 16 Laptop Keyboard Replacement, Matched to Your Model',
         12348 => 'ASUS ZenBook Laptop Screen Replacement, Display Matched to Your Model',
+        12350 => 'Lenovo IdeaPad Flex 5 Laptop Screen Replacement, Touch or Non Touch, by Model',
+        12352 => 'Lenovo LOQ 15 Laptop Battery Replacement for 15IRH8, 15APH8, 15IAX9, 15IRX9, 15AHP9',
+        12355 => 'Lenovo LOQ Gaming Laptop Keyboard Replacement, Matched to Your Model',
+        12357 => 'Lenovo IdeaPad Slim 3 Laptop Hinges, Left and Right, Matched to Your Model',
+        12359 => 'Lenovo IdeaPad Slim 3 Laptop Screen Replacement, HD or Full HD, by Model',
+        12361 => 'ASUS VivoBook 14 Laptop Motherboard Replacement, X1400 to X1405, M1402, M1405',
+        12363 => 'ASUS TUF Gaming F15 CPU and GPU Cooling Fan Replacement, FX506 and FX507 Series',
+        12365 => 'ASUS VivoBook Laptop Speaker Replacement, Left and Right, by Model',
+        12367 => 'ASUS VivoBook Laptop Trackpad Replacement, Matched to Your Model',
+        12369 => 'ASUS TUF Gaming F17 Laptop Top Cover Replacement, Matched to Your Model',
+        12371 => 'ASUS TUF Gaming F17 Laptop Body Covers, FX706 and FX707 Series, by Model',
     );
     /* A part renamed in the stock app uses its new name. */
     return function_exists( 'nss_stock_rewritten' ) ? array_diff_key( $titles, nss_stock_rewritten( 'name' ) ) : $titles;
@@ -257,7 +268,7 @@ function nss_pd_identifiers( $id ) {
         9919 => array( 'brand' => 'Zebronics' ),
     );
     /* Replacement parts made for these laptops: the laptop brand is not the maker. */
-    $no_brand = array( 12149, 12156, 12158, 12163, 12173, 12176, 12178, 12180, 12182, 12184, 12186, 12188, 12190, 12192, 12194, 12196, 12198, 12200, 12202, 12204, 12206, 12208, 12210, 12212, 12214, 12216, 12229, 12239, 12243, 12245, 12247, 12249, 12251, 12253, 12255, 12257, 12259, 12261, 12263, 12265, 12267, 12269, 12271, 12273, 12275, 12277, 12279, 12281, 12283, 12285, 12287, 12289, 12291, 12293, 12295, 12297, 12299, 12301, 12305, 12307, 12309, 12311, 12313, 12315, 12317, 12319, 12321, 12323, 12325, 12327, 12329, 12331, 12333, 12335, 12337, 12340, 12342, 12344, 12346, 12348 );
+    $no_brand = array( 12149, 12156, 12158, 12163, 12173, 12176, 12178, 12180, 12182, 12184, 12186, 12188, 12190, 12192, 12194, 12196, 12198, 12200, 12202, 12204, 12206, 12208, 12210, 12212, 12214, 12216, 12229, 12239, 12243, 12245, 12247, 12249, 12251, 12253, 12255, 12257, 12259, 12261, 12263, 12265, 12267, 12269, 12271, 12273, 12275, 12277, 12279, 12281, 12283, 12285, 12287, 12289, 12291, 12293, 12295, 12297, 12299, 12301, 12305, 12307, 12309, 12311, 12313, 12315, 12317, 12319, 12321, 12323, 12325, 12327, 12329, 12331, 12333, 12335, 12337, 12340, 12342, 12344, 12346, 12348, 12350, 12352, 12355, 12357, 12359, 12361, 12363, 12365, 12367, 12369, 12371 );
     if ( in_array( (int) $id, $no_brand, true ) ) return array( 'brand' => '' );
     return $map[ (int) $id ] ?? array();
 }
@@ -268,7 +279,9 @@ function nss_pd_identifiers( $id ) {
 function nss_pd_shopping_hold() {
     return array( 12149, 12173, 12176, 12180, 12182, 12188, 12190, 12194, 12196, 12198, 12200, 12202, 12204, 12206, 12208, 12210, 12212, 12214, 12216, 12229,
         /* 25 Dec: another seller's mark on the photo, or one price for a whole range of laptops. */
-        12249, 12251, 12253, 12261, 12265, 12269, 12279, 12285, 12287, 12295, 12307, 12315, 12321, 12323, 12325, 12331, 12333, 12335, 12337, 12342, 12348 );
+        12249, 12251, 12253, 12261, 12265, 12269, 12279, 12285, 12287, 12295, 12307, 12315, 12321, 12323, 12325, 12331, 12333, 12335, 12337, 12342, 12348,
+        /* The photo shows the lid or the lid and base, the text sells the palmrest. */
+        12369, 12371 );
 }
 
 /* Retail goods that do have a barcode we don't hold yet: don't tell Google
@@ -330,6 +343,14 @@ function nss_pd_descriptions() {
         12243 => '<p>Left and right screen hinges for the ASUS VivoBook 15, models X512U, X512D and F512D. Use them when the lid is loose, stiff or cracks as you open it.</p><ul><li>Set of two: left and right</li></ul><p>Stiff hinges often crack the lid around the screw mounts. Send us a photo of the damage and your model number, and we will tell you if the lid needs replacing too.</p>',
         12273 => '<p>Replacement internal speakers for HP Pavilion laptops. Use them when the sound is distorted, crackling or low, or when one side has stopped working.</p><ul><li>Left and right speaker</li><li>Matched to your laptop model</li></ul><p>Pavilion speakers differ in shape, cable length and connector. Send us your model number or a photo of the old speakers, and we will confirm the match before you order.</p>',
         12277 => '<p>Replacement touchpad for HP Omen gaming laptops. Use it when the cursor jumps, clicks do not register or gestures stop working.</p><ul><li>Part: touchpad (trackpad)</li><li>Matched to your laptop model</li></ul><p>Omen touchpads differ by model in size, colour and connector. Send us your model number or a photo of the old part, and we will confirm the match before you order.</p>',
+        12352 => '<p>Replacement battery for Lenovo LOQ 15 inch gaming laptops. Use it when the battery drains fast, is not detected or the laptop works only with the charger connected.</p><ul><li>For LOQ 15IRH8, 15APH8, 15IAX9, 15IRX9 and 15AHP9</li><li>Matched to your battery part number</li></ul><p>LOQ laptops use more than one battery, with different voltage and capacity. Send us your model number or a photo of the old battery label and we will confirm the match before you order. Stop using a laptop with a swollen battery.</p>',
+        12355 => '<p>Replacement keyboard for Lenovo LOQ gaming laptops. Use it when keys stop working, stick or repeat, or after a liquid spill.</p><ul><li>Full size layout with number pad</li><li>Matched to your LOQ model</li></ul><p>LOQ keyboards differ by model in backlight, layout and cable position. Send us your model number or a photo of the old keyboard, and we will confirm the match before you order.</p>',
+        12357 => '<p>Left and right screen hinges for Lenovo IdeaPad Slim 3 laptops. Use them when the lid is stiff, loose, makes a cracking sound or does not stay at an angle.</p><ul><li>Set of two: left and right</li><li>For 14, 15 and 16 inch Slim 3 models, by model number</li></ul><p>Hinges differ between Slim 3 models, and a stiff hinge often breaks the screw mounts in the lid. Send us your model number and a photo of the damage, and we will tell you if the lid or base needs replacing too.</p>',
+        12363 => '<p>Replacement CPU and GPU cooling fans for the ASUS TUF Gaming F15. Use them when a fan rattles, grinds or stops, or when the laptop overheats and slows down in games.</p><ul><li>For FX506LH, FX506LU, FX506HC, FX506HE, FX506HM and FX507 models</li><li>CPU fan and GPU fan are different parts</li></ul><p>Fans can differ even within one series. Send us your model number or the part number on the old fan, tell us which side has failed, and we will confirm the match before you order.</p>',
+        12365 => '<p>Replacement internal speakers for ASUS VivoBook laptops. Use them when the sound crackles, buzzes or stays low, or when one side has stopped working.</p><ul><li>Left and right speaker</li><li>Matched to your VivoBook model</li></ul><p>No sound at all can also come from the audio driver or a loose cable, so check those first. Send us your model number or a photo of the old speakers and we will confirm the match before you order.</p>',
+        12367 => '<p>Replacement trackpad for ASUS VivoBook laptops. Use it when the cursor jumps or does not move, clicks do not register, or the surface is cracked or damaged by liquid.</p><ul><li>Part: touchpad (trackpad)</li><li>Matched to your VivoBook model</li></ul><p>VivoBook touchpads differ in size, colour and connector. A driver setting or loose cable can cause the same fault, so check those first. Send us your model number or a photo of the old part and we will confirm the match before you order.</p>',
+        12369 => '<p>Replacement top panel for the ASUS TUF Gaming F17 laptop. Use it to replace a panel that is cracked, bent or broken around the screw mounts and hinges.</p><ul><li>Single body panel</li><li>Matched to your TUF F17 model</li></ul><p>People use "top panel" for both the lid behind the screen and the palmrest around the keyboard. Tell us which one you need and send your model number, and we will confirm the part and the price before dispatch.</p>',
+        12371 => '<p>Replacement body covers for the ASUS TUF Gaming F17, FX706 and FX707 series. Use them when the lid, palmrest or base is cracked, or the casing is coming apart at the hinges.</p><ul><li>A cover: lid behind the screen</li><li>C cover: palmrest and keyboard frame</li><li>D cover: bottom base</li></ul><p>FX706 and FX707 laptops use different covers. Tell us which panels you need and send your model number, and we will confirm the parts and the price before dispatch.</p>',
         12303 => '<p>Repair for HP laptops that do not turn on, do not charge or switch off suddenly because of a fault in the power circuit. We test the motherboard, find the failed power IC and replace it.</p><ul><li>Diagnosis of the charging and power circuit</li><li>Power IC replacement on the motherboard</li><li>Testing after the repair</li></ul><p>A dead laptop can also have a faulty charger, charging port or battery, so a technician checks those first and confirms the price before any work starts.</p>',
         12171 => '<p>Repair for the MSI Claw A1M handheld gaming console. We repair consoles that do not charge, do not turn on or have a damaged charging port, at component level where possible.</p><h3>What we repair</h3><ul><li>Not charging, or charging only at an angle</li><li>Charging port and charging IC</li><li>No power, or a short circuit after a spill</li><li>Overheating</li></ul><h3>What decides the price</h3><p>The price shown is where the repair starts. It depends on the fault and on the parts the board needs. A technician checks the console first and confirms the price with you before any work starts.</p>',
     );

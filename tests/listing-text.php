@@ -13,7 +13,10 @@ t( $want === nss_lt_clean( $pasted ), 'Pasted notes are left out: ' . nss_lt_cle
 t( $want === nss_lt_clean( nss_lt_clean( $pasted ) ), 'Cleaning twice changes nothing' );
 t( '' === nss_lt_clean( '' ), 'Empty text' );
 t( false === strpos( nss_lt_clean( '<p>Fits <script>alert(1)</script>&lt;b&gt;all&lt;/b&gt; laptops we list here.</p>' ), '<b>' ), 'No markup gets through' );
+$notes = '<p>Looking for the LOQ original battery price? We help you match it.</p><p>Product authenticity: Use the term &quot;Original Lenovo Battery&quot; on your product page only if verified.<br />Important: Use the term &quot;Original Lenovo Display&quot; only when verified.<br />Lenovo PSREF+1</p>';
+t( '<p>Looking for the LOQ battery price? We help you match it.</p>' === nss_lt_clean( $notes ), 'Editor advice is left out: ' . nss_lt_clean( $notes ) );
 foreach ( array(
+    ': Lenovo IdeaPad Slim 3 Hinge'                         => 'Lenovo IdeaPad Slim 3 Hinge',
     'HP Victus OG Battery Replacement'                      => 'HP Victus Battery Replacement',
     'Touchpad Cost – OG &amp; Compatible Touchpad'          => 'Touchpad Cost – Compatible Touchpad',
     'Touchpad Cost – OG &#038; Compatible Touchpad'         => 'Touchpad Cost – Compatible Touchpad',

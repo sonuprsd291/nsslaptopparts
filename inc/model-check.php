@@ -138,6 +138,15 @@ function nss_mc_models() {
         12340 => 'Asus Vivobook Pro 15 N3500* ?, Asus Vivobook Pro 15 K3500* ?',
         12344 => 'Lenovo LOQ 15IAX9 ?',
         12346 => 'HP Victus 15* ?, HP Victus 16* ?',
+        12350 => 'Lenovo IdeaPad Flex 5 ?',
+        12352 => 'Lenovo LOQ 15IRH8 ?, Lenovo LOQ 15APH8 ?, Lenovo LOQ 15IAX9 ?, Lenovo LOQ 15IRX9 ?, Lenovo LOQ 15AHP9 ?',
+        12355 => 'Lenovo LOQ 15IRH8 ?, Lenovo LOQ 15APH8 ?, Lenovo LOQ 15IAX9 ?, Lenovo LOQ 15IRX9 ?, Lenovo LOQ 15AHP9 ?',
+        12357 => 'Lenovo IdeaPad Slim 3 ?',
+        12359 => 'Lenovo IdeaPad Slim 3 ?',
+        12361 => 'Asus VivoBook 14 X1400* ?, Asus VivoBook 14 X1402* ?, Asus VivoBook 14 X1403* ?, Asus VivoBook 14 X1404* ?, Asus VivoBook 14 X1405* ?, Asus VivoBook 14 M1402* ?, Asus VivoBook 14 M1405* ?',
+        12363 => 'Asus TUF Gaming F15 FX506LH* ?, Asus TUF Gaming F15 FX506LU* ?, Asus TUF Gaming F15 FX506HC* ?, Asus TUF Gaming F15 FX506HE* ?, Asus TUF Gaming F15 FX506HM* ?, Asus TUF Gaming F15 FX507* ?',
+        12369 => 'Asus TUF Gaming F17 ?',
+        12371 => 'Asus TUF Gaming F17 FX706* ?, Asus TUF Gaming F17 FX707* ?',
     );
 }
 
