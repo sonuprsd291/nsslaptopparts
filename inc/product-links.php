@@ -18,7 +18,7 @@
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 /* Raise with a release that changes product pages: refreshes caches once. */
-define( 'NSS_PL_BUILD', '3.24.0' );
+define( 'NSS_PL_BUILD', '3.24.1' );
 define( 'NSS_PL_UPDATED', '2026-12-25T00:00:00+05:30' );
 
 /* =====================================================

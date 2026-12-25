@@ -16,6 +16,7 @@ t( false === strpos( nss_lt_clean( '<p>Fits <script>alert(1)</script>&lt;b&gt;al
 foreach ( array(
     'HP Victus OG Battery Replacement'                      => 'HP Victus Battery Replacement',
     'Touchpad Cost – OG &amp; Compatible Touchpad'          => 'Touchpad Cost – Compatible Touchpad',
+    'Touchpad Cost – OG &#038; Compatible Touchpad'         => 'Touchpad Cost – Compatible Touchpad',
     'Screen Replacement OriginalGaming Laptop Display'      => 'Screen Replacement Gaming Laptop Display',
     'Originally listed LOGO Dog bed'                        => 'Originally listed LOGO Dog bed',
 ) as $in => $out ) t( $out === nss_lt_name( $in ), "$in -> " . nss_lt_name( $in ) );

@@ -18,7 +18,7 @@ define( 'NSS_LT_FROM', 12205 );
 /* "HP Victus OG Battery" -> "HP Victus Battery": we can't prove a part is original. */
 function nss_lt_name( $name ) {
     if ( ! is_string( $name ) || ! preg_match( '/\bOG\b|original|genuine/i', $name ) ) return $name;
-    $out = preg_replace( '/\b(?:OG|Original|Genuine)\s*(?:&(?:amp;)?|and)\s*(?=compatible)/i', '', $name );
+    $out = preg_replace( '/\b(?:OG|Original|Genuine)\s*(?:&(?:amp;|\#0?38;)?|and)\s*(?=compatible)/i', '', $name );
     $out = preg_replace( '/\b(?:OG|Original OEM|Original|Genuine)(?=[A-Z\s,|]|$)\s*/', '', (string) $out );
     $out = trim( (string) preg_replace( '/\s{2,}/', ' ', (string) $out ) );
     return '' !== $out ? $out : $name;
@@ -28,6 +28,13 @@ add_filter( 'woocommerce_product_get_name', 'nss_lt_filter_name', 5 );
 function nss_lt_filter_name( $name ) {
     if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) return $name;
     return nss_lt_name( $name );
+}
+
+/* Product cards and breadcrumbs print the post title. */
+add_filter( 'the_title', 'nss_lt_filter_title', 5, 2 );
+function nss_lt_filter_title( $title, $id = 0 ) {
+    if ( ! $id || ! preg_match( '/\bOG\b|original|genuine/i', (string) $title ) || 'product' !== get_post_type( $id ) ) return $title;
+    return nss_lt_filter_name( $title );
 }
 
 function nss_lt_lines( $html ) {

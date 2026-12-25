@@ -339,7 +339,7 @@ function nss_pd_descriptions() {
  * it, so this runs on every product. */
 function nss_pd_no_genuine( $id, $text ) {
     if ( ! is_string( $text ) || ! preg_match( '/genuine|original/i', $text ) ) return $text;
-    $out = str_replace( array( ' (4.5mm Pin, Original)', 'SR03XL Original OEM', 'Display Screen**', 'Original 2.6 GHz logic board' ), array( ' (4.5mm Pin)', 'SR03XL', 'Display Screen.', 'Replacement 2.6 GHz logic board' ), $text );
+    $out = str_replace( array( ' (4.5mm Pin, Original)', 'SR03XL Original OEM', 'Display Screen**', 'Original 2.6 GHz logic board', 'ES1-131 Original Motherboard', 'Original Apple MacBook' ), array( ' (4.5mm Pin)', 'SR03XL', 'Display Screen.', 'Replacement 2.6 GHz logic board', 'ES1-131 Motherboard', 'Apple MacBook' ), $text );
     /* Tags already stripped: "Laptop BatteryGenuine HP" -> "Laptop Battery. HP" */
     $out = preg_replace( '/(?<=[\w)])Genuine(?:\s|&nbsp;)+/u', '. ', $out );
     $out = preg_replace_callback( '/(?<=[\w)]\. )replacement/u', function () { return 'Replacement'; }, (string) $out );
@@ -358,7 +358,7 @@ function nss_pd_description( $id, $text ) {
     if ( (int) $id >= NSS_LT_FROM ) return nss_lt_clean( $text );
     /* "Original" is only for parts the supplier can prove are original. */
     $original = array(
-        8502 => array( 'original Acer Aspire' => 'Acer Aspire', 'ES1-131 Original Motherboard' => 'ES1-131 Motherboard' ),
+        8502 => array( 'original Acer Aspire' => 'Acer Aspire' ),
         9583 => array( ', designed for the 15-inch model featuring' => ', featuring' ),
         9617 => array( 'this original ' => 'this ' ),
         9932 => array( ' Original OEM' => '' ),
