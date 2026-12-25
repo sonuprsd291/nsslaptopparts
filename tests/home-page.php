@@ -63,7 +63,7 @@ function get_the_terms( $id, $tax ) { return array(); }
 function wp_get_attachment_image_url( $id, $size ) { return "/img/$id.jpg"; }
 function add_query_arg( $k, $v, $u ) { return $u . '?' . $k . '=' . $v; }
 
-foreach ( array( 'helpers', 'schema', 'product-page', 'repair-cost', 'category-pages', 'category-copy', 'repair-types', 'service-centres', 'product-data', 'merchant-feed', 'home-seo', 'white-photos', 'home-page', 'part-search', 'product-specs', 'model-check' ) as $f ) require dirname( __DIR__ ) . "/inc/$f.php";
+foreach ( array( 'helpers', 'schema', 'product-page', 'repair-cost', 'category-pages', 'category-copy', 'repair-types', 'service-centres', 'listing-text', 'product-data', 'merchant-feed', 'home-seo', 'white-photos', 'home-page', 'part-search', 'product-specs', 'model-check' ) as $f ) require dirname( __DIR__ ) . "/inc/$f.php";
 
 $fail = 0;
 function t( $ok, $label ) { global $fail; if ( ! $ok ) $fail++; echo ( $ok ? 'PASS: ' : 'FAIL: ' ) . $label . "\n"; }

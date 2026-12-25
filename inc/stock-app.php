@@ -20,6 +20,7 @@
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 if ( ! defined( 'NSS_STOCK_PATH' ) ) define( 'NSS_STOCK_PATH', 'stock' );
+if ( ! defined( 'NSS_STOCK_PHOTOS' ) ) define( 'NSS_STOCK_PHOTOS', 8 ); /* photos per part */
 
 function nss_stock_url() {
     return home_url( '/' . NSS_STOCK_PATH . '/' );
@@ -70,6 +71,12 @@ function nss_stock_maybe_serve() {
     header( 'X-Frame-Options: DENY' );
     require get_stylesheet_directory() . '/templates/stock-app.php';
     exit;
+}
+
+/* CSS or JS of the app. The time of the file is in the address, so phones load
+   a changed file at once, whatever the theme version is. */
+function nss_stock_asset( $file ) {
+    return get_stylesheet_directory_uri() . $file . '?ver=' . (int) @filemtime( get_stylesheet_directory() . $file );
 }
 
 function nss_stock_manifest() {
@@ -178,11 +185,21 @@ function nss_stock_row( $p, $full = false ) {
         $row['url']         = get_permalink( $p->get_id() );
         $row['barcode']     = method_exists( $p, 'get_global_unique_id' ) ? (string) $p->get_global_unique_id( 'edit' ) : '';
         $row['description'] = nss_stock_plain_description( $p );
+        $row['photos']      = array();
+        foreach ( nss_stock_photo_ids( $p ) as $id ) {
+            $url = wp_get_attachment_image_url( $id, 'woocommerce_thumbnail' );
+            if ( $url ) $row['photos'][] = array( 'id' => $id, 'url' => $url );
+        }
         $row['log']         = array_map( function ( $x ) {
             return array( 'who' => $x['who'], 'when' => wp_date( 'j M, g:i a', $x['at'] ), 'what' => $x['what'] );
         }, array_reverse( nss_stock_log_of( $p ) ) );
     }
     return $row;
+}
+
+/* Main photo first, then the gallery. */
+function nss_stock_photo_ids( $p ) {
+    return array_values( array_unique( array_filter( array_map( 'intval', array_merge( array( $p->get_image_id( 'edit' ) ), $p->get_gallery_image_ids( 'edit' ) ) ) ) ) );
 }
 
 function nss_stock_fits( $p ) {
@@ -583,22 +600,43 @@ function nss_stock_apply( $p, $request, $new ) {
         }
     }
 
-    /* Shown on the website or hidden */
-    $files = $request->get_file_params();
-    $photo = isset( $files['photo'] ) && is_array( $files['photo'] ) && UPLOAD_ERR_NO_FILE !== (int) $files['photo']['error'] ? $files['photo'] : null;
-    $live  = nss_stock_text( $request, 'live' );
-    if ( null !== $live ) {
-        $publish = '1' === $live;
-        if ( $publish && 'publish' !== $p->get_status() && ! $photo && ! $p->get_image_id() ) return nss_stock_error( 'Add a photo to show this part on the website.', 'photo' );
-        if ( ! $new && $publish !== ( 'publish' === $p->get_status() ) ) $did[] = $publish ? 'Shown on the website' : 'Hidden from the website';
+    /* Photos and whether the part is on the website */
+    $photos = nss_stock_photo_plan( $p, $request );
+    if ( is_wp_error( $photos ) ) return $photos;
+    $live = nss_stock_text( $request, 'live' );
+    $on   = null === $live ? 'publish' === $p->get_status() : '1' === $live;
+    if ( $on && ! $photos['order'] && ( 'publish' !== $p->get_status() || nss_stock_photo_ids( $p ) ) ) {
+        return nss_stock_error( 'publish' === $p->get_status() ? 'Keep at least one photo, or hide this part from the website.' : 'Add a photo to show this part on the website.', 'photo' );
     }
+    if ( null !== $live && ! $new && $on !== ( 'publish' === $p->get_status() ) ) $did[] = $on ? 'Shown on the website' : 'Hidden from the website';
 
-    /* The photo is checked and stored first: if it fails, nothing else changes. */
-    if ( $photo ) {
-        $image = nss_stock_upload( $photo, $p );
-        if ( is_wp_error( $image ) ) return $image;
-        $p->set_image_id( $image );
-        if ( ! $new ) $did[] = 'Photo';
+    /* Photos are stored before the part: if one fails, nothing else changes. */
+    $added = array();
+    if ( $photos['order'] !== nss_stock_photo_ids( $p ) ) {
+        $order = array();
+        if ( $photos['files'] && function_exists( 'set_time_limit' ) ) @set_time_limit( 180 );
+        foreach ( $photos['order'] as $x ) {
+            if ( is_string( $x ) ) {
+                $x = nss_stock_upload( $photos['files'][ $x ], $p );
+                if ( is_wp_error( $x ) ) {
+                    foreach ( $added as $id ) wp_delete_attachment( $id, true ); /* only the ones just made here */
+                    return $x;
+                }
+                $added[] = $x;
+            }
+            $order[] = $x;
+        }
+        if ( ! $new ) {
+            $gone  = count( array_diff( nss_stock_photo_ids( $p ), $order ) );
+            $did[] = implode( ', ', array_filter( array(
+                $added ? count( $added ) . ( 1 === count( $added ) ? ' photo added' : ' photos added' ) : '',
+                $gone ? $gone . ( 1 === $gone ? ' photo removed' : ' photos removed' ) : '',
+                ! $added && ! $gone ? 'Photo order' : '',
+            ) ) );
+            $redo[] = 'photos';
+        }
+        $p->set_image_id( $order ? $order[0] : '' );
+        $p->set_gallery_image_ids( array_slice( $order, 1 ) );
     }
 
     if ( null !== $live && ( '1' === $live ) !== ( 'publish' === $p->get_status() ) ) $p->set_status( '1' === $live ? 'publish' : 'draft' );
@@ -607,7 +645,7 @@ function nss_stock_apply( $p, $request, $new ) {
     $id = $p->save();
     if ( ! $id ) return nss_stock_error( 'The part could not be saved. Try again.', '', 500 );
 
-    if ( $photo ) wp_update_post( array( 'ID' => $p->get_image_id(), 'post_parent' => $id ) );
+    foreach ( $added as $photo ) wp_update_post( array( 'ID' => $photo, 'post_parent' => $id ) );
     if ( $new && '' === (string) $p->get_sku( 'edit' ) ) {
         try {
             $p->set_sku( 'NSS' . $id ); /* same pattern as the rest of the shop */
@@ -619,6 +657,29 @@ function nss_stock_apply( $p, $request, $new ) {
     foreach ( $redo as $field ) nss_stock_mark_rewritten( $field, $id );
     if ( $redo ) { nss_mc_flush(); nss_mf_flush(); }
     return rest_ensure_response( nss_stock_row( wc_get_product( $id ), true ) );
+}
+
+/* The photos the part should have, in order: IDs it already has and names of
+   uploaded files ("new0"). The first is the main photo. "photos" is not sent
+   when they did not change. */
+function nss_stock_photo_plan( $p, $request ) {
+    $have  = nss_stock_photo_ids( $p );
+    $files = array_filter( $request->get_file_params(), function ( $f ) {
+        return is_array( $f ) && isset( $f['error'] ) && ! is_array( $f['error'] ) && UPLOAD_ERR_NO_FILE !== (int) $f['error'];
+    } );
+    $list = nss_stock_text( $request, 'photos' );
+    if ( null === $list ) {
+        /* An app opened before the update sends one new main photo. */
+        return array( 'order' => isset( $files['photo'] ) ? array_merge( array( 'photo' ), array_slice( $have, 1 ) ) : $have, 'files' => $files );
+    }
+    $order = array();
+    foreach ( array_unique( array_filter( array_map( 'trim', explode( ',', $list ) ), 'strlen' ) ) as $x ) {
+        if ( ctype_digit( $x ) && in_array( (int) $x, $have, true ) ) $order[] = (int) $x;
+        elseif ( preg_match( '/^new\d+$/', $x ) && isset( $files[ $x ] ) ) $order[] = $x;
+        else return nss_stock_error( 'The photos changed while you were editing. Close this part, open it again and redo the photos.', 'photo', 409 );
+    }
+    if ( count( $order ) > NSS_STOCK_PHOTOS && count( $order ) > count( $have ) ) return nss_stock_error( 'A part can have up to ' . NSS_STOCK_PHOTOS . ' photos.', 'photo' );
+    return array( 'order' => $order, 'files' => $files );
 }
 
 /* One JPG, PNG or WebP photo into the media library. */

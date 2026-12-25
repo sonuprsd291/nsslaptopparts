@@ -4,7 +4,7 @@
     var cfg = window.nssStock;
     var $ = function (id) { return document.getElementById(id); };
     var LOW = 2;
-    var state = { parts: [], cats: [], show: 'all', open: null, blob: null, key: '', was: null, dirty: false };
+    var state = { parts: [], cats: [], show: 'all', open: null, photos: [], key: '', was: null, dirty: false };
 
     function el(tag, cls, text) {
         var n = document.createElement(tag);
@@ -436,10 +436,11 @@
         $('live').checked = p.live;
         state.was.in_stock = p.inStock;
         state.was.live = p.live;
-        state.blob = null;
+        state.photos = (p.photos || []).map(function (x) { return { id: x.id, src: x.url }; });
+        state.was.photos = photoKey();
         state.dirty = false;
         $('photo').value = '';
-        photo(p.photo);
+        drawPhotos();
         var locked = !!p.id && p.description === null;
         $('description').disabled = locked;
         $('description').hidden = locked;
@@ -457,15 +458,43 @@
             ul.appendChild(li);
         });
     }
-    var icon = $('photo-frame').innerHTML;
-    function photo(src) {
-        var f = $('photo-frame');
-        if (src) {
+    /* ---------- photos of the part, main photo first ---------- */
+    function photoKey() { return state.photos.map(function (x) { return x.id || 'new'; }).join(','); }
+    function drawPhotos(focus) {
+        var ul = $('photo-list');
+        ul.textContent = '';
+        state.photos.forEach(function (x, i) {
+            var li = el('li', 'photo-card');
             var img = el('img');
-            img.src = src; img.alt = 'Photo of the part';
-            f.replaceChildren(img);
-        } else f.innerHTML = icon;
-        $('photo-text').textContent = src ? 'Change the photo' : 'Add a photo';
+            img.src = x.src;
+            img.alt = i ? 'Photo ' + (i + 1) : 'Main photo';
+            li.appendChild(img);
+            var off = el('button', 'photo-off');
+            off.type = 'button';
+            off.setAttribute('aria-label', 'Remove ' + (i ? 'photo ' + (i + 1) : 'the main photo'));
+            off.appendChild($('close').firstElementChild.cloneNode(true));
+            off.addEventListener('click', function () { changePhotos(function (list) { list.splice(i, 1); }, i); });
+            li.appendChild(off);
+            if (i) {
+                var up = el('button', 'photo-main', 'Make main');
+                up.type = 'button';
+                up.setAttribute('aria-label', 'Make photo ' + (i + 1) + ' the main photo');
+                up.addEventListener('click', function () { changePhotos(function (list) { list.unshift(list.splice(i, 1)[0]); }, 0); });
+                li.appendChild(up);
+            } else li.appendChild(el('span', 'photo-main photo-is-main', 'Main photo'));
+            ul.appendChild(li);
+        });
+        $('photo-add').hidden = state.photos.length >= cfg.photos;
+        if (focus === undefined) return;
+        var left = ul.querySelectorAll('.photo-off');
+        (left[Math.min(focus, left.length - 1)] || $('photo')).focus({ preventScroll: true });
+        if (!focus) ul.scrollLeft = 0;
+    }
+    function changePhotos(edit, focus) {
+        clearErrors();
+        edit(state.photos);
+        state.dirty = true;
+        drawPhotos(focus);
     }
     /* With a count, "in stock" follows the number. */
     function counted() { $('in-row').hidden = $('qty').value.trim() !== ''; }
@@ -565,14 +594,31 @@
     }
 
     $('photo').addEventListener('change', function () {
-        var file = this.files[0];
-        if (!file) return;
+        var files = Array.from(this.files);
+        this.value = '';
+        if (!files.length) return;
         clearErrors();
-        shrink(file).then(function (b) {
-            state.blob = b;
-            state.dirty = true;
-            photo(URL.createObjectURL(b));
-        }).catch(function () { showError({ field: 'photo', message: 'This photo could not be opened. Take a new one or choose a JPG.' }); });
+        var part = state.open;
+        var key = state.key;
+        var room = cfg.photos - state.photos.length;
+        var bad = 0;
+        state.busy = true;
+        $('photo-add').classList.add('is-busy');
+        /* One at a time: several big photos at once can crash a phone's browser. */
+        files.slice(0, room).reduce(function (before, file) {
+            return before.then(function () { return shrink(file); }).then(function (b) {
+                if (state.open !== part || state.key !== key) return;
+                state.photos.push({ blob: b, src: URL.createObjectURL(b) });
+                state.dirty = true;
+                drawPhotos();
+            }, function () { bad++; });
+        }, Promise.resolve()).then(function () {
+            state.busy = false;
+            $('photo-add').classList.remove('is-busy');
+            if (state.open !== part || state.key !== key) return;
+            if (bad) showError({ field: 'photo', message: (bad === 1 ? 'One photo' : bad + ' photos') + ' could not be opened. Take a new one or choose a JPG.' });
+            else if (files.length > room) showError({ field: 'photo', message: 'A part can have up to ' + cfg.photos + ' photos. The first ' + room + ' were added.' });
+        });
     });
     $('qty').addEventListener('input', counted);
     document.querySelectorAll('[data-qty]').forEach(function (b) {
@@ -588,6 +634,7 @@
     $('form').addEventListener('submit', function (ev) {
         ev.preventDefault();
         if ($('save').disabled) return;
+        if (state.busy) { toast('Getting the photos ready. Try again in a moment.'); return; }
         clearErrors();
         var p = state.open;
         var body = new FormData();
@@ -601,13 +648,16 @@
             if (k === 'in_stock' && $('qty').value.trim() !== '') return;
             if (!p || $(k).checked !== state.was[k] || (k === 'in_stock' && body.has('qty'))) body.append(k, $(k).checked ? '1' : '0');
         });
-        if (state.blob) body.append('photo', state.blob, 'photo.jpg');
+        if (photoKey() !== state.was.photos) {
+            body.append('photos', state.photos.map(function (x, i) { return x.id || 'new' + i; }).join(','));
+            state.photos.forEach(function (x, i) { if (x.blob) body.append('new' + i, x.blob, 'photo.jpg'); });
+        }
         if (!p) body.append('key', state.key);
         if (p && !Array.from(body.keys()).length) { state.dirty = false; closeSheet(); return; }
 
         var label = $('save').textContent;
         $('save').disabled = true;
-        $('save').textContent = 'Saving';
+        $('save').textContent = body.has('photos') ? 'Saving the photos' : 'Saving';
         call(p ? '/' + p.id : '', body).then(function (saved) {
             state.dirty = false;
             closeSheet();

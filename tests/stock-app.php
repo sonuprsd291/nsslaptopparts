@@ -14,6 +14,7 @@ $GLOBALS['routes'] = array(); $GLOBALS['caps'] = array();
 function add_action() {} function add_filter() {}
 function current_user_can( $c ) { return in_array( $c, $GLOBALS['caps'], true ); }
 function register_rest_route( $ns, $path, $args ) { foreach ( isset( $args['methods'] ) ? array( $args ) : $args as $a ) $GLOBALS['routes'][] = $a; }
+require dirname( __DIR__ ) . '/inc/listing-text.php';
 require dirname( __DIR__ ) . '/inc/product-data.php';
 require dirname( __DIR__ ) . '/inc/stock-app.php';
 
