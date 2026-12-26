@@ -412,7 +412,7 @@ function nss_hf_footer_html() {
     <div class="nss-footer__bottom">
         <div class="nss-container nss-footer__bottom-in">
             <p>&copy; <?php echo esc_html( date( 'Y' ) ); ?> NSS Laptop Parts. All rights reserved.</p>
-            <img src="<?php echo esc_url( content_url( '/uploads/2025/06/payment_icon.svg' ) ); ?>" alt="Accepted payment methods" width="220" height="24" loading="lazy" class="nss-footer__pay">
+            <ul class="nss-footer__pay" aria-label="Ways to pay"><li>UPI</li><li>Visa</li><li>Mastercard</li><li>RuPay</li><li>Netbanking</li></ul>
         </div>
     </div>
 </footer>
@@ -469,7 +469,8 @@ function nss_hf_inject_steps( $html ) {
         if ( function_exists( 'nss_seo_fix_alts' ) ) $html = nss_seo_fix_alts( $html );
         if ( function_exists( 'nss_seo_price_buffer' ) ) $html = nss_seo_price_buffer( $html );
         $html = nss_hf_fix_links( $html );
-        return nss_hf_inject_parts( $html );
+        $html = nss_hf_inject_parts( $html );
+        return function_exists( 'nss_sp_buffer' ) ? nss_sp_buffer( $html ) : $html;
     } catch ( Throwable $e ) {
         return $html;
     }

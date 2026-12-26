@@ -154,6 +154,25 @@ function nss_schema_faq() {
 }
 add_action( 'wp_head', 'nss_schema_faq', 7 );
 
+/* The pages above the current product, as array( name, url ) from the top down.
+   Used by the schema below and by the links printed on the product page. */
+function nss_product_trail() {
+    $brand = nss_schema_repair_brand( nss_get_current_product() );
+    if ( $brand ) { /* repair listing */
+        return array( array( 'Laptop Repair Cost', nss_rc_url( 'hub' ) ), array( nss_rc_title( $brand ), nss_rc_url( $brand ) ) );
+    }
+    $trail = array( array( 'Shop', get_permalink( wc_get_page_id( 'shop' ) ) ) );
+    $terms = get_the_terms( get_queried_object_id(), 'product_cat' );
+    $term  = null; /* the deepest category, "Laptop Batteries" before "Laptop Parts" */
+    $best  = -1;
+    foreach ( $terms && ! is_wp_error( $terms ) ? $terms : array() as $t ) {
+        $depth = count( get_ancestors( $t->term_id, 'product_cat', 'taxonomy' ) ) + ( 'laptop-parts' === $t->slug || 'uncategorized' === $t->slug ? 0 : 0.5 );
+        if ( $depth > $best ) list( $term, $best ) = array( $t, $depth );
+    }
+    if ( $term ) $trail[] = array( $term->name, get_term_link( $term ) );
+    return $trail;
+}
+
 /* Cost listings describe a repair service. Keep plugins from also describing
  * the same listing as a physical Product alongside the Service above. */
 add_filter( 'rank_math/json_ld', 'nss_service_schema_only', 99 );
@@ -189,35 +208,8 @@ function nss_schema_breadcrumb() {
     );
 
     if ( nss_is_product() ) {
-        /* Shop */
-        $shop_url = get_permalink( wc_get_page_id( 'shop' ) );
-        $items[] = array(
-            '@type'    => 'ListItem',
-            'position' => $position++,
-            'name'     => 'Shop',
-            'item'     => $shop_url,
-        );
-        /* Primary category */
-        $terms = get_the_terms( get_the_ID(), 'product_cat' );
-        $brand_page = nss_schema_repair_brand( nss_get_current_product() );
-        if ( $brand_page ) {
-            /* Repair listing: Home > Laptop Repair Cost > brand page > listing */
-            $items[1]['name'] = 'Laptop Repair Cost';
-            $items[1]['item'] = nss_rc_url( 'hub' );
-            $items[] = array( '@type' => 'ListItem', 'position' => $position++, 'name' => nss_rc_title( $brand_page ), 'item' => nss_rc_url( $brand_page ) );
-        } elseif ( $terms && ! is_wp_error( $terms ) ) {
-            $term = null; /* the deepest category, "Laptop Batteries" before "Laptop Parts" */
-            $best = -1;
-            foreach ( $terms as $t ) {
-                $depth = count( get_ancestors( $t->term_id, 'product_cat', 'taxonomy' ) ) + ( 'laptop-parts' === $t->slug || 'uncategorized' === $t->slug ? 0 : 0.5 );
-                if ( $depth > $best ) list( $term, $best ) = array( $t, $depth );
-            }
-            $items[] = array(
-                '@type'    => 'ListItem',
-                'position' => $position++,
-                'name'     => $term->name,
-                'item'     => get_term_link( $term ),
-            );
+        foreach ( nss_product_trail() as $step ) {
+            $items[] = array( '@type' => 'ListItem', 'position' => $position++, 'name' => $step[0], 'item' => $step[1] );
         }
         /* Current product */
         $current = nss_get_current_product();
