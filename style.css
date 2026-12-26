@@ -4,7 +4,7 @@
  Description:  NSS Laptop Parts child theme - SEO, schema & UX enhancements
  Author:       NSS Laptop Service Center
  Template:     miniture
- Version:      3.25.0
+ Version:      3.26.0
  Text Domain:  nss-laptop-parts
 */
 
@@ -99,7 +99,8 @@
 }
 .nss-keyfacts li::before { display: none !important; }
 .nss-keyfacts .nss-ic { color: var(--nss-red); width: 18px; height: 18px; margin-top: 1px; }
-.nss-keyfacts a { color: var(--nss-ink); font-weight: 700; text-decoration: none; white-space: nowrap; }
+.nss-keyfacts a { display: inline-block; color: var(--nss-ink); font-weight: 700; text-decoration: none; }
+.nss-keyfacts span { min-width: 0; }
 .nss-keyfacts__stock { color: var(--nss-ok) !important; font-weight: 700; }
 .nss-keyfacts__stock .nss-ic { color: var(--nss-ok) !important; }
 .nss-buybox--service .nss-keyfacts { grid-template-columns: 1fr; }
@@ -190,7 +191,6 @@
    ENQUIRY POPUP (hosts the existing Fluent Form)
    ===================================================== */
 html.nss-modal-open, html.nss-modal-open body { overflow: hidden; }
-html.nss-modal-open #ht-ctc-chat { display: none !important; }
 .nss-modal[hidden] { display: none !important; }
 .nss-modal { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 16px; }
 .nss-modal__overlay { position: absolute; inset: 0; background: rgba(17,17,17,.55); animation: nssFade .2s ease; }
@@ -325,7 +325,7 @@ html.nss-modal-open #ht-ctc-chat { display: none !important; }
     color: var(--nss-text);
     font-size: 16px;
     line-height: 1.65;
-    margin-top: 40px;
+    margin-top: 0;
 }
 .nss-section { padding: 56px 0; }
 .nss-section--tint { background: var(--nss-tint); }
@@ -617,8 +617,11 @@ html.nss-modal-open #ht-ctc-chat { display: none !important; }
     .nss-section { padding: 40px 0; }
     .nss-wrap { padding: 0 16px; }
     .nss-keyfacts { grid-template-columns: 1fr; }
-    .nss-steps, .nss-stats { grid-template-columns: 1fr; }
-    .nss-stat strong { font-size: 1.5rem; }
+    .nss-steps { grid-template-columns: 1fr; }
+    .nss-stats { gap: 10px; }
+    .nss-stat { padding: 14px; }
+    .nss-stat strong { font-size: 1.35rem; }
+    .nss-stat span { font-size: 13px; line-height: 1.4; }
     .nss-cta__btns, .nss-cta__btns .nss-btn { width: 100%; }
 }
 
@@ -653,7 +656,6 @@ html.nss-modal-open #ht-ctc-chat { display: none !important; }
 .nss-skip:focus { left: 0; }
 .nss-search .screen-reader-text { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(1px,1px,1px,1px); }
 html.nss-lock, html.nss-lock body { overflow: hidden; }
-html.nss-lock #ht-ctc-chat { display: none !important; }
 
 /* Top bar */
 .nss-topbar { background: var(--nss-ink); color: #cfcfcf; font-size: 13px; line-height: 1; }
@@ -685,7 +687,7 @@ html.nss-lock #ht-ctc-chat { display: none !important; }
     gap: 28px;
     min-height: 76px;
 }
-.nss-logo { display: inline-flex; align-items: center; }
+.nss-logo { display: inline-flex; align-items: center; min-height: 44px; }
 .nss-logo img { display: block; width: 222px; height: auto; max-width: 100%; }
 
 .nss-search { position: relative; display: flex; align-items: center; max-width: 620px; width: 100%; margin: 0; }
@@ -982,7 +984,8 @@ html.nss-lock #ht-ctc-chat { display: none !important; }
 .nss-footer__bottom { border-top: 1px solid var(--nss-line); }
 .nss-footer__bottom-in { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; min-height: 60px; padding-top: 12px; padding-bottom: 12px; }
 .nss-footer__bottom p { margin: 0; font-size: 13px; color: var(--nss-muted); }
-.nss-footer__pay { height: 34px; width: auto; padding: 6px 12px; border-radius: 8px; background: var(--nss-ink); box-sizing: border-box; }
+.nss-footer__bottom .nss-footer__pay { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.nss-footer__pay li { margin: 0; padding: 5px 10px; border: 1px solid var(--nss-line); border-radius: 6px; font-size: 12px; font-weight: 600; line-height: 1.2; color: var(--nss-ink); }
 
 @media (min-width: 768px) {
     .nss-footer__col summary { pointer-events: none; }
@@ -1088,7 +1091,7 @@ html.nss-lock #ht-ctc-chat { display: none !important; }
     transition: border-color .15s, box-shadow .15s, transform .15s;
 }
 .nss-rc-item:hover { border-color: var(--nss-ink); box-shadow: 0 10px 24px -18px rgba(0,0,0,.35); transform: translateY(-1px); }
-.nss-rc-item img, .nss-rc-item__ph { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; background: var(--nss-tint); }
+.nss-rc-item img, .nss-rc-item__ph { width: 56px; height: 56px; border-radius: 10px; object-fit: contain; background: #fff; }
 .nss-rc-item__ph { display: inline-flex; align-items: center; justify-content: center; color: var(--nss-muted); }
 .nss-rc-item__name { display: flex; flex-direction: column; font-weight: 600; font-size: 15px; line-height: 1.3; }
 .nss-rc-item__name small { font-weight: 400; font-size: 12px; color: var(--nss-muted); margin-top: 2px; }
@@ -1189,7 +1192,11 @@ html.nss-lock #ht-ctc-chat { display: none !important; }
 .nss-cat-brands button.is-active { background: var(--nss-ink) !important; border-color: var(--nss-ink) !important; color: #fff !important; }
 .nss-cat-brands button.is-active span { color: #cfcfcf; }
 .nss-cat-sort { margin: 0 0 0 auto; }
-.nss-cat-sort select { height: 40px; padding: 0 34px 0 12px !important; border: 1px solid var(--nss-line) !important; border-radius: 8px !important; background-color: #fff; font-size: 14px; color: var(--nss-ink); }
+.nss-cat-sort select {
+    width: auto; max-width: 100%; height: 44px; margin: 0; padding: 0 38px 0 14px !important; border: 1px solid #d6d6d6 !important; border-radius: 8px !important;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23181818' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 12px center/16px no-repeat; background-origin: border-box;
+    font-size: 14px; line-height: 1.3; color: var(--nss-ink); cursor: pointer;
+}
 .nss-cat .screen-reader-text { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(1px,1px,1px,1px); }
 
 .nss-cat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin: 0; padding: 0; list-style: none; }
@@ -1205,9 +1212,14 @@ html.nss-lock #ht-ctc-chat { display: none !important; }
     transition: border-color .15s, box-shadow .15s, transform .15s;
 }
 .nss-pcard[hidden] { display: none !important; }
+.nss-pcard.is-later { display: none; }
+.nss-cat-more { margin: 26px 0 0; text-align: center; }
+.nss-cat-more .nss-btn { min-width: 220px; cursor: pointer; font-family: inherit; text-transform: none; }
+.nss-cat-more .nss-btn:hover { background: #fff; color: var(--nss-ink); }
+.nss-cat-more .nss-btn span { font-weight: 400; color: var(--nss-muted); }
 .nss-pcard:hover { border-color: #cfcfcf; box-shadow: 0 16px 34px -24px rgba(0,0,0,.4); transform: translateY(-2px); }
-.nss-pcard__media { position: relative; display: block; aspect-ratio: 1 / 1; background: #f6f6f4; }
-.nss-pcard__media img { width: 100% !important; height: 100% !important; object-fit: contain; padding: 14px; box-sizing: border-box; mix-blend-mode: multiply; }
+.nss-pcard__media { position: relative; display: block; aspect-ratio: 1 / 1; background: #fff; border-bottom: 1px solid #f1f1ef; }
+.nss-pcard__media img { width: 100% !important; height: 100% !important; object-fit: contain; padding: 10px; box-sizing: border-box; }
 .nss-pcard__badge { position: absolute; top: 10px; left: 10px; padding: 3px 8px; border-radius: 6px; background: var(--nss-red); color: #fff; font-size: 12px; font-weight: 700; }
 .nss-pcard__body { display: flex; flex-direction: column; gap: 6px; flex: 1; padding: 14px 14px 16px; }
 .nss-pcard__title { margin: 0 !important; font-size: 15px !important; font-weight: 600 !important; line-height: 1.35 !important; }
@@ -1721,3 +1733,48 @@ html.nss-lock #ht-ctc-chat { display: none !important; }
 .nss-gbp { max-width: 980px; margin: 0 auto 40px; }
 .nss-gbp__title { font-size: clamp(22px, 2.2vw, 28px) !important; line-height: 1.25 !important; font-weight: 700 !important; color: var(--nss-ink) !important; margin: 0 0 6px !important; text-align: center; }
 .nss-gbp__sub { text-align: center; color: var(--nss-muted); font-size: 15px; margin: 0 0 24px; }
+
+/* =====================================================
+   FLOATING WHATSAPP BUTTON (Click to Chat plugin)
+   A small round button that stays clear of the menu, popups and prices.
+   ===================================================== */
+html.nss-lock #ht-ctc-chat, html.nss-modal-open #ht-ctc-chat { display: none !important; }
+#ht-ctc-chat { z-index: 990 !important; }
+#ht-ctc-chat .ctc_s_2 svg { border-radius: 50%; box-shadow: 0 6px 16px rgba(0,0,0,.22); }
+@media (max-width: 767px) {
+    #ht-ctc-chat { right: 12px !important; bottom: calc(14px + env(safe-area-inset-bottom)) !important; }
+    #ht-ctc-chat .ctc_s_2 svg { width: 46px !important; height: 46px !important; }
+    #ht-ctc-chat .ht-ctc-cta { display: none !important; }
+    /* Room under the last line of the footer, so the button covers nothing. */
+    .nss-footer__bottom-in { padding-bottom: 76px; }
+}
+
+/* Phones: products sooner on category and shop pages */
+@media (max-width: 767px) {
+    .nss-cat-hero { padding: 10px 0 14px; }
+    .nss-cat-hero .nss-crumbs { margin-bottom: 8px; }
+    .nss-cat-hero .nss-rc-h1 { margin-bottom: 8px; font-size: 1.6rem; }
+    .nss-cat-hero .nss-lead { margin: 0; font-size: 15px; line-height: 1.5; }
+    .nss-cat-hero .nss-cat-usp { display: none; } /* the bar at the top of the page says the same */
+    .nss-cat-hero__grid { gap: 14px; }
+    .nss-cat-help { grid-template-columns: 38px minmax(0, 1fr) 16px; gap: 12px; padding: 10px 12px; font-size: 13px; }
+    .nss-cat-help__ic { width: 38px; height: 38px; }
+    .nss-cat-help strong { margin: 0; font-size: 14px; }
+    .nss-cat-chips { margin: 14px calc(-1 * var(--nss-gutter)) 0; padding: 0 var(--nss-gutter) 2px; scrollbar-width: none; }
+    .nss-cat-shop { padding-top: 16px; }
+    .nss-cat-toolbar { margin-bottom: 14px; }
+    .nss-cat-brands { margin: 0 calc(-1 * var(--nss-gutter)); padding: 0 var(--nss-gutter) 2px; scrollbar-width: none; }
+}
+
+/* Easier to hit with a thumb */
+@media (max-width: 767px) {
+    .nss-crumbs { gap: 4px 8px; }
+    .nss-crumbs a { padding: 6px 0; }
+    .nss-crumbs span { padding: 6px 0; }
+    .nss-crumbs [aria-current] { overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; }
+    .nss-cat-brands button { min-height: 40px; }
+    .nss-footer__col li { margin: 0; }
+    .nss-footer__col li a { display: block; padding: 9px 0; }
+    .nss-skip + .nss-topbar { overflow: hidden; }
+    .woocommerce-cart a.remove { min-height: 32px; }
+}

@@ -6,10 +6,10 @@
  * @package nss-laptop-parts
  */
 if ( ! defined( 'ABSPATH' ) ) exit;
-get_header();
+nss_sp_open();
 ?>
 <main id="primary" class="site-main nss-rc-main">
     <?php nss_rt_render( get_queried_object() ); ?>
 </main>
 <?php
-get_footer();
+nss_sp_close();

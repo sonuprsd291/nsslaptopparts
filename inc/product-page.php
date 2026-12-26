@@ -247,7 +247,9 @@ function nss_pp_ctx() {
 /* =====================================================
    1. BUY BOX - sits under the short description
    ===================================================== */
-function nss_pp_buybox() {
+/* $part: 'all', or 'top' (rating, price note) and 'rest' (facts, fit check)
+   for the product page in inc/product-view.php, which has the buttons in between. */
+function nss_pp_buybox( $part = 'all' ) {
     $c = nss_pp_ctx();
     if ( ! $c ) return;
     $f = nss_pp_facts();
@@ -255,6 +257,7 @@ function nss_pp_buybox() {
     ?>
     <div class="nss-buybox nss-buybox--<?php echo esc_attr( $c['type'] ); ?>">
 
+        <?php if ( 'rest' !== $part ) : ?>
         <p class="nss-proof">
             <span class="nss-proof__rating"><?php echo nss_pp_icon( 'star' ); ?> <?php echo esc_html( $f['rating'] ); ?></span>
             <span>Google rating from <?php echo esc_html( $f['reviews'] ); ?> reviews</span>
@@ -262,7 +265,7 @@ function nss_pp_buybox() {
             <span><?php echo esc_html( $f['customers'] ); ?> customers since <?php echo (int) $f['since']; ?></span>
         </p>
 
-        <?php if ( $c['on_sale'] ) :
+        <?php if ( 'all' === $part && $c['on_sale'] ) :
             $save = $c['regular'] - $c['price'];
             $pct  = (int) round( $save / $c['regular'] * 100 ); ?>
         <p class="nss-saving">
@@ -273,7 +276,9 @@ function nss_pp_buybox() {
         <?php if ( 'service' === $c['type'] && $c['price'] > 0 ) : ?>
         <p class="nss-price-hint">Starting price for most models. We confirm the final price after checking your laptop, before any work starts.</p>
         <?php endif; ?>
+        <?php endif; ?>
 
+        <?php if ( 'top' !== $part ) : ?>
         <ul class="nss-keyfacts">
         <?php if ( 'service' === $c['type'] ) : ?>
             <li><?php echo nss_pp_icon( 'pin' ); ?><span>Doorstep pickup &amp; drop, or walk in at <?php echo (int) nss_sc_count(); ?> NSS service centres</span></li>
@@ -306,6 +311,7 @@ function nss_pp_buybox() {
             <?php echo nss_pp_icon( 'search' ); ?>
             <span><strong>Questions before you buy?</strong> Ask us on WhatsApp about condition, battery or upgrades.</span>
         </a>
+        <?php endif; ?>
         <?php endif; ?>
     </div>
     <?php
@@ -398,14 +404,15 @@ function nss_pp_gf_html() {
     return is_string( $html ) ? $html : '';
 }
 
-function nss_pp_actions() {
+/* The buttons. $placed: printed where they belong, so no script has to move them. */
+function nss_pp_actions( $placed = false ) {
     $c = nss_pp_ctx();
-    if ( ! $c ) return;
+    if ( ! $c || ! nss_pp_claim( 'actions' ) ) return;
     $buy   = nss_pp_can_buy( $c );
     $copy  = nss_pp_modal_copy( $c );
     $id    = $c['product']->get_id();
     ?>
-    <div class="nss-actions nss-actions--<?php echo esc_attr( $c['type'] ); ?>" id="nss-actions" data-buy="<?php echo $buy ? '1' : '0'; ?>" hidden>
+    <div class="nss-actions nss-actions--<?php echo esc_attr( $c['type'] ); ?>" id="nss-actions" data-buy="<?php echo $buy ? '1' : '0'; ?>"<?php echo $placed ? ' data-placed' : ' hidden'; ?>>
         <?php if ( $buy ) : ?>
         <div class="nss-actions__row">
             <a href="<?php echo esc_url( add_query_arg( 'add-to-cart', $id, get_permalink( $id ) ) ); ?>" data-quantity="1" data-product_id="<?php echo (int) $id; ?>" class="nss-act nss-act--cart add_to_cart_button ajax_add_to_cart" rel="nofollow">
@@ -428,7 +435,15 @@ function nss_pp_actions() {
         <?php endif; ?>
         <p class="nss-actions__note"><?php echo nss_pp_icon( 'shield' ); ?> Secure checkout<?php if ( 'service' !== $c['type'] ) : ?> &middot; Prepaid orders only<?php endif; ?></p>
     </div>
+    <?php
+}
 
+/* The enquiry popup. */
+function nss_pp_modal() {
+    $c = nss_pp_ctx();
+    if ( ! $c ) return;
+    $copy = nss_pp_modal_copy( $c );
+    ?>
     <div class="nss-modal" id="nss-enquiry" role="dialog" aria-modal="true" aria-labelledby="nss-enquiry-title" hidden>
         <div class="nss-modal__overlay" data-nss-close></div>
         <div class="nss-modal__box" role="document">
@@ -471,6 +486,7 @@ function nss_pp_actions_script() {
         if (formWidget) formWidget.classList.add('nss-hide');
 
         /* 2. Put our action block where the theme's Add to Cart was */
+        if (!actions.hasAttribute('data-placed')) (function(){
         var atcWidget = widget('kitify-addtocart');
         var anchor = atcWidget || (formWidget && formWidget.parentNode ? formWidget : null);
         if (!anchor) { actions.hidden = false; return; }
@@ -483,6 +499,7 @@ function nss_pp_actions_script() {
         scope.querySelectorAll('[data-widget_type^="kitify-button."], [data-widget_type^="button."]').forEach(function(w){
             if (/whatsapp/i.test(w.textContent) && !w.contains(actions)) w.classList.add('nss-hide');
         });
+        })();
 
         /* 3. Popup open / close */
         var lastFocus = null;
@@ -930,6 +947,7 @@ function nss_pp_footer() {
     </script>
     <?php endif;
     nss_pp_actions();
+    nss_pp_modal();
     nss_pp_actions_script();
     nss_sticky_cta_mobile();
 }

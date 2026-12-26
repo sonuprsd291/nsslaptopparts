@@ -53,6 +53,8 @@ require_once get_stylesheet_directory() . '/inc/product-links.php';
 require_once get_stylesheet_directory() . '/inc/product-faqs.php';
 require_once get_stylesheet_directory() . '/inc/model-check.php';
 require_once get_stylesheet_directory() . '/inc/stock-app.php';
+require_once get_stylesheet_directory() . '/inc/product-view.php';
+require_once get_stylesheet_directory() . '/inc/speed.php';
 require_once get_stylesheet_directory() . '/inc/policy-pages.php';
 require_once get_stylesheet_directory() . '/inc/ga4-tracking.php';
 require_once get_stylesheet_directory() . '/inc/site-verification.php';

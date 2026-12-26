@@ -511,11 +511,19 @@ function nss_pl_chips( $title, $rows, $extra = array() ) {
     echo '</div>';
 }
 
+/* The small white copy of a listing's photo, or its normal thumbnail. */
+function nss_pl_photo( $r ) {
+    $image = (int) get_post_thumbnail_id( $r['id'] );
+    $white = $image && ! nss_pd_clean_poster( $image ) ? nss_white_photo( $image, false ) : null;
+    $small = $white ? nss_white_small( $white[0] ) : '';
+    return '' !== $small ? $small : $r['img'];
+}
+
 function nss_pl_cards( $rows ) {
     echo '<div class="nss-rc-list">';
     foreach ( $rows as $r ) {
         echo '<a class="nss-rc-item" href="' . esc_url( $r['url'] ) . '">'
-            . ( $r['img'] ? '<img src="' . esc_url( $r['img'] ) . '" alt="' . esc_attr( $r['name'] ) . '" width="56" height="56" loading="lazy">' : '<span class="nss-rc-item__ph" aria-hidden="true"></span>' )
+            . ( $r['img'] ? '<img src="' . esc_url( nss_pl_photo( $r ) ) . '" alt="' . esc_attr( $r['name'] ) . '" width="56" height="56" loading="lazy">' : '<span class="nss-rc-item__ph" aria-hidden="true"></span>' )
             . '<span class="nss-rc-item__name">' . esc_html( $r['name'] ) . '</span>'
             . '<span class="nss-rc-item__price">' . esc_html( nss_pl_rupees( $r['price'] ) ) . '</span>'
             . '<span class="nss-rc-item__go" aria-hidden="true">&rarr;</span></a>';

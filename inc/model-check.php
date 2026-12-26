@@ -487,7 +487,8 @@ function nss_mc_photo( $image ) {
     $start = microtime( true );
     $white = $spent < 1 ? nss_white_photo( $image ) : null;
     $spent += microtime( true ) - $start;
-    return $white ? $white[0] : (string) wp_get_attachment_image_url( $image, 'woocommerce_gallery_thumbnail' );
+    if ( $white ) return nss_white_small( $white[0] ) ?: $white[0];
+    return (string) wp_get_attachment_image_url( $image, 'woocommerce_gallery_thumbnail' );
 }
 
 function nss_mc_out( $results, $limit ) {

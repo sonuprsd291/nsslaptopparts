@@ -189,8 +189,10 @@ function nss_white_convert( $im ) {
 }
 
 /* White copy of an attachment as array( url, side ), or null to use the
-   original. Made once; a replaced photo gets a new copy. */
-function nss_white_photo( $attachment_id ) {
+   original. Made once; a replaced photo gets a new copy.
+   $make false: only look for a copy, and have a missing one made in the
+   background (see below). Pages with many photos use this. */
+function nss_white_photo( $attachment_id, $make = true ) {
     $src = get_attached_file( $attachment_id );
     $up  = wp_upload_dir( null, false );
     if ( ! $src || ! is_readable( $src ) || empty( $up['basedir'] ) || ! function_exists( 'imagecreatefromstring' ) ) return null;
@@ -198,6 +200,7 @@ function nss_white_photo( $attachment_id ) {
     $dir  = $up['basedir'] . '/nss-white';
     $file = $dir . '/' . $name;
     if ( file_exists( $file . '.none' ) ) return null;
+    if ( ! file_exists( $file ) && ! $make ) { nss_white_later(); return null; }
     if ( ! file_exists( $file ) ) {
         $size = @getimagesize( $src );
         if ( ! $size || $size[0] * $size[1] > 6000000 || ! wp_mkdir_p( $dir ) ) return null;
@@ -209,4 +212,80 @@ function nss_white_photo( $attachment_id ) {
     }
     $size = @getimagesize( $file );
     return $size ? array( $up['baseurl'] . '/nss-white/' . $name, $size[0] ) : null;
+}
+
+/* =====================================================
+   SMALL COPY, AND COPIES MADE IN THE BACKGROUND
+   ===================================================== */
+define( 'NSS_WHITE_SMALL', 400 );
+
+/* A 400 pixel WebP of a white copy, about 10 KB, or '' when there is none yet. */
+function nss_white_small( $url, $make = false ) {
+    $up = wp_upload_dir( null, false );
+    if ( empty( $up['baseurl'] ) || 0 !== strpos( $url, $up['baseurl'] . '/nss-white/' ) || ! function_exists( 'imagewebp' ) ) return '';
+    $file  = $up['basedir'] . substr( $url, strlen( $up['baseurl'] ) );
+    $small = $file . '-' . NSS_WHITE_SMALL . '.webp';
+    if ( ! file_exists( $small ) ) {
+        if ( ! $make ) { nss_white_later(); return ''; }
+        $im = @imagecreatefromjpeg( $file );
+        if ( ! $im ) return '';
+        if ( imagesx( $im ) > NSS_WHITE_SMALL ) $im = imagescale( $im, NSS_WHITE_SMALL, NSS_WHITE_SMALL, IMG_BICUBIC );
+        if ( ! $im || ! imagewebp( $im, $small . '.tmp', 80 ) || ! @rename( $small . '.tmp', $small ) ) return '';
+    }
+    return $url . '-' . NSS_WHITE_SMALL . '.webp';
+}
+
+/* Ask WordPress to make the missing copies shortly after this page view. */
+function nss_white_later() {
+    static $asked = false;
+    if ( $asked || ! function_exists( 'wp_next_scheduled' ) ) return;
+    $asked = true;
+    if ( ! wp_next_scheduled( 'nss_white_run' ) ) wp_schedule_single_event( time() + 5, 'nss_white_run' );
+}
+
+/* Makes copies for 20 seconds, then books the next turn until none is missing. */
+add_action( 'nss_white_run', 'nss_white_run' );
+function nss_white_run() {
+    if ( get_transient( 'nss_white_busy' ) ) return;
+    set_transient( 'nss_white_busy', 1, 2 * MINUTE_IN_SECONDS );
+    $end = microtime( true ) + 20;
+    $left = false;
+    foreach ( nss_white_all_photos() as $id ) {
+        if ( microtime( true ) > $end ) { $left = true; break; }
+        if ( function_exists( 'nss_pd_clean_poster' ) && nss_pd_clean_poster( $id ) ) continue;
+        $white = nss_white_photo( $id );
+        if ( $white ) nss_white_small( $white[0], true );
+    }
+    delete_transient( 'nss_white_busy' );
+    if ( $left ) wp_schedule_single_event( time() + 10, 'nss_white_run' );
+}
+
+/* Main and gallery photos of every published product, newest product first. */
+function nss_white_all_photos() {
+    $ids = array();
+    foreach ( get_posts( array( 'post_type' => 'product', 'post_status' => 'publish', 'posts_per_page' => -1, 'orderby' => 'ID', 'order' => 'DESC', 'fields' => 'ids' ) ) as $id ) {
+        $ids[] = (int) get_post_thumbnail_id( $id );
+        foreach ( explode( ',', (string) get_post_meta( $id, '_product_image_gallery', true ) ) as $g ) $ids[] = (int) $g;
+    }
+    return array_values( array_unique( array_filter( $ids ) ) );
+}
+
+/* A product photo for a page: the white copy when there is one, in two sizes,
+   else the original. $attr['sizes'] says how wide the photo is shown. */
+function nss_product_photo( $attachment_id, $size, $attr ) {
+    $attr += array( 'alt' => '', 'decoding' => 'async' );
+    $poster = function_exists( 'nss_pd_clean_poster' ) && nss_pd_clean_poster( $attachment_id );
+    $white  = $poster ? null : nss_white_photo( $attachment_id, false );
+    return $white ? nss_white_img( $white, $attr ) : (string) wp_get_attachment_image( $attachment_id, $size, false, $attr );
+}
+
+/* <img> for a white copy, $white being what nss_white_photo() returned. */
+function nss_white_img( $white, $attr ) {
+    list( $url, $side ) = $white;
+    $small = $side > NSS_WHITE_SMALL ? nss_white_small( $url ) : '';
+    if ( '' !== $small ) $attr['srcset'] = $small . ' ' . NSS_WHITE_SMALL . 'w, ' . $url . ' ' . (int) $side . 'w';
+    else unset( $attr['sizes'] );
+    $html = '<img src="' . esc_url( $url ) . '" width="' . (int) $side . '" height="' . (int) $side . '"';
+    foreach ( $attr as $k => $v ) $html .= ' ' . $k . '="' . esc_attr( $v ) . '"';
+    return $html . '>';
 }

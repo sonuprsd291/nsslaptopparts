@@ -1,0 +1,89 @@
+/* Product page (inc/product-view.php). Tokens come from style.css. */
+
+.nss-pv { color: var(--nss-text); font-size: 16px; line-height: 1.6; }
+.nss-pv .nss-crumbs { margin: 0; padding: 18px 0; }
+.nss-pv-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: start; padding-bottom: 48px; }
+
+/* Photos */
+.nss-pv-gallery { position: sticky; top: 150px; min-width: 0; }
+.nss-pv-slides { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border: 1px solid var(--nss-line); border-radius: 14px; background: #fff; overscroll-behavior-x: contain; }
+.nss-pv-slides::-webkit-scrollbar { display: none; }
+.nss-pv-slides:focus-visible { outline: 3px solid rgba(220,44,47,.35); outline-offset: 2px; }
+.nss-pv .nss-pv-slide { flex: 0 0 100%; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: #fff; scroll-snap-align: start; cursor: zoom-in; }
+.nss-pv-slide img { display: block; width: 100%; height: auto; aspect-ratio: 1; max-height: 560px; object-fit: contain; }
+.nss-pv-thumbs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.nss-pv .nss-pv-thumbs button { flex: 0 0 72px; width: 72px; height: 72px; padding: 4px; border: 1px solid var(--nss-line); border-radius: 10px; background: #fff; cursor: pointer; }
+.nss-pv .nss-pv-thumbs button[aria-current] { border-color: var(--nss-ink); box-shadow: inset 0 0 0 1px var(--nss-ink); }
+.nss-pv-thumbs img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 6px; }
+.nss-pv-zoom { width: min(94vw, 900px); max-width: none; max-height: 94vh; padding: 0; border: 0; border-radius: 14px; background: #fff; cursor: zoom-out; }
+.nss-pv-zoom::backdrop { background: rgba(17,17,17,.7); }
+.nss-pv-zoom img { display: block; width: 100%; height: auto; max-height: 94vh; object-fit: contain; }
+.nss-pv .nss-pv-zoom__close { position: absolute; top: 10px; right: 10px; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: #fff; color: var(--nss-ink); box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+
+/* Name, price, buttons */
+.nss-pv-info { min-width: 0; }
+.nss-pv .nss-pv-title { margin: 0 0 12px; font-size: clamp(1.45rem, 2.3vw, 2rem); line-height: 1.22; font-weight: 700; color: var(--nss-ink); overflow-wrap: anywhere; }
+.nss-pv-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0; line-height: 1.2; }
+.nss-pv-price strong { font-size: 2rem; font-weight: 700; color: var(--nss-ink); }
+.nss-pv-price s { font-size: 1.1rem; color: var(--nss-muted); }
+.nss-pv-price .nss-saving__tag { align-self: center; font-size: 13px; line-height: 1.5; }
+.nss-pv-price small { font-size: 15px; color: var(--nss-muted); }
+.nss-pv .nss-buybox { margin: 12px 0 0; }
+.nss-pv .nss-proof { font-size: 14px; }
+.nss-pv .nss-actions { max-width: none; margin: 18px 0; }
+/* "View cart", which the shop adds after a tap on Add to cart: its own line under both buttons */
+.nss-pv .nss-actions__row .added_to_cart { grid-column: 1 / -1; order: 3; padding: 6px 0; color: var(--nss-green, #15803d); font-size: 15px; font-weight: 700; text-align: center; text-decoration: underline; }
+.nss-pv .nss-act--enquire { min-height: 46px; font-size: 15px !important; }
+.nss-pv-out { margin: 14px 0 0; font-weight: 600; color: var(--nss-red); }
+.nss-pv-short { margin-top: 18px; font-size: 15px; }
+.nss-pv-short p { margin: 0 0 10px; }
+.nss-pv-short ul { margin: 0 0 10px; padding: 0 0 0 20px; }
+.nss-pv-short li { margin: 0 0 4px; }
+
+/* Description and reviews */
+.nss-pv-desc { border-top: 1px solid var(--nss-line); }
+.nss-pv .nova-woocommerce-tabs #panel_description,
+.nss-pv-desc > .nss-wrap > .nss-h2 { max-width: 780px; margin-left: 0; margin-right: 0; }
+.nss-pv #panel_description img { height: auto; }
+.nss-pv #panel_description table { display: block; overflow-x: auto; }
+.nss-pv-tab { padding-top: 0; }
+.nss-pv-write { border: 1px solid var(--nss-line); border-radius: 12px; }
+.nss-pv-write summary { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; font-weight: 600; color: var(--nss-ink); cursor: pointer; list-style: none; }
+.nss-pv-write summary::-webkit-details-marker { display: none; }
+.nss-pv-write[open] summary svg { transform: rotate(180deg); }
+.nss-pv-write #reviews { padding: 0 18px 18px; }
+.nss-pv-write .woocommerce-Reviews-title, .nss-pv-write .woocommerce-noreviews { display: none; }
+.nss-pv #reviews .comment-reply-title { display: block; margin-bottom: 8px; font-weight: 600; color: var(--nss-ink); }
+.nss-pv #reviews p { margin: 0 0 14px; }
+.nss-pv #reviews input:not([type=checkbox]):not([type=submit]), .nss-pv #reviews textarea, .nss-pv #reviews select { max-width: 520px; border: 1px solid #d9d9d9; border-radius: 8px; background-color: #fff; }
+.nss-pv #reviews textarea { height: 120px; padding: 10px 12px; line-height: 1.5; }
+.nss-pv #reviews .comment-form-cookies-consent { display: flex; align-items: flex-start; gap: 8px; }
+.nss-pv #reviews .submit { min-height: 48px; border-radius: 8px; font-size: 15px; }
+
+@media (max-width: 1024px) {
+    .nss-pv-top { gap: 32px; }
+    .nss-pv-gallery { top: 80px; }
+}
+@media (max-width: 767px) {
+    .nss-pv .nss-crumbs { flex-wrap: nowrap; padding: 6px 0; overflow: hidden; white-space: nowrap; }
+    .nss-pv .nss-crumbs a { flex: none; }
+    .nss-pv .nss-crumbs [aria-current], .nss-pv .nss-crumbs a:last-of-type + span { display: none; } /* the name is right below as the title */
+    .nss-pv-top { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-bottom: 32px; }
+    .nss-pv-gallery { position: static; }
+    .nss-pv-slide img { aspect-ratio: 4 / 3; }
+    .nss-pv-thumbs { flex-wrap: nowrap; overflow-x: auto; gap: 8px; margin-top: 8px; }
+    .nss-pv .nss-pv-thumbs button { flex-basis: 56px; width: 56px; height: 56px; border-radius: 8px; }
+    .nss-pv .nss-pv-title { margin-bottom: 8px; font-size: 1.3rem; }
+    .nss-pv-price strong { font-size: 1.75rem; }
+    .nss-pv .nss-buybox { margin-top: 8px; font-size: 14px; }
+    .nss-pv .nss-buybox p { margin-bottom: 8px; }
+    .nss-pv .nss-proof { font-size: 13px; gap: 4px 8px; }
+    .nss-pv .nss-proof .nss-dot { display: none; }
+    .nss-pv .nss-proof span:last-child { flex-basis: 100%; }
+    .nss-pv .nss-actions { margin: 12px 0 16px; }
+}
+
+/* Messages from the shop, for example after adding to the cart */
+.nss-pv .woocommerce-message, .nss-pv .woocommerce-info, .nss-pv .woocommerce-error { margin: 0 0 16px; padding: 12px 16px; border: 1px solid #bfe6cc; border-radius: 10px; background: #ecfdf3; color: var(--nss-ink); font-size: 15px; list-style: none; }
+.nss-pv .woocommerce-error { border-color: #f3c4c5; background: #fdecec; }
+.nss-pv .woocommerce-message a, .nss-pv .woocommerce-info a { margin-right: 10px; padding: 0; background: none; color: var(--nss-red); font-size: 15px; font-weight: 700; text-decoration: underline; }
