@@ -139,7 +139,7 @@ function nss_page_meta_map() {
         'terms-conditions'            => 'Terms for buying laptop parts and repair services from NSS Laptop Parts: orders, pricing, payments, delivery, returns and warranty.',
         'return-refund-policy'        => 'Return a laptop part within 7 days of delivery. What can be returned, how to raise a request and when your refund is paid.',
         'shipping-return'             => 'Shipping and returns at NSS Laptop Parts: free delivery across India, dispatch in 1-3 business days, and return requests accepted within 7 days of delivery.',
-        'shipping-policy'             => 'Free delivery across India on every order. Dispatch in 1-3 business days, Cash on Delivery available, and damaged parcels replaced or refunded.',
+        'shipping-policy'             => 'Free delivery across India on every order. Dispatch in 1-3 business days, prepaid orders only, and damaged parcels replaced or refunded.',
         'disclaimer'                  => 'Disclaimer for NSS Laptop Parts: product information, brand names, prices and the limits of our liability.',
     );
 }
@@ -161,9 +161,9 @@ function nss_generate_meta_desc() {
             return trim( ( $brand ? $brand . ' ' : '' ) . 'laptop ' . $part . ' repair' ) . $from . '. Doorstep pickup or walk in at ' . ( function_exists( 'nss_sc_count' ) ? nss_sc_count() : 9 ) . ' NSS service centres. Book on WhatsApp.';
         }
         if ( 'refurb' === $type ) {
-            return 'Buy ' . $name . $from . '. Checked by NSS technicians, free delivery across India, Cash on Delivery and 7-day replacement.';
+            return 'Buy ' . $name . $from . '. Checked by NSS technicians, free delivery across India, online payment and 7-day replacement.';
         }
-        return 'Buy ' . $name . $from . ' at NSS Laptop Parts. Free delivery across India, Cash on Delivery, 7-day replacement. Send your model number to confirm fit.';
+        return 'Buy ' . $name . $from . ' at NSS Laptop Parts. Free delivery across India, online payment, 7-day replacement. Send your model number to confirm fit.';
     }
     if ( nss_is_product_category() ) {
         $term = get_queried_object();

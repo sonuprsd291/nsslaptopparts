@@ -96,6 +96,105 @@ function nss_ps_data() {
         10182 => 'Part: Motherboard | Board number: IDH50 LA-M369P | Fits: Dell Inspiron 15 3530 | Processor: Intel Core i3-N305, on board',
         10185 => 'Part: Motherboard | Board number: LA-B972P or LA-A992P | Fits: HP Pavilion 15-r series | Processor: Intel Core i5',
         11873 => 'Part: LCD back cover with front bezel | Fits: Dell Inspiron 15 3510, 3511, 3515, 3520, 3525 | Colour: Black or silver, subject to stock',
+        12149 => 'Part: Keyboard | Fits: Dell Latitude 14 3420 | Dell part number: 04PX9K | Layout: US English | Backlight: Yes | Colour: Grey',
+        12152 => 'Part: Detachable keyboard | Touchpad: Built in | Works with: Surface Pro 8, 9, 11 and Pro 10 for Business | Attachment: Magnetic | Pen storage: Slim Pen slot | Colour: Black',
+        12154 => 'Part: Laptop LCD screen | Maker: InnoLux | Model number: N156HCA-EAB Rev.C4 | Size: 15.6 inch | Resolution: Full HD 1920 x 1080 | Panel: IPS, slim | Connector: 30 pin',
+        12156 => 'Part: Detachable keyboard | Touchpad: Built in | Works with: Surface Pro 3, 4, 5, 6, 7 and 7+ | Layout: English QWERTY | Backlight: Yes | Attachment: Magnetic | Colour: Grey, Alcantara-style finish',
+        12158 => 'Part: Keyboard | Fits: Surface Laptop 3 and 4, models 1867, 1868, 1872, 1873, 1950, 1951, 1953 | Layout: US English | Backlight: No',
+        12161 => 'Part: Detachable keyboard | Touchpad: Built in | Works with: Surface Pro 8, 9, 10 and 11 | Model number: 1964 | Product code: EP2-01942 | Layout: English | Pen storage: Slim Pen slot | Colour: Platinum, Alcantara',
+        12163 => 'Part: Keyboard | Fits: Surface Laptop 1 and 2, 13.5 inch, models 1769 and 1782 | Layout: US English | Colour: Grey | Touchpad: Not included',
+        12165 => 'Part: AC adapter | Output: 65W | Connector: Surface magnetic connector | Works with: Surface Laptop, Surface Pro and Surface Go with the magnetic port | Colour: Black',
+        12167 => 'Part: AC adapter | Output: 44W, 15 V 2.58 A | Connector: Surface magnetic connector | Works with: Surface Pro and Surface Laptop models that use a 44W charger | Colour: Black',
+        12169 => 'Part: AC adapter | Model number: 1798 | Output: 102W, 15 V 6.33 A | Input: 100 to 240 V, 50 to 60 Hz | Connector: Surface Connect, magnetic | Extra port: USB-A charging | Colour: Black',
+        12173 => 'Part: Battery | Available for: Surface Book 1, 2 and 3, Surface Laptop 2, 3 and 4 | Before you order: Send your model number. Each model uses its own battery',
+        12176 => 'Part: Body panel | Fits: HP Omen 16, by model number | Panels: A cover (lid), B cover (bezel), C cover (palmrest), D cover (bottom base) | Before you order: Tell us which panel you need',
+        12178 => 'Part: Battery | Battery model: G3HTA038H | Fits: Surface Pro 5 and Pro 6, models 1796, 1807 and 1809 | Capacity: 5400 mAh, 41.3 Wh | Voltage: 7.57 V | Cells: 4 | Cell type: Lithium-ion',
+        12180 => 'Part: Touchpad (trackpad) | Fits: HP Envy laptops, model specific, send your laptop model number',
+        12182 => 'Part: LCD screen | Fits: HP Pavilion Aero 13 | Size: 13.3 inch | Panel: IPS | Resolution: WUXGA 1920 x 1200 or WQXGA 2560 x 1600, depending on your model | Before you order: Tell us your resolution',
+        12184 => 'Part: Battery | Battery model: G3HTA052H, DYNT02 | Fits: Surface Laptop 3 13.5 inch, models 1867 and 1868 | Replaces: G3HTA053H, G3HTA057H, G3HTA058H | Capacity: 6041 mAh | Voltage: 7.58 V | Cell type: Lithium-ion',
+        12186 => 'Part: Battery | Battery model: G3HTA027H | Fits: Surface Pro 4, model 1724, 12.3 inch | Cells: 2 | Cell type: Lithium-ion',
+        12188 => 'Part: LCD screen | Fits: HP Pavilion Gaming 15-ec series, such as 15-ec1544AX, 15-ec2004AX, 15-ec2008AX and 15-ec2048AX | Size: 15.6 inch | Resolution: Full HD 1920 x 1080 | Refresh rate: 144 Hz',
+        12190 => 'Part: Touchpad (trackpad) with flex cable | Fits: HP Victus 15 and 16 series, including 15-fa and 15-fb',
+        12192 => 'Part: Battery | Battery model: G3HTA036H, DYNK01 | Fits: Surface Laptop 1 and 2, models 1769 and 1782 | Capacity: 5970 mAh',
+        12194 => 'Part: Hinge set, left and right | Fits: ASUS Vivobook 16X M1603, X1603, X1605 and K3605 series | Material: Metal',
+        12196 => 'Part: Body panel | Fits: ASUS Vivobook Pro 15 K3500, X3500 and M6500 series, by model number | Panels: A cover (lid), B cover (bezel), C cover (palmrest), D cover (bottom base) | Before you order: Tell us which panel you need',
+        12198 => 'Part: Hinge set, left and right | Fits: ASUS Vivobook, ZenBook, TUF and ROG, model specific, send your laptop model number | Material: Metal',
+        12200 => 'Part: OLED display screen | Fits: ASUS ZenBook 14 OLED UX3402 | Size: 14 inch | Panel: OLED',
+        12202 => 'Part: LCD screen | Fits: HP Pavilion, Victus, Envy, EliteBook, ProBook and Omen, model specific, send your laptop model number | Before you order: Tell us your model number. Size, resolution and connector differ',
+        12204 => 'Part: Body panel | Fits: HP Victus, by model number | Panels: A cover (lid), B cover (bezel), C cover (palmrest), D cover (bottom base) | Before you order: Tell us which panel you need',
+        12206 => 'Part: Laptop battery | Fits: HP Victus gaming laptops, model specific, send your laptop model number',
+        12208 => 'Part: Hinge set, left and right | Fits: HP Victus gaming laptops, model specific, send your laptop model number',
+        12210 => 'Part: LCD screen | Fits: HP laptops, model specific, send your laptop model number | Before you order: Tell us your model number. Size, resolution and connector differ',
+        12212 => 'Part: LCD screen | Fits: HP Omen 16 | Size: 16.1 inch | Panel: IPS | Resolution: Full HD or QHD, depending on your model | Refresh rate: 144, 165 or 240 Hz, depending on your model | Before you order: Tell us your model number',
+        12214 => 'Part: LCD screen | Fits: HP 15s-fq, 15s-eq and 15s-du series | Size: 15.6 inch | Resolution: HD or Full HD, depending on your model | Before you order: Check your connector (30 or 40 pin)',
+        12216 => 'Part: Touchpad (trackpad) | Fits: HP Envy x360 13, 14, 15 and 16, model specific, send your laptop model number',
+        12229 => 'Part: LCD display screen | Fits: ASUS ZenBook 14 with an LCD panel, model specific, send your laptop model number | Size: 14 inch | Panel: LCD',
+        12239 => 'Part: Touchpad (trackpad) | Fits: HP Victus 15 and 16, model specific, send your laptop model number',
+        12241 => 'Part: Internal SSD | Model: P4X4 | Storage: 512GB | Interface: NVMe, PCIe Gen4 | Form factor: M.2 2280',
+        12243 => 'Part: Hinge set, left and right | Fits: ASUS VivoBook 15 X512U, X512D and F512D',
+        12245 => 'Part: OLED display screen | Fits: ASUS Vivobook S14 OLED K3402 and M3402 series, confirm your model | Size: 14 inch | Panel: OLED',
+        12247 => 'Part: LCD screen | Fits: ASUS ROG Strix G15 G512 and G513 series, confirm your model | Size: 15.6 inch | Before you order: Tell us your model number. Resolution and refresh rate differ',
+        12249 => 'Part: Body panel | Fits: ASUS TUF Gaming F15, F17, A15, A16 and A17, by model number | Panels: A cover (lid), B cover (bezel), C cover (palmrest), D cover (bottom base) | Before you order: Tell us which panel you need and send your laptop model number',
+        12251 => 'Part: Touchpad (trackpad) | Fits: ASUS VivoBook laptops, model specific, send your laptop model number',
+        12253 => 'Part: Hinge set, left and right | Fits: ASUS TUF Gaming laptops, model specific, send your laptop model number',
+        12255 => 'Part: Hinge set, left and right | Fits: ASUS VivoBook 16X, model specific, send your laptop model number',
+        12257 => 'Part: LCD screen | Fits: ASUS ZenBook 14 Q407, Q407I, Q407IQ and Q407IQ-BR5N4, non touch | Size: 14 inch | Resolution: Full HD 1920 x 1080 | Connector: 30 pin | Touchscreen: No',
+        12259 => 'Part: LCD screen | Fits: ASUS VivoBook 16X, model specific, send your laptop model number | Size: 16 inch',
+        12261 => 'Part: Body panel | Fits: ASUS VivoBook, by model number | Panels: A cover (lid), B cover (bezel), C cover (palmrest), D cover (bottom base) | Before you order: Tell us which panel you need and send your laptop model number',
+        12263 => 'Part: LCD screen | Fits: ASUS VivoBook 15, model specific, send your laptop model number | Size: 15.6 inch',
+        12265 => 'Part: Cooling fan | Fits: HP laptops, model specific, send your laptop model number',
+        12267 => 'Part: Motherboard | Fits: HP Victus 15 and 16, model specific, send your laptop model number | Before you order: Tell us your processor and graphics card',
+        12269 => 'Part: Touchscreen display | Fits: HP Pavilion x360, Envy x360 and Spectre x360, model specific, send your laptop model number | Touchscreen: Yes',
+        12271 => 'Part: Hinge set, left and right | Fits: HP Victus 15 and 16, model specific, send your laptop model number',
+        12273 => 'Part: Speaker set, left and right | Fits: HP Pavilion, model specific, send your laptop model number',
+        12275 => 'Part: Hinge set, left and right | Fits: HP Envy, model specific, send your laptop model number | Material: Metal',
+        12277 => 'Part: Touchpad (trackpad) | Fits: HP Omen, model specific, send your laptop model number',
+        12279 => 'Part: LCD screen | Fits: HP Envy, model specific, send your laptop model number',
+        12281 => 'Part: Laptop battery | Fits: HP Victus 15 and 16, model specific, send your laptop model number',
+        12283 => 'Part: Speaker set, left and right | Fits: HP Pavilion Gaming 15-dk and 15-ec series, confirm your model',
+        12285 => 'Part: Body panel | Fits: HP Pavilion x360, by model number | Panels: A cover (lid), B cover (bezel), C cover (palmrest), D cover (bottom base) | Before you order: Tell us which panel you need and send your laptop model number',
+        12287 => 'Part: Body panel | Fits: HP Envy x360, by model number | Panels: A cover (lid), B cover (bezel), C cover (palmrest), D cover (bottom base) | Before you order: Tell us which panel you need and send your laptop model number',
+        12289 => 'Part: Hinge set, left and right | Fits: Lenovo IdeaPad Slim 5, model specific, send your laptop model number',
+        12291 => 'Part: Keyboard | Fits: HP Envy x360, model specific, send your laptop model number | Backlight: By model',
+        12293 => 'Part: Motherboard | Fits: Lenovo Yoga Slim 6, model specific, send your laptop model number',
+        12295 => 'Part: LCD screen | Fits: HP Pavilion, model specific, send your laptop model number',
+        12297 => 'Part: LCD screen | Fits: Lenovo Legion 5, model specific, send your laptop model number',
+        12299 => 'Part: Touchpad (trackpad) | Fits: HP Envy x360, model specific, send your laptop model number',
+        12301 => 'Part: Hinge set, left and right | Fits: HP Envy x360, model specific, send your laptop model number',
+        12305 => 'Part: Hinge set, left and right | Fits: HP Victus 15-fa, 15-fb, 16-d, 16-e, 16-r and 16-s, confirm your model',
+        12307 => 'Part: Body panel | Fits: HP Pavilion Gaming, by model number | Panels: A cover (lid), B cover (bezel), C cover (palmrest), D cover (bottom base) | Before you order: Tell us which panel you need and send your laptop model number',
+        12309 => 'Part: Touchscreen display | Fits: HP Pavilion x360, model specific, send your laptop model number | Touchscreen: Yes',
+        12311 => 'Part: LCD screen | Fits: HP Pavilion Gaming 15-dk and 15-ec series, confirm your model | Resolution: Full HD 1920 x 1080 | Refresh rate: 144 Hz | Before you order: Tell us your model number. Not every Pavilion Gaming laptop supports 144 Hz',
+        12313 => 'Part: Motherboard | Fits: Lenovo Legion 5i, model specific, send your laptop model number | Before you order: Tell us your processor and graphics card',
+        12315 => 'Part: LCD screen | Fits: HP ZBook, model specific, send your laptop model number',
+        12317 => 'Part: Motherboard | Fits: HP Envy x360, model specific, send your laptop model number | Before you order: Tell us your processor',
+        12319 => 'Part: Motherboard | Fits: Lenovo LOQ 15IRH8, 15APH8, 15IAX9 and 15IRX9 with RTX 3050, confirm your model | Graphics: NVIDIA GeForce RTX 3050',
+        12321 => 'Part: Motherboard | Fits: HP laptops with Core i5 12th Gen, model specific, send your laptop model number | Processor: Intel Core i5 12th Gen',
+        12323 => 'Part: Body panel | Fits: HP 15s, by model number | Panels: A cover (lid), B cover (bezel), C cover (palmrest), D cover (bottom base) | Before you order: Tell us which panel you need and send your laptop model number',
+        12325 => 'Part: LCD screen | Fits: Lenovo ThinkPad, model specific, send your laptop model number',
+        12327 => 'Part: LCD screen | Fits: HP Chromebook x360, model specific, send your laptop model number',
+        12329 => 'Part: Touchscreen display | Fits: HP Spectre x360, model specific, send your laptop model number | Panel: LCD or OLED, by model',
+        12331 => 'Part: Speaker set, left and right | Fits: ASUS laptops, model specific, send your laptop model number',
+        12333 => 'Part: Laptop battery | Fits: Lenovo LOQ 15IRH8, 15APH8, 15IAX9, 15IRX9 and 15AHP9, confirm your model',
+        12335 => 'Part: OLED display screen | Fits: ASUS laptops with an OLED screen, model specific, send your laptop model number | Panel: OLED',
+        12337 => 'Part: Motherboard | Fits: HP Chromebook, model specific, send your laptop model number',
+        12340 => 'Part: Motherboard | Fits: ASUS Vivobook Pro 15 N3500 and K3500 series, confirm your model | Before you order: Tell us your processor and graphics card',
+        12342 => 'Part: Cooling fan | Fits: ASUS laptops, model specific, send your laptop model number',
+        12344 => 'Part: Motherboard | Fits: Lenovo LOQ 15IAX9 with Core i5 12th Gen and RTX 2050, confirm your model | Processor: Intel Core i5 12th Gen | Graphics: NVIDIA GeForce RTX 2050',
+        12346 => 'Part: Keyboard | Fits: HP Victus 15 and 16, model specific, send your laptop model number | Backlight: By model',
+        12348 => 'Part: LCD screen | Fits: ASUS ZenBook, model specific, send your laptop model number',
+        12350 => 'Part: Display screen | Fits: Lenovo IdeaPad Flex 5, model specific, send your laptop model number | Touchscreen: By model',
+        12352 => 'Part: Laptop battery | Fits: Lenovo LOQ 15IRH8, 15APH8, 15IAX9, 15IRX9 and 15AHP9, confirm your model',
+        12355 => 'Part: Keyboard | Fits: Lenovo LOQ, model specific, send your laptop model number | Backlight: By model',
+        12357 => 'Part: Hinge set, left and right | Fits: Lenovo IdeaPad Slim 3, model specific, send your laptop model number',
+        12359 => 'Part: LCD screen | Fits: Lenovo IdeaPad Slim 3, model specific, send your laptop model number | Resolution: HD or Full HD, by model',
+        12361 => 'Part: Motherboard | Fits: ASUS VivoBook 14 X1400, X1402, X1403, X1404, X1405, M1402 and M1405, confirm your model | Before you order: Tell us your processor and RAM',
+        12363 => 'Part: CPU and GPU cooling fans | Fits: ASUS TUF Gaming F15 FX506LH, FX506LU, FX506HC, FX506HE, FX506HM and FX507 series, confirm your model',
+        12365 => 'Part: Speaker set, left and right | Fits: ASUS VivoBook, model specific, send your laptop model number',
+        12367 => 'Part: Touchpad (trackpad) | Fits: ASUS VivoBook, model specific, send your laptop model number',
+        12369 => 'Part: Body panel | Fits: ASUS TUF Gaming F17, model specific, send your laptop model number | Before you order: Tell us if you need the lid or the palmrest',
+        12371 => 'Part: Body covers | Fits: ASUS TUF Gaming F17 FX706 and FX707 series, confirm your model | Before you order: Tell us which panels you need',
+        9960  => 'Part: Bottom base cover | Fits: HP laptops, model specific, send your laptop model number',
     );
 }
 
@@ -115,7 +214,7 @@ function nss_ps_get( $id ) {
 function nss_ps_kind( $id ) {
     $specs = nss_ps_get( $id );
     $part  = strtolower( $specs['Part'] ?? '' );
-    foreach ( array( 'back cover' => 'body', 'hinge set' => 'hinge', 'speaker' => 'speaker', 'touchpad' => 'touchpad', 'keyboard' => 'keyboard', 'battery' => 'battery', 'motherboard' => 'motherboard', 'logic board' => 'motherboard', 'power jack' => 'charging port', 'display' => 'screen', 'screen' => 'screen', 'lcd' => 'screen' ) as $needle => $kind ) {
+    foreach ( array( 'back cover' => 'body', 'body panel' => 'body', 'hinge set' => 'hinge', 'speaker' => 'speaker', 'touchpad' => 'touchpad', 'keyboard' => 'keyboard', 'battery' => 'battery', 'motherboard' => 'motherboard', 'logic board' => 'motherboard', 'power jack' => 'charging port', 'display' => 'screen', 'screen' => 'screen', 'lcd' => 'screen' ) as $needle => $kind ) {
         if ( false !== strpos( $part, $needle ) ) return $kind;
     }
     return '';
@@ -123,6 +222,7 @@ function nss_ps_kind( $id ) {
 
 function nss_ps_signs( $kind ) {
     $map = array(
+        'panel'         => array( 'The lid, bezel or palmrest is cracked or broken', 'The body splits near the hinges', 'The bottom cover is loose or its screw mounts are broken' ),
         'body'          => array( 'The lid or bezel is cracked or broken', 'The cover is loose or lifts at a corner', 'The screen no longer sits firmly in the lid' ),
         'hinge'         => array( 'The lid does not stay at an angle', 'The screen wobbles while you type', 'The hinge is loose, stiff or cracked' ),
         'speaker'       => array( 'There is no sound from the speakers', 'Sound crackles or is distorted', 'Only one side plays sound' ),
@@ -156,14 +256,15 @@ function nss_ps_render( $c ) {
     $specs = nss_ps_get( $id );
     if ( ! $specs ) return;
     $kind   = 'part' === $c['type'] ? nss_ps_kind( $id ) : '';
-    $signs  = nss_ps_signs( $kind );
+    $panel  = 0 === strpos( $specs['Part'] ?? '', 'Body panel' );
+    $signs  = nss_ps_signs( $panel ? 'panel' : $kind );
     $repair = $kind ? nss_ps_repair_id( $c['brand'], $kind ) : 0;
     $url    = $repair && 'publish' === get_post_status( $repair ) ? get_permalink( $repair ) : '';
     ?>
     <section class="nss-section nss-section--tint" id="nss-specs">
         <div class="nss-wrap<?php echo $signs ? ' nss-grid-2' : ''; ?>">
             <div>
-                <h2 class="nss-h2">Specifications</h2>
+                <h2 class="nss-h2"><?php echo esc_html( ucfirst( trim( ( function_exists( 'nss_pl_short_name' ) ? nss_pl_short_name( $id ) : '' ) . ' specifications' ) ) ); ?></h2>
                 <table class="nss-specs">
                     <tbody>
                     <?php foreach ( $specs as $k => $v ) : ?>
@@ -174,7 +275,7 @@ function nss_ps_render( $c ) {
             </div>
             <?php if ( $signs ) : ?>
             <div>
-                <h2 class="nss-h2">Signs you need a new <?php echo esc_html( 'body' === $kind ? 'back cover' : $kind ); ?></h2>
+                <h2 class="nss-h2">Signs you need a new <?php echo esc_html( $panel ? 'body panel' : ( 'body' === $kind ? 'back cover' : $kind ) ); ?></h2>
                 <ul class="nss-list nss-list--signs">
                     <?php foreach ( $signs as $s ) : ?><li><?php echo esc_html( $s ); ?></li><?php endforeach; ?>
                 </ul>
@@ -215,5 +316,7 @@ function nss_ps_heading( $title, $id = 0 ) {
     if ( ! $id || is_admin() || ! nss_is_product() || (int) $id !== (int) get_queried_object_id() ) return $title;
     if ( ! did_action( 'wp_head' ) || doing_action( 'wp_head' ) ) return $title;
     $titles = nss_pd_feed_titles();
-    return isset( $titles[ (int) $id ] ) ? esc_html( $titles[ (int) $id ] ) : $title;
+    if ( isset( $titles[ (int) $id ] ) ) return esc_html( $titles[ (int) $id ] );
+    $r = function_exists( 'nss_pl_repair' ) ? nss_pl_repair( $id, get_post_field( 'post_name', $id ) ) : null;
+    return $r ? esc_html( $r['name'] . ' Cost' ) : $title;
 }

@@ -1,6 +1,7 @@
 <?php
 /* Unit checks for inc/merchant-feed.php. Run: php tests/merchant-feed.php */
 define( 'ABSPATH', 1 );
+function home_url( $p = '' ) { return 'https://x.in' . $p; }
 function add_action() {} function add_filter() {}
 function get_woocommerce_currency() { return 'INR'; }
 function wp_attachment_stub() {}
@@ -31,10 +32,13 @@ require dirname( __DIR__ ) . '/inc/schema.php';
 require dirname( __DIR__ ) . '/inc/category-pages.php';
 function is_admin() { return false; }
 function get_queried_object_id() { return 10; }
-function nss_is_product() { return true; }
+function is_product() { return true; }
 function get_stylesheet_directory() { return sys_get_temp_dir() . '/nss-test-theme'; }
 function get_stylesheet_directory_uri() { return 'https://x.in/theme'; }
+require dirname( __DIR__ ) . '/inc/helpers.php';
+require dirname( __DIR__ ) . '/inc/listing-text.php';
 require dirname( __DIR__ ) . '/inc/product-data.php';
+require dirname( __DIR__ ) . '/inc/product-specs.php';
 require dirname( __DIR__ ) . '/inc/merchant-feed.php';
 $fail = 0;
 function t( $ok, $label ) { global $fail; echo ( $ok ? 'PASS' : 'FAIL' ) . ": $label\n"; if ( ! $ok ) $fail++; }
@@ -60,6 +64,13 @@ t( 'refurbished' === $r['g:condition'] && 'out_of_stock' === $r['g:availability'
 $xml = nss_mf_item_xml( $i );
 t( false !== strpos( $xml, '<g:additional_image_link>' ) && false !== strpos( $xml, 'Fits IdeaPad &amp; more' ), 'XML tags and escaping' );
 t( 150 >= mb_strlen( nss_mf_cut( str_repeat( 'word ', 60 ), 150 ) ), 'Title cut to 150' );
+
+$d = nss_mf_items( new WC_Product( array( 'id' => 9726 ) ) )[0];
+$dx = nss_mf_item_xml( $d );
+t( false !== strpos( $dx, '<g:product_detail><g:section_name>Specifications</g:section_name><g:attribute_name>Fits</g:attribute_name><g:attribute_value>Dell G3 3500</g:attribute_value></g:product_detail>' ) && false === strpos( $dx, 'Before you order' ), 'Checked specifications in the feed' );
+t( '328' === nss_mf_items( new WC_Product( array( 'id' => 10101 ) ) )[0]['g:google_product_category'] && '328' === nss_mf_items( new WC_Product( array( 'id' => 10147 ) ) )[0]['g:google_product_category'] && '305' === nss_mf_items( new WC_Product( array( 'id' => 9980 ) ) )[0]['g:google_product_category'] && ! isset( $d['g:google_product_category'] ), 'Google category for laptops and monitors' );
+$n = simplexml_load_string( '<rss xmlns:g="http://base.google.com/ns/1.0">' . $dx . '</rss>' );
+t( false !== $n, 'Feed item is valid XML' );
 
 /* product-data.php */
 t( nss_pd_valid_gtin( '4006381333931' ) && ! nss_pd_valid_gtin( '4006381333932' ) && ! nss_pd_valid_gtin( '8456' ) && ! nss_pd_valid_gtin( '00000000' ), 'GTIN check digit' );

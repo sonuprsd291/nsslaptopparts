@@ -21,6 +21,28 @@ Miniture child theme for https://www.nsslaptopparts.in/.
 - Homepage corrections for imported demo copy, the main H1, and invalid category card links. These apply at render time without overwriting Elementor data. Category links resolve existing terms, with product search as a fallback.
 - The existing Kitify shop/category title is promoted to an H1. Child styles load after Miniture's main stylesheet. WooCommerce controls its own script execution order.
 
+## Homepage
+
+`inc/home-page.php`, `templates/home.php` and `css/home.css` replace the Elementor homepage at render time. Products, prices, repair rates, service centres and FAQs are read live and cached for 1 hour (cleared when a product, its stock or a category changes). Title, description and schema stay in `inc/home-seo.php`. `inc/white-photos.php` makes copies of the grey-background product photos on white (`uploads/nss-white/`, needs PHP GD); the originals are not changed. Add `?nss_classic=1` to see the old layout.
+
+## Model check
+
+`inc/model-check.php`, `js/model-check.js` and `css/model-check.css` compare the laptop model a customer types with the models a product is listed for. It drives the search suggestions, the results page, "Does it fit your laptop?" on part pages, the labels on product cards and the "Your laptop" bar (kept in the customer's browser only). `/wp-json/nss/v1/parts?q=HP 15s` returns the same answers.
+
+A part is called "Listed for your model" only when its listing names that model. Near matches and parts with something to confirm say "Confirm before you order", and everything else goes to WhatsApp. Set the models in "Fits laptop models" on the product in WooCommerce; while that box is empty, the list in `nss_mc_models()` is used. Products in `nss_mf_excluded_ids()` never get a match.
+
+## Stock app
+
+`/stock/` (`inc/stock-app.php`, `templates/stock-app.php`, `js/stock-app.js`, `css/stock-app.css`) is a phone-first page where the shop manager finds a part, changes its count, stock or price, and adds new parts. It saves WooCommerce products directly, so the shop, the model check and the Google feed follow. Repair-cost listings are not shown.
+
+- The Orders tab lists website orders with parts, payment, address and phone. It is read only; an order's status is changed in WooCommerce.
+- Access: admins, shop managers and the "Stock manager" role, which the theme creates. A stock manager can use `/stock/` only, not wp-admin, and sees customers' names, phones and addresses there. Add one in Users > Add New.
+- A part without a count is only "in stock" or "out of stock". Entering a number turns on WooCommerce stock management for it, and orders then lower the count.
+- Renaming a part here switches off its title correction in `nss_pd_feed_titles()`. The IDs are in the `nss_stock_rewritten` option.
+- The last 20 changes of a part are kept in `_nss_stock_log`.
+- A part can have up to 8 photos (`NSS_STOCK_PHOTOS`). The first is the main photo, the others are the WooCommerce gallery. Removed photos stay in the media library.
+- Parts are hidden, never deleted.
+
 ## Category, repair and city pages
 
 - `inc/category-copy.php`: title, description, H1, intro, guide and FAQs for each sub-category, plus the rules that decide which refurbished laptops each brand, price, processor, RAM and SSD group lists. Values saved in WordPress (Rank Math title/description, "NSS on-page SEO" panel) win.
@@ -60,6 +82,8 @@ php tests/merchant-feed.php
 php tests/policy-pages.php
 php tests/ga4-tracking.php
 php tests/landing-pages.php
+php tests/home-page.php
+php tests/model-check.php
 ```
 
 The standalone checks exercise product callbacks before the loop, missing products, canonical/robots behavior, FAQ parity, homepage corrections, and social metadata cleanup. They do not replace live WordPress, Elementor, or checkout testing.
