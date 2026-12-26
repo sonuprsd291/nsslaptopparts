@@ -31,6 +31,8 @@
 .nss-pv .nss-buybox { margin: 12px 0 0; }
 .nss-pv .nss-proof { font-size: 14px; }
 .nss-pv .nss-actions { max-width: none; margin: 18px 0; }
+/* "View cart", which the shop adds after a tap on Add to cart: its own line under both buttons */
+.nss-pv .nss-actions__row .added_to_cart { grid-column: 1 / -1; order: 3; padding: 6px 0; color: var(--nss-green, #15803d); font-size: 15px; font-weight: 700; text-align: center; text-decoration: underline; }
 .nss-pv .nss-act--enquire { min-height: 46px; font-size: 15px !important; }
 .nss-pv-out { margin: 14px 0 0; font-weight: 600; color: var(--nss-red); }
 .nss-pv-short { margin-top: 18px; font-size: 15px; }
@@ -65,7 +67,7 @@
 @media (max-width: 767px) {
     .nss-pv .nss-crumbs { flex-wrap: nowrap; padding: 6px 0; overflow: hidden; white-space: nowrap; }
     .nss-pv .nss-crumbs a { flex: none; }
-    .nss-pv .nss-crumbs [aria-current] { min-width: 0; }
+    .nss-pv .nss-crumbs [aria-current], .nss-pv .nss-crumbs a:last-of-type + span { display: none; } /* the name is right below as the title */
     .nss-pv-top { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-bottom: 32px; }
     .nss-pv-gallery { position: static; }
     .nss-pv-slide img { aspect-ratio: 4 / 3; }
