@@ -80,3 +80,8 @@
     .nss-pv .nss-proof span:last-child { flex-basis: 100%; }
     .nss-pv .nss-actions { margin: 12px 0 16px; }
 }
+
+/* Messages from the shop, for example after adding to the cart */
+.nss-pv .woocommerce-message, .nss-pv .woocommerce-info, .nss-pv .woocommerce-error { margin: 0 0 16px; padding: 12px 16px; border: 1px solid #bfe6cc; border-radius: 10px; background: #ecfdf3; color: var(--nss-ink); font-size: 15px; list-style: none; }
+.nss-pv .woocommerce-error { border-color: #f3c4c5; background: #fdecec; }
+.nss-pv .woocommerce-message a, .nss-pv .woocommerce-info a { margin-right: 10px; padding: 0; background: none; color: var(--nss-red); font-size: 15px; font-weight: 700; text-decoration: underline; }
