@@ -18,8 +18,8 @@
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 /* Raise with a release that changes product pages: refreshes caches once. */
-define( 'NSS_PL_BUILD', '3.25.0' );
-define( 'NSS_PL_UPDATED', '2026-12-25T00:00:00+05:30' );
+define( 'NSS_PL_BUILD', '3.27.0' );
+define( 'NSS_PL_UPDATED', '2026-12-28T00:00:00+05:30' );
 
 /* =====================================================
    1. REPAIR LISTING NAMES
@@ -70,6 +70,10 @@ function nss_pl_model_repairs() {
         11892 => array( 'HP Pavilion 14-dh1178TU Touchscreen Replacement', 'hp', 'screen' ),
         12171 => array( 'MSI Claw A1M Motherboard & Charging Repair', 'msi', 'motherboard' ),
         12303 => array( 'HP Laptop Power IC Repair', 'hp', 'power-button-jack-ic' ),
+        12373 => array( 'Lenovo IdeaPad Hinge Repair', 'lenovo', 'hinge' ),
+        12377 => array( 'Lenovo IdeaPad Flex 5 Hinge Repair', 'lenovo', 'hinge' ),
+        12389 => array( 'ASUS TUF F15 Power Button Repair', 'asus', 'power-button-jack-ic' ),
+        12403 => array( 'ASUS Laptop Hinge Mount Repair', 'asus', 'hinge' ),
         11894 => array( 'HP Envy x360 13-ay1059AU Touchscreen Replacement', 'hp', 'screen' ),
     );
 }
@@ -83,7 +87,7 @@ function nss_pl_repair( $id, $slug ) {
     $models = nss_pl_model_repairs();
     if ( isset( $models[ (int) $id ] ) ) {
         $m = $models[ (int) $id ];
-        return array( 'name' => $m[0], 'phrase' => preg_replace_callback( '/\b(Fan|Motherboard|Touchscreen|Screen|Battery) Replacement$/', function ( $x ) { return strtolower( $x[0] ); }, $m[0] ), 'brand' => $m[1], 'kind' => $m[2], 'model' => true );
+        return array( 'name' => $m[0], 'phrase' => preg_replace_callback( '/\b(?:(?:Fan|Motherboard|Touchscreen|Screen|Battery) Replacement|(?:Hinge|Hinge Mount|Power Button) Repair)$/', function ( $x ) { return strtolower( $x[0] ); }, $m[0] ), 'brand' => $m[1], 'kind' => $m[2], 'model' => true );
     }
     if ( ! preg_match( '/^([a-z]+)-laptop-([a-z-]+)-cost$/', (string) $slug, $m ) ) return null;
     $brands = nss_pl_repair_brands();
@@ -340,12 +344,39 @@ function nss_pl_short_names() {
         12367 => 'ASUS VivoBook Laptop Trackpad',
         12369 => 'ASUS TUF F17 Top Panel',
         12371 => 'ASUS TUF F17 Body Cover Set',
+        12375 => 'Lenovo Legion Laptop Screen',
+        12379 => 'Lenovo IdeaPad 3 Screen',
+        12381 => 'Lenovo Yoga Slim 7 Keyboard',
+        12383 => 'Lenovo Gaming Laptop Motherboard',
+        12385 => 'ASUS TUF A15 Laptop Screen',
+        12387 => 'ASUS Laptop Display',
+        12391 => '512GB SATA SSD for ASUS Laptop',
+        12393 => 'ASUS TUF A14 Laptop Keyboard',
+        12395 => 'ASUS Laptop Speaker Set',
+        12397 => 'ASUS VivoBook 15 Pro Motherboard',
+        12399 => 'ASUS Laptop Internal Fan',
+        12401 => 'ASUS TUF F15 Laptop Fan',
     );
 }
 
 function nss_pl_short_name( $id ) {
     if ( function_exists( 'nss_stock_rewritten' ) && isset( nss_stock_rewritten( 'name' )[ (int) $id ] ) ) return '';
-    return nss_pl_short_names()[ (int) $id ] ?? '';
+    $names = nss_pl_short_names();
+    if ( isset( $names[ (int) $id ] ) ) return $names[ (int) $id ];
+    return (int) $id > 12403 && function_exists( 'get_post_field' ) ? nss_pl_auto_name( (string) get_post_field( 'post_title', $id ) ) : '';
+}
+
+/* A part added from the stock app that has no name above yet:
+ * "ASUS TUF A15 Display Price in India | Screen Replacement Cost" -> "ASUS TUF A15 Display".
+ * Empty when it is a repair, too long, or already the name of another part. */
+function nss_pl_auto_name( $title ) {
+    $t = nss_lt_name( html_entity_decode( $title, ENT_QUOTES, 'UTF-8' ) );
+    if ( preg_match( '/\brepair\b|refurbished|renewed/i', $t ) ) return '';
+    $t = (string) preg_split( '/\s+[\x{2013}\x{2014}|-]\s+/u', $t )[0];
+    $t = preg_replace( array( '/\s+in india\b.*$/i', '/\s+(?:price|cost)\b/i', '/\s+replacement$/i' ), '', $t );
+    $t = trim( preg_replace( '/\s{2,}/', ' ', $t ), " \t:,|-" );
+    if ( nss_pl_len( $t ) < 12 || nss_pl_len( $t ) > 42 || in_array( strtolower( $t ), array_map( 'strtolower', nss_pl_short_names() ), true ) ) return '';
+    return preg_replace_callback( '/\b(laptop|motherboard|screen|display|battery|keyboard|touchpad|speaker|hinge|fan)(s?)\b/', function ( $m ) { return ucfirst( $m[0] ); }, $t );
 }
 
 function nss_pl_part_title( $name ) {

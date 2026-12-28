@@ -44,6 +44,13 @@ $in = array(); $self = 0; $sizes = array();
 foreach ( $rows as $id => $me ) { $s = nss_pl_similar( $rows, $me, 'part' ); $sizes[ count( $s ) ] = 1; foreach ( $s as $x ) { $in[ $x['id'] ] = ( $in[ $x['id'] ] ?? 0 ) + 1; if ( $x['id'] === $id ) $self++; } if ( count( $s ) !== count( array_unique( array_column( $s, 'id' ) ) ) ) $self++; }
 t( ! $self && array( 6 => 1 ) === $sizes && ! isset( $in[8468] ) && min( $in ) >= 2 && count( $in ) === count( $rows ) - 1, 'Links spread: least ' . min( $in ) . ', most ' . max( $in ) );
 t( array() === nss_pl_similar( array(), $me, 'part' ), 'Empty catalogue' );
+foreach ( array(
+    'ASUS TUF A16 Display Price in India | Screen Replacement Cost' => 'ASUS TUF A16 Display',
+    'Dell G15 laptop fan replacement cost'                          => 'Dell G15 Laptop Fan',
+    'ASUS TUF A15 Laptop Screen Price'                              => '',
+    'Dell Laptop Hinge Repair Cost'                                 => '',
+    'HP Pen'                                                        => '',
+) as $a => $b ) t( $b === nss_pl_auto_name( $a ), "New part name: $a -> " . nss_pl_auto_name( $a ) );
 $e = nss_pl_sitemap_entry( array( 'loc' => 'https://x.in/product/a/', 'mod' => '2025-01-01T00:00:00+00:00' ), 'post', null );
 t( NSS_PL_UPDATED === $e['mod'] && '2027-01-01' === nss_pl_sitemap_entry( array( 'loc' => 'https://x.in/product/a/', 'mod' => '2027-01-01' ) )['mod'] && '2025' === nss_pl_sitemap_entry( array( 'loc' => 'https://x.in/about/', 'mod' => '2025' ) )['mod'], 'Sitemap dates' );
 exit( $fail ? 1 : 0 );

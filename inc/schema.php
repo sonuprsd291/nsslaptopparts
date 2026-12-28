@@ -275,7 +275,7 @@ function nss_schema_repair_brand( $product ) {
  */
 function nss_is_cost_page( $product ) {
     if ( ! $product instanceof WC_Product ) return false;
-    if ( in_array( (int) $product->get_id(), array( 12171, 12303 ), true ) ) return true; /* repairs with no "cost" in their address */
+    if ( in_array( (int) $product->get_id(), array( 12171, 12303, 12373, 12377, 12389, 12403 ), true ) ) return true; /* repairs with no "cost" in their address */
     $slug = $product->get_slug();
     return (
         strpos( $slug, '-cost' )             !== false ||

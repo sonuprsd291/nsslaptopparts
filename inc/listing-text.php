@@ -68,6 +68,8 @@ function nss_lt_clean( $html ) {
         if ( preg_match( '/not (?:confirmed )?NSS selling|price checker|parts lookup tool|indicative|^(?:important: |product authenticity: )?use the term\b|\bon your product page\b/i', $plain ) ) continue;
         if ( preg_match( '/^(?:call|whats ?app|call \/ whatsapp|contact NSS)\b/i', $plain ) || false !== stripos( $plain, 'Review. Upgrade. Dominate' ) || preg_match( '/^Available at NSS/i', $plain ) ) continue;
         if ( preg_match( '/^For .*\bcontact NSS\b/i', $plain ) ) continue;
+        /* The service centre's own website, and its price lists. */
+        if ( preg_match( '/nsslaptopservice|^\W*(?:call or whats ?app|book your repair|share your complete)\b|\x{20B9}\s?\d|^(?:repair type|estimated .*\bcosts?)\b/iu', $plain ) ) continue;
         if ( ! $blocks && preg_match( '/^(?:Buy .* at NSS Laptop Parts|.* Replacement\b.*[^.?!])$/i', $plain ) && strlen( $plain ) < 110 ) continue; /* repeats the page heading */
 
         /* "Why buy from NSS": the page has its own, checked version. */

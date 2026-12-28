@@ -194,6 +194,18 @@ function nss_ps_data() {
         12367 => 'Part: Touchpad (trackpad) | Fits: ASUS VivoBook, model specific, send your laptop model number',
         12369 => 'Part: Body panel | Fits: ASUS TUF Gaming F17, model specific, send your laptop model number | Before you order: Tell us if you need the lid or the palmrest',
         12371 => 'Part: Body covers | Fits: ASUS TUF Gaming F17 FX706 and FX707 series, confirm your model | Before you order: Tell us which panels you need',
+        12375 => 'Part: LCD screen | Fits: Lenovo Legion, model specific, send your laptop model number | Before you order: Tell us the screen size, resolution and refresh rate',
+        12379 => 'Part: LCD screen | Fits: Lenovo IdeaPad 3, model specific, send your laptop model number | Resolution: HD or Full HD, by model',
+        12381 => 'Part: Keyboard | Fits: Lenovo Yoga Slim 7, model specific, send your laptop model number | Backlight: By model',
+        12383 => 'Part: Motherboard | Fits: Lenovo Legion, LOQ and IdeaPad Gaming, model specific, send your laptop model number | Before you order: Tell us your processor and graphics card',
+        12385 => 'Part: LCD screen | Fits: ASUS TUF Gaming A15, model specific, send your laptop model number | Size: 15.6 inch',
+        12387 => 'Part: LCD screen | Fits: ASUS laptops, model specific, send your laptop model number',
+        12391 => 'Part: Internal SSD | Works with: laptops with a 2.5 inch SATA drive bay, confirm your model | Storage: 512GB | Interface: SATA | Form factor: 2.5 inch',
+        12393 => 'Part: Keyboard | Fits: ASUS TUF Gaming A14, model specific, send your laptop model number | Backlight: By model',
+        12395 => 'Part: Speaker set, left and right | Fits: ASUS VivoBook, ZenBook, TUF Gaming, ROG and ExpertBook, model specific, send your laptop model number',
+        12397 => 'Part: Motherboard | Fits: ASUS VivoBook Pro 15, model specific, send your laptop model number | Before you order: Tell us your processor and graphics card',
+        12399 => 'Part: Cooling fan | Fits: ASUS VivoBook, ZenBook, TUF Gaming, ROG and ExpertBook, model specific, send your laptop model number',
+        12401 => 'Part: Cooling fan | Fits: ASUS TUF Gaming F15 FX506 and FX507 series, confirm your model | Before you order: Tell us if you need the CPU fan, the GPU fan or both',
         9960  => 'Part: Bottom base cover | Fits: HP laptops, model specific, send your laptop model number',
     );
 }

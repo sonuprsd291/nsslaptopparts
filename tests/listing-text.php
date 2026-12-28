@@ -15,6 +15,8 @@ t( '' === nss_lt_clean( '' ), 'Empty text' );
 t( false === strpos( nss_lt_clean( '<p>Fits <script>alert(1)</script>&lt;b&gt;all&lt;/b&gt; laptops we list here.</p>' ), '<b>' ), 'No markup gets through' );
 $notes = '<p>Looking for the LOQ original battery price? We help you match it.</p><p>Product authenticity: Use the term &quot;Original Lenovo Battery&quot; on your product page only if verified.<br />Important: Use the term &quot;Original Lenovo Display&quot; only when verified.<br />Lenovo PSREF+1</p>';
 t( '<p>Looking for the LOQ battery price? We help you match it.</p>' === nss_lt_clean( $notes ), 'Editor advice is left out: ' . nss_lt_clean( $notes ) );
+$site = '<p>We fit fans for ASUS laptops of every kind.</p><p>Estimated Fan Replacement Cost</p><p>&#8211; Fan: ₹800&#8211;₹1,800</p><p>Website: www.nsslaptopservicecenter.com</p><p>Call or WhatsApp: +91 97113 08884</p>';
+t( '<p>We fit fans for ASUS laptops of every kind.</p>' === nss_lt_clean( $site ), 'Other site and price lists are left out: ' . nss_lt_clean( $site ) );
 foreach ( array(
     ': Lenovo IdeaPad Slim 3 Hinge'                         => 'Lenovo IdeaPad Slim 3 Hinge',
     'HP Victus OG Battery Replacement'                      => 'HP Victus Battery Replacement',

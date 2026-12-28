@@ -147,6 +147,11 @@ function nss_mc_models() {
         12363 => 'Asus TUF Gaming F15 FX506LH* ?, Asus TUF Gaming F15 FX506LU* ?, Asus TUF Gaming F15 FX506HC* ?, Asus TUF Gaming F15 FX506HE* ?, Asus TUF Gaming F15 FX506HM* ?, Asus TUF Gaming F15 FX507* ?',
         12369 => 'Asus TUF Gaming F17 ?',
         12371 => 'Asus TUF Gaming F17 FX706* ?, Asus TUF Gaming F17 FX707* ?',
+        12381 => 'Lenovo Yoga Slim 7 ?',
+        12385 => 'Asus TUF Gaming A15 ?',
+        12393 => 'Asus TUF Gaming A14 ?',
+        12397 => 'Asus Vivobook Pro 15 ?',
+        12401 => 'Asus TUF Gaming F15 FX506* ?, Asus TUF Gaming F15 FX507* ?',
     );
 }
 
