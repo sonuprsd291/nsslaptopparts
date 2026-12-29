@@ -4,7 +4,7 @@
     var cfg = window.nssStock;
     var $ = function (id) { return document.getElementById(id); };
     var LOW = 2;
-    var state = { parts: [], cats: [], show: 'all', open: null, photos: [], key: '', was: null, dirty: false };
+    var state = { parts: [], removed: [], cats: [], show: 'all', open: null, photos: [], key: '', was: null, dirty: false };
 
     function el(tag, cls, text) {
         var n = document.createElement(tag);
@@ -68,12 +68,14 @@
         ['low', 'Running low', function (p) { return p.counted && p.qty > 0 && p.qty <= LOW; }],
         ['out', 'Out of stock', function (p) { return !p.inStock; }],
         ['uncounted', 'Not counted', function (p) { return !p.counted; }],
-        ['hidden', 'Hidden', function (p) { return !p.live; }]
+        ['hidden', 'Hidden', function (p) { return !p.live; }],
+        ['removed', 'Removed', function () { return true; }]
     ];
+    function source(key) { return key === 'removed' ? state.removed : state.parts; }
     function squash(s) { return s.toLowerCase().replace(/[-\s]+/g, ''); }
     function matches(p, words) {
         var cat = state.cats.filter(function (c) { return c.slug === p.category; })[0];
-        var hay = squash([p.name, p.sku, p.fits, cat ? cat.name : ''].join(' '));
+        var hay = squash([p.name, p.sku, p.fits || '', cat ? cat.name : ''].join(' '));
         return words.every(function (w) { return hay.indexOf(squash(w)) > -1; });
     }
 
@@ -82,7 +84,7 @@
         var chips = $('chips');
         chips.textContent = '';
         filters.forEach(function (f) {
-            var n = state.parts.filter(f[2]).length;
+            var n = source(f[0]).filter(f[2]).length;
             if (!n && f[0] !== 'all' && f[0] !== state.show) return;
             var b = el('button', 'chip', f[1] + ' ');
             b.type = 'button';
@@ -95,11 +97,12 @@
         var typed = $('q').value.trim();
         var words = typed.split(/\s+/).filter(Boolean);
         var test = filters.filter(function (f) { return f[0] === state.show; })[0][2];
-        var rows = state.parts.filter(function (p) { return test(p) && matches(p, words); });
+        var gone = state.show === 'removed';
+        var rows = source(state.show).filter(function (p) { return test(p) && matches(p, words); });
         var list = $('list');
         list.textContent = '';
         list.removeAttribute('aria-busy');
-        rows.forEach(function (p) { list.appendChild(row(p)); });
+        rows.forEach(function (p) { list.appendChild(gone ? goneRow(p) : row(p)); });
         $('count').textContent = typed && rows.length ? rows.length + (rows.length === 1 ? ' part' : ' parts') + ' found' : '';
 
         var empty = $('empty');
@@ -107,7 +110,7 @@
         empty.textContent = '';
         if (!rows.length) {
             empty.appendChild(el('p', '', typed ? 'No part matches "' + typed + '".' : 'Nothing here.'));
-            if (typed) {
+            if (typed && !gone) {
                 var b = el('button', 'btn', 'Add it as a new part');
                 b.type = 'button';
                 b.addEventListener('click', function () { openNew(typed); });
@@ -173,6 +176,33 @@
         return li;
     }
 
+    /* A removed part: what it was, who removed it, and a way back. */
+    function goneRow(p) {
+        var li = el('li', 'row');
+        var box = el('div', 'row-gone');
+        box.appendChild(thumb(p));
+        var text = el('span', 'row-text');
+        text.appendChild(el('span', 'row-name', p.name));
+        text.appendChild(el('small', '', 'Removed by ' + p.who + ', ' + p.when + '. Deleted for good on ' + p.until + '.'));
+        box.appendChild(text);
+        li.appendChild(box);
+        var b = el('button', 'btn row-back', 'Bring back');
+        b.type = 'button';
+        b.setAttribute('aria-label', 'Bring back: ' + p.name);
+        b.addEventListener('click', function () { b.disabled = true; bringBack(p).catch(function () { b.disabled = false; }); });
+        li.appendChild(b);
+        return li;
+    }
+    function bringBack(p) {
+        return call('/' + p.id + '/restore', new FormData()).then(function (saved) {
+            state.removed = state.removed.filter(function (x) { return x.id !== p.id; });
+            state.parts = [saved].concat(state.parts.filter(function (x) { return x.id !== p.id; }));
+            if (!state.removed.length && state.show === 'removed') state.show = 'all';
+            draw();
+            toast(saved.live ? 'Brought back. It is on the website again.' : 'Brought back. It is hidden from the website.');
+        }).catch(function (e) { failed(e); throw e; });
+    }
+
     /* Redraw one line in place, so the list does not jump under the thumb. */
     function replace(p, focus) {
         state.parts = state.parts.map(function (x) { return x.id === p.id ? p : x; });
@@ -229,6 +259,8 @@
         return call('').then(function (data) {
             state.parts = data.parts;
             state.cats = data.categories;
+            state.removed = data.removed || [];
+            if (state.show === 'removed' && !state.removed.length) state.show = 'all';
             var sel = $('category');
             sel.textContent = '';
             sel.appendChild(new Option('Choose', ''));
@@ -446,6 +478,7 @@
         $('description').hidden = locked;
         $('description-note').hidden = !locked;
         $('sku-note').hidden = !!p.id;
+        $('remove').hidden = !p.id;
         $('more').open = false;
         clearErrors();
         counted();
@@ -680,6 +713,37 @@
             $('save').disabled = false;
             $('save').textContent = label;
         });
+    });
+
+    /* ---------- removing a part ---------- */
+    $('remove').addEventListener('click', function () {
+        $('ask-name').textContent = state.open.name;
+        $('ask-error').hidden = true;
+        $('ask').showModal();
+        $('ask-no').focus();
+    });
+    $('ask-no').addEventListener('click', function () { $('ask').close(); });
+    $('ask').addEventListener('cancel', function (e) { if ($('ask-yes').disabled) e.preventDefault(); });
+    $('ask-yes').addEventListener('click', function () {
+        var p = state.open;
+        var wait = function (on) {
+            $('ask-yes').disabled = $('ask-no').disabled = on;
+            $('ask-yes').textContent = on ? 'Removing' : 'Remove';
+        };
+        wait(true);
+        $('ask-error').hidden = true;
+        call('/' + p.id + '/remove', new FormData()).then(function (gone) {
+            $('ask').close();
+            state.dirty = false;
+            closeSheet();
+            state.parts = state.parts.filter(function (x) { return x.id !== p.id; });
+            state.removed = [gone].concat(state.removed.filter(function (x) { return x.id !== p.id; }));
+            draw();
+            toast('Removed.', 'Undo', function () { bringBack(gone).catch(function () {}); });
+        }).catch(function (e) {
+            $('ask-error').textContent = e.login ? 'You are signed out. Close the app, sign in and try again.' : e.message;
+            $('ask-error').hidden = false;
+        }).finally(function () { wait(false); });
     });
 
     $('close').addEventListener('click', closeSheet);

@@ -41,7 +41,7 @@ A part is called "Listed for your model" only when its listing names that model.
 - Renaming a part here switches off its title correction in `nss_pd_feed_titles()`. The IDs are in the `nss_stock_rewritten` option.
 - The last 20 changes of a part are kept in `_nss_stock_log`.
 - A part can have up to 8 photos (`NSS_STOCK_PHOTOS`). The first is the main photo, the others are the WooCommerce gallery. Removed photos stay in the media library.
-- Parts are hidden, never deleted.
+- "Remove this part" moves the product to the WordPress Trash (`_nss_stock_removed` keeps who, when and the old status). The "Removed" filter brings it back as it was. WordPress deletes it for good after `EMPTY_TRASH_DAYS` (30). The app never deletes anything itself.
 
 ## Category, repair and city pages
 
