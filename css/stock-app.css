@@ -162,6 +162,16 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .log li { padding: 10px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .log small { display: block; color: var(--muted); font-size: 14px; }
 
+.remove { display: block; width: 100%; min-height: 60px; padding: 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--red-dark); font-weight: 600; text-align: left; }
+.ask { width: min(400px, calc(100vw - 32px)); padding: 22px 20px 20px; border: 0; border-radius: 16px; background: #fff; color: var(--text); }
+.ask::backdrop { background: rgba(20, 20, 20, .5); }
+.ask h2 { color: var(--ink); font-size: 20px; }
+.ask-name { margin: 8px 0; color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+.ask .pair { margin-top: 20px; }
+.row-back { flex: none; min-height: 44px; padding: 0 14px; }
+.row-gone { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; min-height: 86px; padding: 12px 0; }
+.row-gone small { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; }
+
 .toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 20; display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 12px; background: #222; color: #fff; transform: translateX(-50%); }
 .toast button { min-height: 32px; padding: 0 4px; border: 0; background: none; color: #ffb9b6; font-weight: 700; }
 

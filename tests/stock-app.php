@@ -22,7 +22,7 @@ function t( $ok, $label ) { global $fail; if ( ! $ok ) $fail++; echo ( $ok ? 'PA
 
 nss_stock_rest();
 nss_stock_orders_rest();
-t( 7 === count( $routes ) && array( 'nss_stock_can' ) === array_values( array_unique( array_column( $routes, 'permission_callback' ) ) ), 'Every endpoint checks access' );
+t( 9 === count( $routes ) && array( 'nss_stock_can' ) === array_values( array_unique( array_column( $routes, 'permission_callback' ) ) ), 'Every endpoint checks access' );
 t( ! nss_stock_can(), 'Visitors have no access' );
 $caps = array( 'read', 'edit_posts' );
 t( ! nss_stock_can(), 'Other accounts have no access' );

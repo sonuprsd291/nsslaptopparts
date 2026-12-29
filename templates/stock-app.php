@@ -171,6 +171,8 @@ $can  = nss_stock_can();
                 </div>
             </details>
 
+            <button type="button" class="remove" id="remove" hidden>Remove this part</button>
+
             <section class="log" id="log" hidden>
                 <h3>Changes</h3>
                 <ul></ul>
@@ -178,6 +180,17 @@ $can  = nss_stock_can();
         </div>
         <footer class="sheet-foot"><button type="submit" class="btn btn-main" id="save">Save</button></footer>
     </form>
+</dialog>
+
+<dialog class="ask" id="ask" aria-labelledby="ask-title" aria-describedby="ask-text">
+    <h2 id="ask-title">Remove this part?</h2>
+    <p class="ask-name" id="ask-name"></p>
+    <p id="ask-text">It leaves the website and the Google feed. You can bring it back for <?php echo (int) EMPTY_TRASH_DAYS; ?> days, then it is deleted for good. If it is only out of stock, keep it and set the count to 0.</p>
+    <p class="error" id="ask-error" role="alert" hidden></p>
+    <div class="pair">
+        <button type="button" class="btn" id="ask-no">Keep it</button>
+        <button type="button" class="btn btn-main" id="ask-yes">Remove</button>
+    </div>
 </dialog>
 
 <dialog class="sheet" id="order" aria-labelledby="order-title">

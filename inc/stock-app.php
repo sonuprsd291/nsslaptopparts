@@ -11,6 +11,7 @@
  *  - Who can use it: shop managers, admins, and the "Stock manager" role made
  *    here. A stock manager can use this page and nothing else in WordPress.
  *  - Repair-cost listings are not stock, so they are not shown.
+ *  - A removed part goes to the WordPress Trash and can be brought back from here.
  *
  * PHP 7.4 compatible.
  *
@@ -257,6 +258,8 @@ function nss_stock_rest() {
         array( 'methods' => 'GET', 'callback' => 'nss_stock_rest_get', 'permission_callback' => 'nss_stock_can', 'args' => $id ),
         array( 'methods' => 'POST', 'callback' => 'nss_stock_rest_update', 'permission_callback' => 'nss_stock_can', 'args' => $id ),
     ) );
+    register_rest_route( 'nss/v1', '/stock/(?P<id>\d+)/remove', array( 'methods' => 'POST', 'callback' => 'nss_stock_rest_remove', 'permission_callback' => 'nss_stock_can', 'args' => $id ) );
+    register_rest_route( 'nss/v1', '/stock/(?P<id>\d+)/restore', array( 'methods' => 'POST', 'callback' => 'nss_stock_rest_restore', 'permission_callback' => 'nss_stock_can', 'args' => $id ) );
     register_rest_route( 'nss/v1', '/stock/(?P<id>\d+)/step', array(
         'methods'             => 'POST',
         'callback'            => 'nss_stock_rest_step',
@@ -281,7 +284,7 @@ function nss_stock_rest_list() {
     }
     $cats = array();
     foreach ( nss_stock_categories() as $slug => $c ) $cats[] = array( 'slug' => $slug, 'name' => $c['name'], 'group' => $c['group'] );
-    return rest_ensure_response( array( 'parts' => $rows, 'categories' => $cats ) );
+    return rest_ensure_response( array( 'parts' => $rows, 'categories' => $cats, 'removed' => nss_stock_removed_rows() ) );
 }
 
 function nss_stock_rest_get( $request ) {
@@ -324,6 +327,85 @@ function nss_stock_rest_create( $request ) {
 function nss_stock_rest_update( $request ) {
     $p = nss_stock_find( $request );
     return is_wp_error( $p ) ? $p : nss_stock_apply( $p, $request, false );
+}
+
+/* =====================================================
+   REMOVING A PART
+   It goes to the WordPress Trash, which WordPress empties by itself after
+   EMPTY_TRASH_DAYS. Until then it can be brought back as it was. Only parts
+   removed here are listed, not what an admin put in the Trash.
+   ===================================================== */
+function nss_stock_is_removed( $id ) {
+    return 'product' === get_post_type( $id ) && 'trash' === get_post_status( $id ) && is_array( get_post_meta( $id, '_nss_stock_removed', true ) );
+}
+
+function nss_stock_removed_row( $id ) {
+    $p    = wc_get_product( $id );
+    $x    = get_post_meta( $id, '_nss_stock_removed', true );
+    $made = (int) get_post_meta( $id, '_wp_trash_meta_time', true ) ?: (int) $x['at'];
+    return array(
+        'id'    => $id,
+        'name'  => html_entity_decode( $p->get_name( 'edit' ), ENT_QUOTES, 'UTF-8' ),
+        'sku'   => (string) $p->get_sku( 'edit' ),
+        'photo' => $p->get_image_id() ? (string) wp_get_attachment_image_url( $p->get_image_id(), 'woocommerce_thumbnail' ) : '',
+        'who'   => (string) $x['who'],
+        'when'  => wp_date( 'j M', $made ),
+        'until' => wp_date( 'j M', $made + EMPTY_TRASH_DAYS * DAY_IN_SECONDS ),
+        'at'    => $made,
+    );
+}
+
+function nss_stock_removed_rows() {
+    $rows = array();
+    foreach ( get_posts( array( 'post_type' => 'product', 'post_status' => 'trash', 'meta_key' => '_nss_stock_removed', 'numberposts' => 200, 'fields' => 'ids' ) ) as $id ) {
+        if ( nss_stock_is_removed( $id ) && wc_get_product( $id ) ) $rows[] = nss_stock_removed_row( $id );
+    }
+    usort( $rows, function ( $a, $b ) { return $b['at'] - $a['at']; } );
+    return $rows;
+}
+
+function nss_stock_rest_remove( $request ) {
+    $id = (int) $request['id'];
+    /* A second try after a lost connection. */
+    if ( nss_stock_is_removed( $id ) ) return rest_ensure_response( nss_stock_removed_row( $id ) );
+    $p = nss_stock_find( $request );
+    if ( is_wp_error( $p ) ) return $p;
+    /* With the Trash switched off, WordPress would delete the part for good. */
+    if ( ! EMPTY_TRASH_DAYS ) return nss_stock_error( 'Parts can\'t be removed here, because the Trash is switched off in WordPress. Hide the part instead.' );
+    nss_stock_log( $p, 'Removed' );
+    $p->update_meta_data( '_nss_stock_removed', array( 'at' => time(), 'who' => wp_get_current_user()->display_name, 'status' => $p->get_status( 'edit' ) ) );
+    $p->save();
+    $p->delete( false );
+    if ( ! nss_stock_is_removed( $id ) ) {
+        delete_post_meta( $id, '_nss_stock_removed' );
+        return nss_stock_error( 'The part could not be removed. Try again.', '', 500 );
+    }
+    nss_mc_flush();
+    nss_mf_flush();
+    return rest_ensure_response( nss_stock_removed_row( $id ) );
+}
+
+function nss_stock_rest_restore( $request ) {
+    $id = (int) $request['id'];
+    if ( ! nss_stock_is_removed( $id ) ) {
+        $p = nss_stock_find( $request );
+        return is_wp_error( $p ) ? nss_stock_error( 'This part was deleted for good and can\'t be brought back.', '', 404 ) : rest_ensure_response( nss_stock_row( $p ) );
+    }
+    $was    = get_post_meta( $id, '_nss_stock_removed', true );
+    $status = in_array( $was['status'], array( 'publish', 'draft', 'private', 'pending' ), true ) ? $was['status'] : 'draft';
+    /* WordPress brings everything back as a draft unless told otherwise. */
+    $same = function ( $new, $post_id ) use ( $id, $status ) { return (int) $post_id === $id ? $status : $new; };
+    add_filter( 'wp_untrash_post_status', $same, 99, 2 );
+    $ok = wp_untrash_post( $id );
+    remove_filter( 'wp_untrash_post_status', $same, 99 );
+    if ( ! $ok ) return nss_stock_error( 'The part could not be brought back. Try again.', '', 500 );
+    delete_post_meta( $id, '_nss_stock_removed' );
+    $p = wc_get_product( $id );
+    nss_stock_log( $p, 'Brought back' );
+    $p->save();
+    nss_mc_flush();
+    nss_mf_flush();
+    return rest_ensure_response( nss_stock_row( wc_get_product( $id ) ) );
 }
 
 /* =====================================================
