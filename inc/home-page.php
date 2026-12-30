@@ -221,11 +221,7 @@ function nss_home_photo( $image, $attr ) {
         $spent += microtime( true ) - $start;
     }
     if ( ! $white ) return (string) wp_get_attachment_image( $image, 'woocommerce_thumbnail', false, $attr );
-    list( $url, $side ) = $white;
-    unset( $attr['sizes'] );
-    $html = '<img src="' . esc_url( $url ) . '" width="' . (int) $side . '" height="' . (int) $side . '"';
-    foreach ( $attr as $k => $v ) $html .= ' ' . $k . '="' . esc_attr( $v ) . '"';
-    return $html . '>';
+    return nss_white_img( $white, $attr );
 }
 
 function nss_home_card( $p, $base_url, $note = '' ) {

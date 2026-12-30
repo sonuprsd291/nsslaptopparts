@@ -40,7 +40,8 @@ A part is called "Listed for your model" only when its listing names that model.
 - A part without a count is only "in stock" or "out of stock". Entering a number turns on WooCommerce stock management for it, and orders then lower the count.
 - Renaming a part here switches off its title correction in `nss_pd_feed_titles()`. The IDs are in the `nss_stock_rewritten` option.
 - The last 20 changes of a part are kept in `_nss_stock_log`.
-- Parts are hidden, never deleted.
+- A part can have up to 8 photos (`NSS_STOCK_PHOTOS`). The first is the main photo, the others are the WooCommerce gallery. Removed photos stay in the media library.
+- "Remove this part" moves the product to the WordPress Trash (`_nss_stock_removed` keeps who, when and the old status). The "Removed" filter brings it back as it was. WordPress deletes it for good after `EMPTY_TRASH_DAYS` (30). The app never deletes anything itself.
 
 ## Category, repair and city pages
 
@@ -68,6 +69,17 @@ The active live child theme directory verified on 6 November 2026 is:
 
 `public_html/wp-content/themes/miniture-child`
 
+
+## Product page
+
+`inc/product-view.php`, `templates/product.php` and `css/product.css` print the whole page of a simple product: photos, name, price, buttons, facts, fit check, description, then the blocks from `inc/product-page.php`. Other product types and `?nss_classic=1` use the parent theme's Elementor template.
+
+## Page weight
+
+`inc/speed.php` gives the theme's own templates a plain page frame and `css/base.css` (13 KB) in place of the parent stylesheet (970 KB), and removes styles and scripts the finished page does not use. Form files stay where a form is on the page, and a script stays when another one needs it. Cart, checkout, account and text pages keep every file but show before the full stylesheet arrives. `?nss_full=1` switches this off for one view. With `NSS_SPEED_LIVE` set to false only pages opened with `?nss_new=1` use it. The Outfit font (OFL) is served from `assets/fonts/`.
+
+White copies of product photos, with a 400 pixel WebP for phones, are made in the background by the `nss_white_run` event in `inc/white-photos.php`.
+
 Keep the parent Miniture theme installed. The repository contains only the child theme.
 After deployment, clear Hostinger / WordPress caches if the old version persists.
 
@@ -83,6 +95,7 @@ php tests/ga4-tracking.php
 php tests/landing-pages.php
 php tests/home-page.php
 php tests/model-check.php
+php tests/speed.php
 ```
 
 The standalone checks exercise product callbacks before the loop, missing products, canonical/robots behavior, FAQ parity, homepage corrections, and social metadata cleanup. They do not replace live WordPress, Elementor, or checkout testing.

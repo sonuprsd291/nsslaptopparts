@@ -9,6 +9,7 @@ function esc_html( $s ) { return htmlspecialchars( $s ); } function esc_url( $s 
 function get_post_status() { return 'publish'; } function get_permalink( $id ) { return "https://x.in/$id/"; }
 function get_stylesheet_directory() { return dirname( __DIR__ ); } function get_stylesheet_directory_uri() { return 'https://x.in/t'; }
 function get_post_meta( $id ) { return 5 === $id ? '2025/10/Acer-Laptop-Screen-Cost-Ad.webp' : '2025/10/Other.webp'; }
+require dirname( __DIR__ ) . '/inc/listing-text.php';
 require dirname( __DIR__ ) . '/inc/product-data.php';
 require dirname( __DIR__ ) . '/inc/product-specs.php';
 $fail = 0;
@@ -31,7 +32,7 @@ $e = nss_ps_schema( array(), 10101 ); t( 'Model' === $e['additionalProperty'][0]
 $GLOBALS['qid'] = 10185; t( 'LA-A992P. Replacement motherboard' === nss_pd_summary_text( 'LA-A992PGenuine replacement motherboard' ), 'Summary text' );
 $i = nss_pd_poster_src( array( 'u', 300, 300, true ), 5 );
 t( 'https://x.in/t/assets/repair-photos/11486.jpg' === $i[0] && $i[1] >= 500 && 'u' === nss_pd_poster_url( 'u', 6 ), 'Wrong-number posters replaced' );
-foreach ( nss_pd_poster_map() as $n => $rid ) if ( ! is_readable( dirname( __DIR__ ) . "/assets/repair-photos/$rid.jpg" ) ) t( false, "Photo $rid" );
+foreach ( nss_pd_poster_map() as $n => $rid ) if ( '' === nss_pd_clean_file( $rid ) ) t( false, "Photo $rid" );
 t( 'HP SR03XL Laptop Battery. HP SR03XL' === nss_pd_summary_text( 'HP SR03XL Original OEM Laptop BatteryGenuine HP SR03XL' ), 'Glued sentence' );
 t( '<br />Replacement board' === nss_pd_summary_text( '<br />Genuine replacement board' ) && '<br /><strong a="1">HP</strong>' === nss_pd_summary_text( '<br />Genuine <strong a="1">HP</strong>' ), 'Sentence start' );
 exit( $fail ? 1 : 0 );

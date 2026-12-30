@@ -101,7 +101,10 @@ function nss_pp_service_label( $name, $brand ) {
     return '' !== $label ? $label : 'Repair';
 }
 
-function nss_pp_part_label( $name ) {
+function nss_pp_part_label( $name, $id = 0 ) {
+    /* From the checked facts first: "LCD screen hinges" are hinges. */
+    $kind = $id && function_exists( 'nss_ps_kind' ) ? nss_ps_kind( $id ) : '';
+    if ( '' !== $kind ) return 'body' === $kind ? 'body part' : $kind;
     $p = function_exists( 'nss_get_part_type' ) ? nss_get_part_type( $name ) : 'part';
     return $p ? $p : 'part';
 }
@@ -216,7 +219,7 @@ function nss_pp_ctx() {
     $type    = nss_pp_type( $product );
     $price   = (float) $product->get_price();
     $regular = (float) $product->get_regular_price();
-    $label   = 'service' === $type ? nss_pp_service_label( $name, $brand ) : nss_pp_part_label( $name );
+    $label   = 'service' === $type ? nss_pp_service_label( $name, $brand ) : nss_pp_part_label( $name, $product->get_id() );
 
     if ( 'service' === $type ) {
         $wa_msg = 'Hi NSS, I need ' . $name . '. My laptop model is: ';
@@ -244,7 +247,9 @@ function nss_pp_ctx() {
 /* =====================================================
    1. BUY BOX - sits under the short description
    ===================================================== */
-function nss_pp_buybox() {
+/* $part: 'all', or 'top' (rating, price note) and 'rest' (facts, fit check)
+   for the product page in inc/product-view.php, which has the buttons in between. */
+function nss_pp_buybox( $part = 'all' ) {
     $c = nss_pp_ctx();
     if ( ! $c ) return;
     $f = nss_pp_facts();
@@ -252,6 +257,7 @@ function nss_pp_buybox() {
     ?>
     <div class="nss-buybox nss-buybox--<?php echo esc_attr( $c['type'] ); ?>">
 
+        <?php if ( 'rest' !== $part ) : ?>
         <p class="nss-proof">
             <span class="nss-proof__rating"><?php echo nss_pp_icon( 'star' ); ?> <?php echo esc_html( $f['rating'] ); ?></span>
             <span>Google rating from <?php echo esc_html( $f['reviews'] ); ?> reviews</span>
@@ -259,7 +265,7 @@ function nss_pp_buybox() {
             <span><?php echo esc_html( $f['customers'] ); ?> customers since <?php echo (int) $f['since']; ?></span>
         </p>
 
-        <?php if ( $c['on_sale'] ) :
+        <?php if ( 'all' === $part && $c['on_sale'] ) :
             $save = $c['regular'] - $c['price'];
             $pct  = (int) round( $save / $c['regular'] * 100 ); ?>
         <p class="nss-saving">
@@ -270,7 +276,9 @@ function nss_pp_buybox() {
         <?php if ( 'service' === $c['type'] && $c['price'] > 0 ) : ?>
         <p class="nss-price-hint">Starting price for most models. We confirm the final price after checking your laptop, before any work starts.</p>
         <?php endif; ?>
+        <?php endif; ?>
 
+        <?php if ( 'top' !== $part ) : ?>
         <ul class="nss-keyfacts">
         <?php if ( 'service' === $c['type'] ) : ?>
             <li><?php echo nss_pp_icon( 'pin' ); ?><span>Doorstep pickup &amp; drop, or walk in at <?php echo (int) nss_sc_count(); ?> NSS service centres</span></li>
@@ -303,6 +311,7 @@ function nss_pp_buybox() {
             <?php echo nss_pp_icon( 'search' ); ?>
             <span><strong>Questions before you buy?</strong> Ask us on WhatsApp about condition, battery or upgrades.</span>
         </a>
+        <?php endif; ?>
         <?php endif; ?>
     </div>
     <?php
@@ -395,14 +404,15 @@ function nss_pp_gf_html() {
     return is_string( $html ) ? $html : '';
 }
 
-function nss_pp_actions() {
+/* The buttons. $placed: printed where they belong, so no script has to move them. */
+function nss_pp_actions( $placed = false ) {
     $c = nss_pp_ctx();
-    if ( ! $c ) return;
+    if ( ! $c || ! nss_pp_claim( 'actions' ) ) return;
     $buy   = nss_pp_can_buy( $c );
     $copy  = nss_pp_modal_copy( $c );
     $id    = $c['product']->get_id();
     ?>
-    <div class="nss-actions nss-actions--<?php echo esc_attr( $c['type'] ); ?>" id="nss-actions" data-buy="<?php echo $buy ? '1' : '0'; ?>" hidden>
+    <div class="nss-actions nss-actions--<?php echo esc_attr( $c['type'] ); ?>" id="nss-actions" data-buy="<?php echo $buy ? '1' : '0'; ?>"<?php echo $placed ? ' data-placed' : ' hidden'; ?>>
         <?php if ( $buy ) : ?>
         <div class="nss-actions__row">
             <a href="<?php echo esc_url( add_query_arg( 'add-to-cart', $id, get_permalink( $id ) ) ); ?>" data-quantity="1" data-product_id="<?php echo (int) $id; ?>" class="nss-act nss-act--cart add_to_cart_button ajax_add_to_cart" rel="nofollow">
@@ -425,7 +435,15 @@ function nss_pp_actions() {
         <?php endif; ?>
         <p class="nss-actions__note"><?php echo nss_pp_icon( 'shield' ); ?> Secure checkout<?php if ( 'service' !== $c['type'] ) : ?> &middot; Prepaid orders only<?php endif; ?></p>
     </div>
+    <?php
+}
 
+/* The enquiry popup. */
+function nss_pp_modal() {
+    $c = nss_pp_ctx();
+    if ( ! $c ) return;
+    $copy = nss_pp_modal_copy( $c );
+    ?>
     <div class="nss-modal" id="nss-enquiry" role="dialog" aria-modal="true" aria-labelledby="nss-enquiry-title" hidden>
         <div class="nss-modal__overlay" data-nss-close></div>
         <div class="nss-modal__box" role="document">
@@ -468,6 +486,7 @@ function nss_pp_actions_script() {
         if (formWidget) formWidget.classList.add('nss-hide');
 
         /* 2. Put our action block where the theme's Add to Cart was */
+        if (!actions.hasAttribute('data-placed')) (function(){
         var atcWidget = widget('kitify-addtocart');
         var anchor = atcWidget || (formWidget && formWidget.parentNode ? formWidget : null);
         if (!anchor) { actions.hidden = false; return; }
@@ -480,6 +499,7 @@ function nss_pp_actions_script() {
         scope.querySelectorAll('[data-widget_type^="kitify-button."], [data-widget_type^="button."]').forEach(function(w){
             if (/whatsapp/i.test(w.textContent) && !w.contains(actions)) w.classList.add('nss-hide');
         });
+        })();
 
         /* 3. Popup open / close */
         var lastFocus = null;
@@ -561,6 +581,7 @@ function nss_keyword_content_section() {
     elseif ( 'refurb' === $c['type'] )   { nss_ps_render( $c ); nss_render_refurb_content( $c ); }
     else                                 { nss_ps_render( $c ); nss_render_parts_content( $c ); }
     nss_render_why_nss();
+    nss_pl_render( $c );
     nss_render_faq( $c );
     nss_render_final_cta( $c );
     echo '</div>';
@@ -571,6 +592,10 @@ function nss_render_service_content( $c ) {
     $brand = $c['brand'] ? $c['brand'] : 'laptop';
     $label = $c['label'];
     $lower = strtolower( $label );
+    $named = nss_pl_repair_of( $c['product'] );
+    $title = $named ? $named['name'] : trim( $c['brand'] . ' laptop ' . $lower ) . ' repair';
+
+    $searched = $named ? nss_pf_searched( $named ) : '';
 
     $signs_map = array(
         'battery'     => array( 'Laptop shuts down soon after unplugging', 'Battery percentage drops or jumps suddenly', 'Laptop runs only when the charger is connected', 'Battery looks swollen or the case is lifting' ),
@@ -590,6 +615,8 @@ function nss_render_service_content( $c ) {
         'ssd'         => array( 'Laptop is very slow to start', 'Files disappear or will not open', 'Laptop freezes during use', 'Error messages about the disk on start-up' ),
         'ram'         => array( 'Laptop freezes or restarts on its own', 'Blue screen errors', 'Beeping and no display on start-up', 'Slow with many apps open' ),
         'webcam'      => array( 'Camera not detected in apps', 'Black or frozen camera image', 'Blurry or discoloured image', 'Camera light on but no picture' ),
+        'hardware'    => array( 'Laptop restarts or freezes and you do not know why', 'Beeps or blinking lights on start-up', 'Laptop does not turn on after a fall or a spill', 'A repair elsewhere did not fix the problem' ),
+        'upgrade'     => array( 'Laptop is slow with several apps or tabs open', 'Start-up takes minutes', 'Storage is almost full', 'You still use a hard disk instead of an SSD' ),
         'headphone'   => array( 'No sound from headphones', 'Sound only in one ear', 'Headphones not detected', 'Crackling when the plug moves' ),
     );
     $signs = array();
@@ -613,10 +640,10 @@ function nss_render_service_content( $c ) {
         <div class="nss-wrap nss-grid-2">
             <div>
                 <p class="nss-eyebrow"><?php echo esc_html( trim( $c['brand'] . ' laptop repair' ) ); ?></p>
-                <h2 class="nss-h2"><?php echo esc_html( trim( $c['brand'] . ' laptop ' . strtolower( $label ) ) ); ?> repair: price and what to expect</h2>
+                <h2 class="nss-h2"><?php echo esc_html( $searched ? ucfirst( $searched ) . ' in India' : $title . ': price and what to expect' ); ?></h2>
                 <p class="nss-lead">
                     <?php if ( $c['price'] > 0 ) : ?>
-                    <?php echo esc_html( $c['name'] ); ?> at NSS starts at <strong><?php echo nss_pp_money( $c['price'] ); ?></strong>.
+                    <?php echo esc_html( $title ); ?> at NSS starts at <strong><?php echo nss_pp_money( $c['price'] ); ?></strong>.
                     <?php endif; ?>
                     The final price depends on your exact model and the part it needs, so a technician checks your laptop first and confirms the price with you before starting work.
                 </p>
@@ -658,9 +685,12 @@ function nss_render_service_content( $c ) {
 function nss_render_parts_content( $c ) {
     $part = $c['label'];
     $f    = nss_pp_facts();
+    $specs = nss_ps_get( $c['product']->get_id() );
+    $goods = $specs && ! isset( $specs['Part'] ); /* monitors, new laptops, retail keyboards */
     ?>
     <section class="nss-section" id="nss-fit">
-        <div class="nss-wrap nss-grid-2">
+        <div class="nss-wrap<?php echo $goods ? '' : ' nss-grid-2'; ?>">
+            <?php if ( ! $goods ) : ?>
             <div>
                 <p class="nss-eyebrow">Before you order</p>
                 <h2 class="nss-h2">Check that this <?php echo esc_html( $part ); ?> fits your laptop</h2>
@@ -673,6 +703,7 @@ function nss_render_parts_content( $c ) {
                 </ol>
                 <a class="nss-btn nss-btn--wa" href="<?php echo esc_url( $c['wa'] ); ?>" target="_blank" rel="noopener"><?php echo nss_pp_wa_svg( 18 ); ?> Send model number on WhatsApp</a>
             </div>
+            <?php endif; ?>
             <aside class="nss-card">
                 <h3 class="nss-h3">Delivery, payment and returns</h3>
                 <ul class="nss-list nss-list--icons">
@@ -754,17 +785,26 @@ function nss_pp_faqs( $c ) {
     $common = array(
         array( 'q' => 'Is delivery free?', 'a' => 'Yes. Delivery is free across India.' ),
         array( 'q' => 'Can I pay Cash on Delivery?', 'a' => 'No. We take prepaid orders only: pay online by UPI, card or netbanking. Not sure the part fits? Talk to our support team on WhatsApp or by phone first, then place your order.' ),
-        array( 'q' => 'Can I return it?', 'a' => 'Yes. Contact us within 7 days of delivery on WhatsApp or call ' . $phone . ' and we will help you arrange the return.' ),
+        array( 'q' => 'Can I return it?', 'a' => 'You can ask for a replacement or refund within 7 days of delivery if the item is damaged, faulty or not as described. Contact us on WhatsApp or call ' . $phone . '. The Return & Refund Policy has the full terms.' ),
         array( 'q' => 'What warranty does it have?', 'a' => $warranty ),
     );
+    $id    = (int) $c['product']->get_id();
+    $laptop = 'refurb' === $c['type'] || 10147 === $id;
+    $short = nss_pl_short_name( $id );
+    $own   = nss_pf_product_faqs( $id, '' !== $short ? $short : nss_pd_feed_title( $id, $c['name'] ), $c['price'], $c['label'], $laptop, $phone );
     if ( 'refurb' === $c['type'] ) {
-        return array_merge( array(
+        return array_merge( $own, array(
             array( 'q' => 'What does refurbished mean?', 'a' => 'A refurbished laptop is a pre-owned laptop that has been restored for resale. Ask us on WhatsApp for this unit\'s condition and battery health before you buy.' ),
             array( 'q' => 'Can I upgrade the RAM or SSD?', 'a' => 'Many models support more RAM or a larger SSD. Ask us on WhatsApp and we will tell you what this model supports and what it costs.' ),
         ), $common );
     }
-    return array_merge( array(
+    $goods = '' === nss_ps_kind( $id ); /* chargers, monitors and other goods */
+    if ( $laptop || ( nss_ps_get( $id ) && ! isset( nss_ps_get( $id )['Part'] ) ) ) return array_merge( $own, $common );
+    return array_merge( $own, count( $own ) > 1 ? ( $goods || false !== stripos( nss_ps_get( $id )['Part'] ?? '', 'detachable' ) ? array() : array(
+        array( 'q' => 'Can NSS fit it for me?', 'a' => 'Yes, at our service centres in ' . nss_sc_cities_text() . '. Ask us about the fitting charge when you order.' ),
+    ) ) : array(
         array( 'q' => 'Will this ' . $c['label'] . ' fit my laptop?', 'a' => 'Parts are matched by model number, not just brand or series. Send your laptop model number on WhatsApp to ' . $phone . ' and we will confirm before you order.' ),
+    ), array(
         array( 'q' => 'How do I find my laptop model number?', 'a' => 'Check the sticker under the laptop for "Model", "P/N" or "Product No.". In Windows, press Windows + R, type msinfo32 and look at System Model and System SKU.' ),
     ), $common );
 }
@@ -907,6 +947,7 @@ function nss_pp_footer() {
     </script>
     <?php endif;
     nss_pp_actions();
+    nss_pp_modal();
     nss_pp_actions_script();
     nss_sticky_cta_mobile();
 }

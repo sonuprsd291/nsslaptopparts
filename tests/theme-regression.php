@@ -71,6 +71,18 @@ function check( $condition, $message ) {
     if ( ! $condition ) throw new Exception( $message );
     echo 'PASS: ' . $message . "\n";
 }
+function get_option( $k, $d = false ) { return $d; }
+function get_post_status() { return 'publish'; }
+function get_transient( $k ) {
+    if ( 'nss_pl_index' !== $k ) return false;
+    $row = array( 'model' => false, 'cat' => 0, 'offer' => true, 'img' => '', 'price' => 850.0, 'type' => 'service', 'brand' => 'hp' );
+    return array(
+        42 => array( 'id' => 42, 'name' => 'HP Laptop Screen Replacement', 'url' => 'https://example.test/42/', 'kind' => 'screen' ) + $row,
+        43 => array( 'id' => 43, 'name' => 'HP Laptop Hinge Repair', 'url' => 'https://example.test/43/', 'kind' => 'hinge' ) + $row,
+        44 => array( 'id' => 44, 'name' => 'Dell Laptop Screen Replacement', 'url' => 'https://example.test/44/', 'kind' => 'screen', 'brand' => 'dell' ) + $row,
+        45 => array( 'id' => 45, 'name' => 'HP Test Screen', 'url' => 'https://example.test/45/', 'kind' => 'screen', 'type' => 'part' ) + $row,
+    );
+}
 function output_of( $callback ) { ob_start(); $callback(); return ob_get_clean(); }
 require dirname( __DIR__ ) . '/functions.php';
 $GLOBALS['product'] = new WP_Post();
@@ -92,6 +104,7 @@ foreach ( $faq['mainEntity'] as $item ) {
     check( str_contains( $html, esc_html( $item['name'] ) ) && str_contains( $html, esc_html( $item['acceptedAnswer']['text'] ) ), 'FAQ markup matches visible question and answer' );
 }
 $page = output_of( 'nss_keyword_content_section' ) . output_of( 'nss_pp_buybox' );
+check( str_contains( $page, '/43/">HP Laptop Hinge Repair <small>from ₹850' ) && str_contains( $page, 'example.test/44/' ) && str_contains( $page, 'example.test/45/' ) && ! str_contains( $page, 'example.test/42/' ), 'Repair page links to other repairs and the part' );
 check( str_contains( $page, 'wa.me/919711308884' ), 'Service page offers a WhatsApp booking without a cart button' );
 $actions = output_of( 'nss_pp_actions' );
 check( strpos( $actions, 'Book repair' ) < strpos( $actions, 'nss-prepay-link' ), 'Repair page keeps booking first, Buy now as a secondary link' );

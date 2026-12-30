@@ -466,16 +466,21 @@ function nss_cat_admin_column_value( $out, $column, $term_id ) {
 }
 
 
+/* Products shown before "Show more". The others are in the page too. */
+function nss_cat_first() {
+    return 24;
+}
+
 /* One product card. Shared by category pages and the shop page. */
-function nss_cat_card( $p, $i, $base_url ) {
+function nss_cat_card( $p, $i, $base_url, $later = false ) {
         $id      = $p->get_id();
         $price   = (float) $p->get_price();
         $regular = (float) $p->get_regular_price();
         $sale    = $regular > $price && $price > 0;
         $buy     = $p->is_type( 'simple' ) && $p->is_purchasable() && $p->is_in_stock() && $price > 0;
-        $img     = $p->get_image_id() ? wp_get_attachment_image( $p->get_image_id(), 'woocommerce_thumbnail', false, array( 'loading' => $i < 4 ? 'eager' : 'lazy', 'alt' => $p->get_name() ) ) : wc_placeholder_img( 'woocommerce_thumbnail' );
+        $img     = $p->get_image_id() ? nss_product_photo( $p->get_image_id(), 'woocommerce_thumbnail', array( 'loading' => $i < 4 ? 'eager' : 'lazy', 'alt' => $p->get_name(), 'sizes' => '(max-width: 767px) 45vw, (max-width: 1024px) 30vw, 290px' ) ) : wc_placeholder_img( 'woocommerce_thumbnail' );
             ?>
-                    <li class="nss-pcard" data-brand="<?php echo esc_attr( nss_cat_brand_of( $p->get_name() ) ); ?>" data-price="<?php echo esc_attr( $price ); ?>" data-name="<?php echo esc_attr( strtolower( $p->get_name() ) ); ?>" data-order="<?php echo (int) $i; ?>">
+                    <li class="nss-pcard<?php echo $later ? ' is-later' : ''; ?>" data-brand="<?php echo esc_attr( nss_cat_brand_of( $p->get_name() ) ); ?>" data-price="<?php echo esc_attr( $price ); ?>" data-name="<?php echo esc_attr( strtolower( $p->get_name() ) ); ?>" data-order="<?php echo (int) $i; ?>">
                         <a class="nss-pcard__media" href="<?php echo esc_url( get_permalink( $id ) ); ?>" tabindex="-1" aria-hidden="true">
                             <?php echo $img; ?>
                             <?php if ( $sale ) : ?><span class="nss-pcard__badge">-<?php echo (int) round( ( $regular - $price ) / $regular * 100 ); ?>%</span><?php endif; ?>
@@ -599,9 +604,14 @@ function nss_cat_render( $term ) {
                 </div>
 
                 <?php if ( $products ) : ?>
-                <ul class="nss-cat-grid" data-nss-grid>
-                    <?php foreach ( $products as $i => $p ) nss_cat_card( $p, $i, get_term_link( $term ) ); ?>
+                <?php $first = nss_cat_first(); $rest = count( $products ) - $first; ?>
+                <ul class="nss-cat-grid" data-nss-grid data-first="<?php echo (int) $first; ?>">
+                    <?php foreach ( $products as $i => $p ) nss_cat_card( $p, $i, get_term_link( $term ), $rest > 0 && $i >= $first ); ?>
                 </ul>
+                <?php if ( $rest > 0 ) : ?>
+                <noscript><style>.nss-pcard.is-later { display: flex; }</style></noscript>
+                <p class="nss-cat-more"><button type="button" class="nss-btn nss-btn--line" data-nss-more>Show more <span>(<?php echo (int) $rest; ?>)</span></button></p>
+                <?php endif; ?>
                 <?php else : ?>
                 <div class="nss-rc-empty">
                     <p>We source <?php echo esc_html( strtolower( nss_cat_name( $term ) ) ); ?> for most laptop models. Send your model number and we'll check availability and price.</p>
@@ -644,28 +654,47 @@ function nss_cat_render( $term ) {
         if (!grid) return;
         var cards = Array.prototype.slice.call(grid.children);
         var count = document.querySelector('[data-nss-count]');
-        var brand = '';
+        var more = document.querySelector('[data-nss-more]');
+        var first = parseInt(grid.getAttribute('data-first'), 10) || cards.length;
+        var brand = '', limit = first;
+        function draw(){
+            var n = 0;
+            cards.forEach(function(c){
+                var show = !brand || c.getAttribute('data-brand') === brand;
+                if (show) n++;
+                c.hidden = !show;
+                c.classList.toggle('is-later', show && n > limit);
+            });
+            if (count) count.textContent = n;
+            if (more) { more.parentNode.hidden = n <= limit; more.querySelector('span').textContent = '(' + (n - limit) + ')'; }
+        }
         document.querySelectorAll('.nss-cat-brands button').forEach(function(btn){
             btn.addEventListener('click', function(){
                 document.querySelectorAll('.nss-cat-brands button').forEach(function(b){ b.classList.remove('is-active'); b.setAttribute('aria-pressed','false'); });
                 btn.classList.add('is-active'); btn.setAttribute('aria-pressed','true');
                 brand = btn.getAttribute('data-brand');
-                var n = 0;
-                cards.forEach(function(c){ var show = !brand || c.getAttribute('data-brand') === brand; c.hidden = !show; if (show) n++; });
-                if (count) count.textContent = n;
+                limit = first;
+                draw();
             });
+        });
+        if (more) more.addEventListener('click', function(){
+            var next = cards.filter(function(c){ return !c.hidden && c.classList.contains('is-later'); })[0];
+            limit += first;
+            draw();
+            if (next) next.querySelector('h2 a').focus({ preventScroll: true });
         });
         var sort = document.querySelector('[data-nss-sort]');
         if (sort) sort.addEventListener('change', function(){
             var v = sort.value;
-            var sorted = cards.slice().sort(function(a, b){
+            cards.sort(function(a, b){
                 var pa = parseFloat(a.getAttribute('data-price')) || 1e12, pb = parseFloat(b.getAttribute('data-price')) || 1e12;
                 if (v === 'price-asc') return pa - pb;
                 if (v === 'price-desc') return (parseFloat(b.getAttribute('data-price')) || 0) - (parseFloat(a.getAttribute('data-price')) || 0);
                 if (v === 'name') return a.getAttribute('data-name').localeCompare(b.getAttribute('data-name'));
                 return a.getAttribute('data-order') - b.getAttribute('data-order');
             });
-            sorted.forEach(function(c){ grid.appendChild(c); });
+            cards.forEach(function(c){ grid.appendChild(c); });
+            draw();
         });
     })();
     </script>

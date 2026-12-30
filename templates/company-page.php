@@ -6,7 +6,7 @@
  * @package nss-laptop-parts
  */
 if ( ! defined( 'ABSPATH' ) ) exit;
-get_header();
+nss_sp_open();
 ?>
 <main id="primary" class="site-main nss-co-main">
     <?php
@@ -18,4 +18,4 @@ get_header();
     ?>
 </main>
 <?php
-get_footer();
+nss_sp_close();

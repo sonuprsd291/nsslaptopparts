@@ -100,24 +100,34 @@ function nss_schema_product() {
     if ( ! nss_is_cost_page( $product ) ) return;
 
     $price = $product->get_price();
-    $description = wp_strip_all_tags( $product->get_description() ?: $product->get_short_description() );
+    $description = nss_plain_text( $product->get_description() ?: $product->get_short_description() );
+    $named = nss_pl_repair_of( $product );
+    $photo = nss_pd_feed_images( $product->get_id(), nss_get_product_images( $product ), 'repairs' );
+    $facts = nss_pp_facts();
     $schema = array(
         '@context' => 'https://schema.org',
         '@type' => 'Service',
         '@id' => get_permalink() . '#service',
-        'name' => $product->get_name(),
+        'name' => $named ? $named['name'] : $product->get_name(),
         'description' => $description ?: $product->get_name(),
         'url' => get_permalink(),
-        'image' => nss_get_product_images( $product ),
-        'provider' => array( '@id' => home_url( '/#organization' ) ),
-        'serviceType' => 'Laptop Repair',
+        'image' => $photo,
+        'provider' => array(
+            '@type' => 'LocalBusiness', '@id' => home_url( '/#organization' ), 'name' => 'NSS Laptop Parts', 'url' => home_url( '/' ),
+            'telephone' => '+91-9711308884', 'image' => nss_logo_url(),
+            'address' => array( '@type' => 'PostalAddress', 'streetAddress' => 'A 357, Gulab Bagh, Uttam Nagar, Near Nawada Metro Station Gate No 3', 'addressLocality' => 'New Delhi', 'addressRegion' => 'Delhi', 'postalCode' => '110059', 'addressCountry' => 'IN' ),
+        ),
+        'serviceType' => $named ? $named['name'] : 'Laptop Repair',
+        'areaServed' => array_map( function ( $city ) { return array( '@type' => 'City', 'name' => $city ); }, array_keys( $facts['cities'] ) ),
     );
+    if ( $named ) $schema['brand'] = array( '@type' => 'Brand', 'name' => 'macbook' === $named['brand'] ? 'Apple' : str_replace( ' Surface', '', nss_pl_repair_brands()[ $named['brand'] ][0] ) );
     if ( '' !== $price ) {
         $schema['offers'] = array(
             '@type' => 'Offer',
             'url' => get_permalink(),
             'priceCurrency' => get_woocommerce_currency(),
             'price' => (string) wc_get_price_to_display( $product ),
+            'priceSpecification' => array( '@type' => 'PriceSpecification', 'priceCurrency' => get_woocommerce_currency(), 'minPrice' => (string) wc_get_price_to_display( $product ) ),
             'availability' => $product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
             'seller' => array( '@id' => home_url( '/#organization' ) ),
         );
@@ -128,35 +138,40 @@ add_action( 'wp_head', 'nss_schema_product', 6 );
 
 
 /* =====================================================
-   3. FAQ PAGE SCHEMA (cost pages only)
+   3. FAQ PAGE SCHEMA (all product pages)
    ===================================================== */
 function nss_schema_faq() {
     if ( ! nss_is_product() ) return;
 
     $product = nss_get_current_product();
     if ( ! $product ) return;
-    if ( ! nss_is_cost_page( $product ) ) return;
+    $c = nss_pp_ctx();
+    if ( ! $c ) return;
 
-    $faqs = nss_service_faqs( $product );
-
-    $schema = array(
-        '@context'   => 'https://schema.org',
-        '@type'      => 'FAQPage',
-        'mainEntity' => array_map( function( $faq ) {
-            return array(
-                '@type'          => 'Question',
-                'name'           => $faq['q'],
-                'acceptedAnswer' => array(
-                    '@type' => 'Answer',
-                    'text'  => $faq['a'],
-                ),
-            );
-        }, $faqs ),
-    );
+    $schema = nss_pf_schema( nss_pp_faqs( $c ) );
 
     echo '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ) . '</script>' . "\n";
 }
 add_action( 'wp_head', 'nss_schema_faq', 7 );
+
+/* The pages above the current product, as array( name, url ) from the top down.
+   Used by the schema below and by the links printed on the product page. */
+function nss_product_trail() {
+    $brand = nss_schema_repair_brand( nss_get_current_product() );
+    if ( $brand ) { /* repair listing */
+        return array( array( 'Laptop Repair Cost', nss_rc_url( 'hub' ) ), array( nss_rc_title( $brand ), nss_rc_url( $brand ) ) );
+    }
+    $trail = array( array( 'Shop', get_permalink( wc_get_page_id( 'shop' ) ) ) );
+    $terms = get_the_terms( get_queried_object_id(), 'product_cat' );
+    $term  = null; /* the deepest category, "Laptop Batteries" before "Laptop Parts" */
+    $best  = -1;
+    foreach ( $terms && ! is_wp_error( $terms ) ? $terms : array() as $t ) {
+        $depth = count( get_ancestors( $t->term_id, 'product_cat', 'taxonomy' ) ) + ( 'laptop-parts' === $t->slug || 'uncategorized' === $t->slug ? 0 : 0.5 );
+        if ( $depth > $best ) list( $term, $best ) = array( $t, $depth );
+    }
+    if ( $term ) $trail[] = array( $term->name, get_term_link( $term ) );
+    return $trail;
+}
 
 /* Cost listings describe a repair service. Keep plugins from also describing
  * the same listing as a physical Product alongside the Service above. */
@@ -193,36 +208,15 @@ function nss_schema_breadcrumb() {
     );
 
     if ( nss_is_product() ) {
-        /* Shop */
-        $shop_url = get_permalink( wc_get_page_id( 'shop' ) );
-        $items[] = array(
-            '@type'    => 'ListItem',
-            'position' => $position++,
-            'name'     => 'Shop',
-            'item'     => $shop_url,
-        );
-        /* Primary category */
-        $terms = get_the_terms( get_the_ID(), 'product_cat' );
-        $brand_page = nss_schema_repair_brand( nss_get_current_product() );
-        if ( $brand_page ) {
-            /* Repair listing: Home > Laptop Repair Cost > brand page > listing */
-            $items[1]['name'] = 'Laptop Repair Cost';
-            $items[1]['item'] = nss_rc_url( 'hub' );
-            $items[] = array( '@type' => 'ListItem', 'position' => $position++, 'name' => nss_rc_title( $brand_page ), 'item' => nss_rc_url( $brand_page ) );
-        } elseif ( $terms && ! is_wp_error( $terms ) ) {
-            $term = reset( $terms );
-            $items[] = array(
-                '@type'    => 'ListItem',
-                'position' => $position++,
-                'name'     => $term->name,
-                'item'     => get_term_link( $term ),
-            );
+        foreach ( nss_product_trail() as $step ) {
+            $items[] = array( '@type' => 'ListItem', 'position' => $position++, 'name' => $step[0], 'item' => $step[1] );
         }
         /* Current product */
+        $current = nss_get_current_product();
         $items[] = array(
             '@type'    => 'ListItem',
             'position' => $position++,
-            'name'     => get_the_title(),
+            'name'     => $current ? nss_pd_feed_title( $current->get_id(), $current->get_name(), nss_is_cost_page( $current ) ? 'repairs' : 'parts' ) : get_the_title(),
             'item'     => get_permalink(),
         );
 
@@ -281,6 +275,7 @@ function nss_schema_repair_brand( $product ) {
  */
 function nss_is_cost_page( $product ) {
     if ( ! $product instanceof WC_Product ) return false;
+    if ( in_array( (int) $product->get_id(), array( 12171, 12303, 12373, 12377, 12389, 12403 ), true ) ) return true; /* repairs with no "cost" in their address */
     $slug = $product->get_slug();
     return (
         strpos( $slug, '-cost' )             !== false ||

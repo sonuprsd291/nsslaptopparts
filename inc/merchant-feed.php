@@ -141,6 +141,7 @@ function nss_mf_excluded_ids() {
 
 function nss_mf_eligible( $product, $mode = 'parts' ) {
     if ( in_array( (int) $product->get_id(), nss_mf_excluded_ids(), true ) ) return false;
+    if ( in_array( (int) $product->get_id(), nss_pd_shopping_hold(), true ) ) return false;
     if ( 'publish' !== $product->get_status() ) return false;
     if ( '' !== (string) $product->get_post_password() ) return false;
     if ( in_array( $product->get_catalog_visibility(), array( 'hidden', 'search' ), true ) ) return false;
@@ -208,6 +209,16 @@ function nss_mf_item( $p, $parent, $mode = 'parts' ) {
     $type = nss_mf_product_type( $base );
     if ( '' !== $type ) $item['g:product_type'] = $type;
 
+    /* Google's own category numbers: 328 Laptops, 305 Computer Monitors. */
+    $specs = 'repairs' !== $mode && function_exists( 'nss_ps_get' ) ? nss_ps_get( $base->get_id() ) : array();
+    if ( isset( $specs['Processor'], $specs['Brand'] ) || isset( $specs['Chip'] ) ) $item['g:google_product_category'] = '328';
+    elseif ( isset( $specs['Refresh rate'], $specs['Brand'] ) ) $item['g:google_product_category'] = '305';
+    $n = 0;
+    foreach ( $specs as $k => $v ) {
+        if ( in_array( $k, array( 'Brand', 'Condition', 'Before you order' ), true ) || preg_match( '/\b(send|confirm|check|depending|subject to)\b/i', $v ) ) continue;
+        $item[ 'g:product_detail#' . $n++ ] = array( 'g:section_name' => 'Specifications', 'g:attribute_name' => $k, 'g:attribute_value' => nss_mf_cut( $v, 150 ) );
+    }
+
     $item['g:custom_label_0'] = 'repairs' === $mode ? 'repair-service' : 'part';
 
     $weight = (float) $p->get_weight();
@@ -220,6 +231,12 @@ function nss_mf_item_xml( $item ) {
     $x = "<item>\n";
     foreach ( $item as $tag => $val ) {
         $tag = preg_replace( '/#\d+$/', '', $tag );
+        if ( is_array( $val ) ) {
+            $in = '';
+            foreach ( $val as $k => $v ) $in .= "<$k>" . nss_mf_x( $v ) . "</$k>";
+            $x .= "  <$tag>$in</$tag>\n";
+            continue;
+        }
         $x  .= "  <$tag>" . nss_mf_x( $val ) . "</$tag>\n";
     }
     return $x . "</item>\n";
