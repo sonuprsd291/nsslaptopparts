@@ -159,6 +159,7 @@ function nss_pp_icon( $name ) {
     $p = array(
         'check'  => '<path d="M20 6 9 17l-5-5"/>',
         'truck'  => '<path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',
+        'card'   => '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
         'cash'   => '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
         'return' => '<path d="M3 7v6h6"/><path d="M3 13a9 9 0 1 0 3-7.7L3 8"/>',
         'shield' => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
@@ -283,7 +284,7 @@ function nss_pp_buybox() {
             <li class="nss-keyfacts__stock"><?php echo nss_pp_icon( 'box' ); ?><span>In stock</span></li>
             <?php endif; ?>
             <li><?php echo nss_pp_icon( 'truck' ); ?><span>Free delivery across India</span></li>
-            <li><?php echo nss_pp_icon( 'cash' ); ?><span>Cash on Delivery available</span></li>
+            <li><?php echo nss_pp_icon( 'card' ); ?><span>Prepaid orders only: UPI, cards, netbanking</span></li>
             <li><?php echo nss_pp_icon( 'return' ); ?><span>7-day replacement</span></li>
             <?php if ( $c['warranty'] ) : ?>
             <li><?php echo nss_pp_icon( 'shield' ); ?><span><?php echo esc_html( $c['warranty'] ); ?> warranty</span></li>
@@ -422,7 +423,7 @@ function nss_pp_actions() {
         <?php else : ?>
         <button type="button" class="nss-act nss-act--wa" data-nss-open="enquiry"><?php echo nss_pp_icon( 'quote' ); ?> <?php echo esc_html( $copy[2] ); ?></button>
         <?php endif; ?>
-        <p class="nss-actions__note"><?php echo nss_pp_icon( 'shield' ); ?> Secure checkout &middot; Cash on Delivery available</p>
+        <p class="nss-actions__note"><?php echo nss_pp_icon( 'shield' ); ?> Secure checkout<?php if ( 'service' !== $c['type'] ) : ?> &middot; Prepaid orders only<?php endif; ?></p>
     </div>
 
     <div class="nss-modal" id="nss-enquiry" role="dialog" aria-modal="true" aria-labelledby="nss-enquiry-title" hidden>
@@ -676,7 +677,7 @@ function nss_render_parts_content( $c ) {
                 <h3 class="nss-h3">Delivery, payment and returns</h3>
                 <ul class="nss-list nss-list--icons">
                     <li><?php echo nss_pp_icon( 'truck' ); ?><span><strong>Free delivery</strong> across India</span></li>
-                    <li><?php echo nss_pp_icon( 'cash' ); ?><span><strong>Cash on Delivery</strong> available</span></li>
+                    <li><?php echo nss_pp_icon( 'card' ); ?><span><strong>Prepaid orders only:</strong> UPI, cards or netbanking</span></li>
                     <li><?php echo nss_pp_icon( 'return' ); ?><span><strong>7-day replacement</strong> for faulty parts</span></li>
                     <li><?php echo nss_pp_icon( 'shield' ); ?><span><strong>Warranty:</strong> <?php echo $c['warranty'] ? esc_html( $c['warranty'] ) : 'ask us for this part'; ?></span></li>
                 </ul>
@@ -711,7 +712,7 @@ function nss_render_refurb_content( $c ) {
                 <h3 class="nss-h3">Delivery, payment and returns</h3>
                 <ul class="nss-list nss-list--icons">
                     <li><?php echo nss_pp_icon( 'truck' ); ?><span><strong>Free delivery</strong> across India</span></li>
-                    <li><?php echo nss_pp_icon( 'cash' ); ?><span><strong>Cash on Delivery</strong> available</span></li>
+                    <li><?php echo nss_pp_icon( 'card' ); ?><span><strong>Prepaid orders only:</strong> UPI, cards or netbanking</span></li>
                     <li><?php echo nss_pp_icon( 'return' ); ?><span><strong>7-day replacement</strong> for faulty parts</span></li>
                     <li><?php echo nss_pp_icon( 'shield' ); ?><span><strong>Warranty:</strong> <?php echo $c['warranty'] ? esc_html( $c['warranty'] ) : 'ask us for this laptop'; ?></span></li>
                 </ul>
@@ -752,7 +753,7 @@ function nss_pp_faqs( $c ) {
         : 'Warranty depends on the item. Ask us on WhatsApp (' . $phone . ') for the warranty on this one before you order.';
     $common = array(
         array( 'q' => 'Is delivery free?', 'a' => 'Yes. Delivery is free across India.' ),
-        array( 'q' => 'Can I pay Cash on Delivery?', 'a' => 'Yes. Cash on Delivery is available.' ),
+        array( 'q' => 'Can I pay Cash on Delivery?', 'a' => 'No. We take prepaid orders only: pay online by UPI, card or netbanking. Not sure the part fits? Talk to our support team on WhatsApp or by phone first, then place your order.' ),
         array( 'q' => 'Can I return it?', 'a' => 'Yes. Contact us within 7 days of delivery on WhatsApp or call ' . $phone . ' and we will help you arrange the return.' ),
         array( 'q' => 'What warranty does it have?', 'a' => $warranty ),
     );

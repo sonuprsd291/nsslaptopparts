@@ -9,12 +9,12 @@ $fail = 0;
 function t( $ok, $label ) { global $fail; echo ( $ok ? 'PASS' : 'FAIL' ) . ": $label\n"; if ( ! $ok ) $fail++; }
 $terms = '<li>No order is confirmed until full payment is received.</li><li>All images are for illustrative purposes only.</li><li>We are not responsible for any damages caused during transit but will assist in filing claims with courier partners where applicable.</li>';
 $out = nss_policy_content( $terms );
-t( false === strpos( $out, 'until full payment' ) && false !== strpos( $out, 'Cash on Delivery orders' ), 'Terms allow Cash on Delivery' );
+t( false !== strpos( $out, 'confirmed once payment is received' ) && false === strpos( $out, 'Cash on Delivery orders' ), 'Terms say orders are prepaid' );
 t( false === strpos( $out, 'illustrative' ), 'No "illustrative images" line' );
 t( false === strpos( $out, 'not responsible' ) && false !== strpos( $out, 'within 7 days' ), 'Transit damage covered' );
 $GLOBALS['slug'] = 'shipping-policy';
 $ship = nss_policy_content( 'old' );
-t( false !== strpos( $ship, 'free on every order' ) && false !== strpos( $ship, 'Cash on Delivery' ) && false !== strpos( $ship, '1&ndash;3 business days' ), 'Shipping policy states free delivery, COD, dispatch time' );
+t( false !== strpos( $ship, 'free on every order' ) && false !== strpos( $ship, 'prepaid orders only' ) && false === strpos( $ship, 'choose Cash on Delivery' ) && false !== strpos( $ship, '1&ndash;3 business days' ), 'Shipping policy states free delivery, prepaid only, dispatch time' );
 t( false === strpos( nss_policy_shipping_meta( 'We are not responsible for any damages' ), 'not responsible' ), 'Shipping meta description replaced' );
 $GLOBALS['slug'] = 'privacy-policy';
 $priv = nss_policy_content( 'old text' );

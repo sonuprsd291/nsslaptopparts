@@ -71,7 +71,7 @@ function nss_cat_template( $template ) {
 function nss_cat_defaults() {
     $common_faq = array(
         array( 'q' => 'Is delivery free?', 'a' => 'Yes. Delivery is free across India.' ),
-        array( 'q' => 'Can I pay Cash on Delivery?', 'a' => 'Yes. Cash on Delivery is available.' ),
+        array( 'q' => 'Can I pay Cash on Delivery?', 'a' => 'No. We take prepaid orders only: pay online by UPI, card or netbanking. Not sure the part fits? Talk to our support team on WhatsApp or by phone first, then place your order.' ),
         array( 'q' => 'Can I return a part?', 'a' => 'Yes. Contact us within 7 days of delivery on WhatsApp or by phone and we will help you arrange the return.' ),
     );
     return array(
@@ -337,8 +337,8 @@ function nss_cat_auto_description( $term ) {
     $d = 'Buy ' . $name . ' online';
     if ( $products ) $d .= ': ' . count( $products ) . ' ' . ( 1 === count( $products ) ? 'product' : 'products' ) . ( $range[0] ? ' from ₹' . number_format( $range[0] ) : '' );
     $d .= nss_cat_is_refurb( $term )
-        ? '. Free delivery across India, Cash on Delivery, 7-day replacement. Ask us which model suits you.'
-        : '. Free delivery across India, Cash on Delivery, 7-day replacement. Not sure it fits? Ask us on WhatsApp.';
+        ? '. Free delivery across India, online payment, 7-day replacement. Ask us which model suits you.'
+        : '. Free delivery across India, online payment, 7-day replacement. Not sure it fits? Ask us on WhatsApp.';
     return function_exists( 'nss_meta_fit' ) ? nss_meta_fit( $d ) : $d;
 }
 
@@ -548,7 +548,7 @@ function nss_cat_render( $term ) {
                         <p class="nss-lead"><?php echo esc_html( nss_cat_intro( $term ) ); ?></p>
                         <ul class="nss-cat-usp">
                             <li><?php echo nss_pp_icon( 'truck' ); ?> Free delivery across India</li>
-                            <li><?php echo nss_pp_icon( 'cash' ); ?> Cash on Delivery</li>
+                            <li><?php echo nss_pp_icon( 'card' ); ?> Prepaid orders only</li>
                             <li><?php echo nss_pp_icon( 'return' ); ?> 7-day replacement</li>
                         </ul>
                     </div>

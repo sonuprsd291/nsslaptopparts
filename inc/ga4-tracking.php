@@ -105,7 +105,7 @@ function nss_ga4_received_order() {
     $order = $id ? wc_get_order( $id ) : null;
     $key   = isset( $_GET['key'] ) ? sanitize_text_field( wp_unslash( $_GET['key'] ) ) : '';
     if ( ! $order || '' === $key || ! hash_equals( (string) $order->get_order_key(), $key ) ) return null;
-    /* Unpaid, failed and cancelled orders are not sales. COD orders are "processing". */
+    /* Unpaid, failed and cancelled orders are not sales. Paid orders are "processing". */
     return $order->has_status( array( 'processing', 'on-hold', 'completed' ) ) ? $order : null;
 }
 

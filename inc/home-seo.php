@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 add_filter( 'rank_math/frontend/description', 'nss_home_description', 50 );
 function nss_home_description( $desc ) {
     if ( ! is_front_page() ) return $desc;
-    return 'Buy laptop parts online in India: screens, batteries, keyboards, chargers and motherboards for HP, Dell, Lenovo, Apple and more. Free delivery, COD.';
+    return 'Buy laptop parts online in India: screens, batteries, keyboards, chargers and motherboards for HP, Dell, Lenovo, Apple and more. Free delivery.';
 }
 
 /* =====================================================
@@ -77,7 +77,7 @@ function nss_home_faqs() {
         ),
         array(
             'q' => 'Is delivery free, and can I pay cash on delivery?',
-            'a' => 'Yes. Delivery is free across India, and you can pay online by UPI, card or netbanking, or choose Cash on Delivery at checkout.',
+            'a' => 'Delivery is free across India. We take prepaid orders only, so there is no Cash on Delivery: pay online by UPI, card or netbanking. If you want to check the part first, talk to our support team, then place your order.',
         ),
         array(
             'q' => 'What is your return policy?',
@@ -131,7 +131,7 @@ function nss_home_seo_html() {
             <h2 class="nss-h2" id="nss-home-seo-h">Laptop parts, repairs and refurbished laptops</h2>
             <div class="nss-home-seo__intro">
                 <p>NSS Laptop Parts is the parts division of NSS Laptop Service Center, repairing laptops since <?php echo (int) $f['since']; ?>. We sell laptop screens, batteries, keyboards, chargers, motherboards, hinges and body parts for HP, Dell, Lenovo, Asus, Acer, Apple MacBook, Microsoft Surface and MSI, along with refurbished laptops.</p>
-                <p>Every order ships free across India, with Cash on Delivery and 7-day replacement for faulty or wrong parts. Send your laptop model number on WhatsApp and a technician confirms the right part before you pay. Prefer a repair? Walk in at one of our <?php echo (int) $n; ?> service centres or book doorstep pickup. <?php echo esc_html( $f['customers'] ); ?> customers, rated <?php echo esc_html( $f['rating'] ); ?> on Google from <?php echo esc_html( $f['reviews'] ); ?> reviews.</p>
+                <p>Every order ships free across India, with secure online payment and 7-day replacement for faulty or wrong parts. Send your laptop model number on WhatsApp and a technician confirms the right part before you pay. Prefer a repair? Walk in at one of our <?php echo (int) $n; ?> service centres or book doorstep pickup. <?php echo esc_html( $f['customers'] ); ?> customers, rated <?php echo esc_html( $f['rating'] ); ?> on Google from <?php echo esc_html( $f['reviews'] ); ?> reviews.</p>
             </div>
 
             <div class="nss-home-seo__cols">

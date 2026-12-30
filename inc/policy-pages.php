@@ -4,10 +4,9 @@
  *
  * The policy pages are edited in WordPress, so these filters correct them at
  * render time without touching the stored content:
- *  - Shipping policy: a complete policy that states the free delivery, Cash on
- *    Delivery and dispatch time the site advertises everywhere else.
- *  - Terms: payment terms that allow Cash on Delivery (the old text said no
- *    order is confirmed until full payment), and no "images are illustrative".
+ *  - Shipping policy: a complete policy that states the free delivery, prepaid
+ *    payment and dispatch time the site advertises everywhere else.
+ *  - Terms: payment terms that say orders are prepaid only, and no "images are illustrative".
  *  - Any page: transit damage is covered by the 7-day replacement, matching the
  *    Return & Refund policy, instead of "not responsible".
  *  - Shipping & Return (/shipping-return/): had unfilled "[Your Email Address]"
@@ -25,9 +24,9 @@ function nss_policy_replacements() {
         'We are not responsible for any damages caused during transit but will assist in filing claims with courier partners where applicable.'
             => 'If your parcel arrives damaged, tell us within 7 days of delivery and we will replace the part or refund you under our Return &amp; Refund Policy.',
         'We accept online payments through secure and PCI-compliant gateways.'
-            => 'We accept UPI, cards and netbanking through Razorpay, a secure and PCI-compliant gateway, and Cash on Delivery.',
+            => 'We accept UPI, cards and netbanking through Razorpay, a secure and PCI-compliant gateway. All orders are prepaid. We do not offer Cash on Delivery.',
         'No order is confirmed until full payment is received.'
-            => 'Prepaid orders are confirmed once payment is received. Cash on Delivery orders are confirmed when placed and paid for on delivery.',
+            => 'Orders are confirmed once payment is received.',
         'All images are for illustrative purposes only.'
             => 'Product photos show the part listed. If a photo and the model number in the description ever differ, contact us before ordering.',
     );
@@ -39,7 +38,7 @@ function nss_policy_shipping_html() {
     return '<h2>Delivery charges</h2>'
         . '<p>Delivery is free on every order to any serviceable PIN code in India. There is no minimum order value.</p>'
         . '<h2>Payment</h2>'
-        . '<p>Pay online by UPI, card or netbanking (Razorpay), or choose Cash on Delivery at checkout.</p>'
+        . '<p>Pay online by UPI, card or netbanking (Razorpay). We take prepaid orders only and do not offer Cash on Delivery. If you want to check that a part fits, talk to our support team on WhatsApp or by phone first, then place your order.</p>'
         . '<h2>Dispatch time</h2>'
         . '<p>Orders are dispatched within 1&ndash;3 business days (Monday to Saturday, excluding public holidays). If a part needs to be confirmed for your model, we contact you before dispatch.</p>'
         . '<h2>Delivery time</h2>'
@@ -60,7 +59,7 @@ function nss_policy_shipping_return_html() {
     $contact = esc_url( home_url( '/contact-us/' ) );
     return '<h1>Shipping &amp; Return</h1><p>A summary of how we deliver orders and handle returns. The full terms are in our <a href="' . $ship . '">Shipping Policy</a> and <a href="' . $returns . '">Return &amp; Refund Policy</a>.</p>'
         . '<h2>Shipping</h2>'
-        . '<ul><li>Delivery is free on every order to any serviceable PIN code in India.</li><li>Orders are dispatched within 1&ndash;3 business days, Monday to Saturday, excluding public holidays.</li><li>Delivery time after dispatch depends on your location and our courier partner.</li><li>Pay online by UPI, card or netbanking, or choose Cash on Delivery.</li><li>We ship only within India.</li></ul>'
+        . '<ul><li>Delivery is free on every order to any serviceable PIN code in India.</li><li>Orders are dispatched within 1&ndash;3 business days, Monday to Saturday, excluding public holidays.</li><li>Delivery time after dispatch depends on your location and our courier partner.</li><li>Pay online by UPI, card or netbanking. We take prepaid orders only, with no Cash on Delivery.</li><li>We ship only within India.</li></ul>'
         . '<h2>What you can return</h2>'
         . '<p>You can ask for a replacement or refund within 7 days of delivery if the item is damaged, defective or not as described. It must be unused, in its original condition and packaging, with all accessories and labels.</p>'
         . '<h2>What cannot be returned</h2>'
@@ -107,7 +106,7 @@ function nss_policy_content( $content ) {
  * old "not responsible for transit damage" line. */
 function nss_policy_shipping_meta( $desc ) {
     if ( function_exists( 'is_page' ) && is_page( 'shipping-policy' ) ) {
-        return 'Free delivery across India on every order. Dispatch in 1-3 business days, Cash on Delivery available, and damaged parcels replaced or refunded.';
+        return 'Free delivery across India on every order. Dispatch in 1-3 business days, prepaid orders only, and damaged parcels replaced or refunded.';
     }
     return $desc;
 }
