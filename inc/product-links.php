@@ -18,8 +18,8 @@
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 /* Raise with a release that changes product pages: refreshes caches once. */
-define( 'NSS_PL_BUILD', '3.27.0' );
-define( 'NSS_PL_UPDATED', '2026-12-28T00:00:00+05:30' );
+define( 'NSS_PL_BUILD', '3.28.0' );
+define( 'NSS_PL_UPDATED', '2026-12-30T00:00:00+05:30' );
 
 /* =====================================================
    1. REPAIR LISTING NAMES
@@ -356,6 +356,11 @@ function nss_pl_short_names() {
         12397 => 'ASUS VivoBook 15 Pro Motherboard',
         12399 => 'ASUS Laptop Internal Fan',
         12401 => 'ASUS TUF F15 Laptop Fan',
+        12406 => 'ASUS VivoBook Back Panel',
+        12408 => 'ASUS VivoBook 15 Palmrest Keyboard',
+        12410 => 'ASUS VivoBook 15 Top Panel',
+        12412 => 'ASUS TUF F17 LCD Back Cover',
+        12414 => '8GB DDR4 RAM for ASUS Laptop',
     );
 }
 
@@ -363,7 +368,7 @@ function nss_pl_short_name( $id ) {
     if ( function_exists( 'nss_stock_rewritten' ) && isset( nss_stock_rewritten( 'name' )[ (int) $id ] ) ) return '';
     $names = nss_pl_short_names();
     if ( isset( $names[ (int) $id ] ) ) return $names[ (int) $id ];
-    return (int) $id > 12403 && function_exists( 'get_post_field' ) ? nss_pl_auto_name( (string) get_post_field( 'post_title', $id ) ) : '';
+    return (int) $id > 12414 && function_exists( 'get_post_field' ) ? nss_pl_auto_name( (string) get_post_field( 'post_title', $id ) ) : '';
 }
 
 /* A part added from the stock app that has no name above yet:
@@ -373,7 +378,7 @@ function nss_pl_auto_name( $title ) {
     $t = nss_lt_name( html_entity_decode( $title, ENT_QUOTES, 'UTF-8' ) );
     if ( preg_match( '/\brepair\b|refurbished|renewed/i', $t ) ) return '';
     $t = (string) preg_split( '/\s+[\x{2013}\x{2014}|-]\s+/u', $t )[0];
-    $t = preg_replace( array( '/\s+in india\b.*$/i', '/\s+(?:price|cost)\b/i', '/\s+replacement$/i' ), '', $t );
+    $t = preg_replace( array( '/\s+in india\b.*$/i', '/\s+(?:price|cost)\b/i', '/\s+replacement(?:\s+service)?$/i' ), '', $t );
     $t = trim( preg_replace( '/\s{2,}/', ' ', $t ), " \t:,|-" );
     if ( nss_pl_len( $t ) < 12 || nss_pl_len( $t ) > 42 || in_array( strtolower( $t ), array_map( 'strtolower', nss_pl_short_names() ), true ) ) return '';
     return preg_replace_callback( '/\b(laptop|motherboard|screen|display|battery|keyboard|touchpad|speaker|hinge|fan)(s?)\b/', function ( $m ) { return ucfirst( $m[0] ); }, $t );

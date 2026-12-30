@@ -152,6 +152,7 @@ function nss_mc_models() {
         12393 => 'Asus TUF Gaming A14 ?',
         12397 => 'Asus Vivobook Pro 15 ?',
         12401 => 'Asus TUF Gaming F15 FX506* ?, Asus TUF Gaming F15 FX507* ?',
+        12412 => 'Asus TUF Gaming F17 ?',
     );
 }
 

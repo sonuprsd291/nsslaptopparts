@@ -206,6 +206,11 @@ function nss_ps_data() {
         12397 => 'Part: Motherboard | Fits: ASUS VivoBook Pro 15, model specific, send your laptop model number | Before you order: Tell us your processor and graphics card',
         12399 => 'Part: Cooling fan | Fits: ASUS VivoBook, ZenBook, TUF Gaming, ROG and ExpertBook, model specific, send your laptop model number',
         12401 => 'Part: Cooling fan | Fits: ASUS TUF Gaming F15 FX506 and FX507 series, confirm your model | Before you order: Tell us if you need the CPU fan, the GPU fan or both',
+        12406 => 'Part: Body panel | Panel: Bottom base (D cover) | Fits: ASUS VivoBook, model specific, send your laptop model number',
+        12408 => 'Part: Body panel | Panel: Palmrest with keyboard (C cover) | Fits: ASUS VivoBook 15, model specific, send your laptop model number',
+        12410 => 'Part: LCD back cover | Panel: Lid behind the screen (A cover) | Fits: ASUS VivoBook 15, model specific, send your laptop model number',
+        12412 => 'Part: LCD back cover | Panel: Lid behind the screen (A cover) | Fits: ASUS TUF Gaming F17, model specific, send your laptop model number',
+        12414 => 'Part: Laptop RAM | Works with: laptops with a free DDR4 SODIMM slot, confirm your model | Memory: 8GB DDR4 | Form factor: SODIMM',
         9960  => 'Part: Bottom base cover | Fits: HP laptops, model specific, send your laptop model number',
     );
 }
