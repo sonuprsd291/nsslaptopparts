@@ -99,7 +99,7 @@ function nss_hf_menu() {
             array( 't' => 'By configuration', 'u' => $h( '/by-configuration/' ) ),
             array( 't' => 'All refurbished laptops', 'u' => $h( '/refurbished-laptops/' ) ),
         ) ),
-        array( 't' => 'Repair Cost', 'u' => $h( '/laptop-repair-cost/' ), 'c' => nss_hf_repair_menu() ),
+        array( 't' => 'Repair Cost', 'u' => $h( '/laptop-repair-cost/' ), 'wide' => true, 'c' => nss_hf_repair_menu() ),
         array( 't' => 'Locations', 'u' => $h( '/laptop-service-centres/' ), 'wide' => true, 'c' => nss_hf_locations_menu() ),
         array( 't' => 'Shop', 'u' => $h( '/shop/' ) ),
         array( 't' => 'About', 'u' => $h( '/about-us/' ) ),
@@ -128,14 +128,39 @@ function nss_hf_locations_menu() {
     return $items;
 }
 
+/* The 14 repair-by-problem price pages (inc/repair-types.php). slug => link text */
+function nss_hf_repair_types() {
+    return array(
+        'laptop-screen'                      => 'Screen replacement cost',
+        'laptop-battery'                     => 'Battery replacement cost',
+        'laptop-keyboard'                    => 'Keyboard replacement cost',
+        'laptop-motherboard'                 => 'Motherboard repair cost',
+        'laptop-hinge'                       => 'Hinge repair cost',
+        'laptop-body'                        => 'Body repair cost',
+        'laptop-power-button-jack-ic'        => 'Charging port repair cost',
+        'laptop-fan'                         => 'Fan repair cost',
+        'laptop-touchpad'                    => 'Touchpad repair cost',
+        'laptop-speaker'                     => 'Speaker repair cost',
+        'laptop-headphone-jack'              => 'Headphone jack repair cost',
+        'laptop-hard-drive'                  => 'Hard drive and SSD cost',
+        'laptop-upgrade'                     => 'RAM and SSD upgrade cost',
+        'laptop-hardware-repair-diagnostics' => 'Diagnostics cost',
+    );
+}
+
+/* Repair Cost dropdown: prices by problem, then by brand. */
 function nss_hf_repair_menu() {
-    $items = array();
+    $items = array( array( 'h' => 'By problem' ) );
+    foreach ( nss_hf_repair_types() as $slug => $label ) {
+        $items[] = array( 't' => $label, 'u' => home_url( '/' . $slug . '/' ) );
+    }
+    $items[] = array( 'h' => 'By brand' );
     if ( function_exists( 'nss_rc_brands' ) ) {
         foreach ( nss_rc_brands() as $key => $b ) {
             $items[] = array( 't' => nss_rc_title( $key ), 'u' => nss_rc_url( $key ) );
         }
     }
-    $items[] = array( 't' => 'All brands', 'u' => home_url( '/laptop-repair-cost/' ) );
+    $items[] = array( 't' => 'All repair prices', 'u' => home_url( '/laptop-repair-cost/' ), 'all' => true );
     return $items;
 }
 
@@ -385,6 +410,15 @@ function nss_hf_footer_html() {
                 </ul>
             </details>
             <?php endforeach; ?>
+
+            <details class="nss-footer__col nss-footer__col--wide" open>
+                <summary>Repair cost by problem<?php echo nss_hf_svg( 'down', 18 ); ?></summary>
+                <ul>
+                    <?php foreach ( nss_hf_repair_types() as $slug => $label ) : ?>
+                    <li><a href="<?php echo esc_url( home_url( '/' . $slug . '/' ) ); ?>"><?php echo esc_html( $label ); ?></a></li>
+                    <?php endforeach; ?>
+                </ul>
+            </details>
 
             <div class="nss-footer__contact">
                 <p class="nss-footer__h">Get in touch</p>

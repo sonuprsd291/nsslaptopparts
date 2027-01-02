@@ -4,7 +4,7 @@
  Description:  NSS Laptop Parts child theme - SEO, schema & UX enhancements
  Author:       NSS Laptop Service Center
  Template:     miniture
- Version:      3.28.0
+ Version:      3.29.0
  Text Domain:  nss-laptop-parts
 */
 
@@ -1320,6 +1320,20 @@ html.nss-lock, html.nss-lock body { overflow: hidden; }
 .nss-sub__h { grid-column: 1 / -1; margin: 6px 0 2px !important; padding: 8px 12px 4px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--nss-muted); }
 .nss-sub__h:not(:first-child) { margin-top: 10px !important; border-top: 1px solid var(--nss-line); padding-top: 14px; }
 .nss-sub__all a { color: var(--nss-red) !important; font-weight: 700; }
+.nss-sub--wide { max-height: calc(100vh - 170px); overflow-y: auto; }
+.nss-sub--wide a { padding-top: 8px; padding-bottom: 8px; }
+
+/* Footer: the 14 repair prices by problem, in a row under the other columns */
+.nss-footer__col--wide { grid-column: 1 / -1; order: 1; padding-top: 28px; border-top: 1px solid #e3e3e0; }
+.nss-footer__col--wide ul { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: 24px; }
+@media (max-width: 1024px) {
+    .nss-footer__col--wide { order: 0; }
+    .nss-footer__col--wide ul { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 767px) {
+    .nss-footer__col--wide { padding-top: 0; }
+    .nss-footer__col--wide ul { display: block; }
+}
 .nss-drawer__h { padding: 12px 18px 4px 30px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--nss-muted); }
 
 /* =====================================================
