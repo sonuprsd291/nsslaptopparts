@@ -11,6 +11,8 @@
  *  7. Product search pages: their own heading and title
  *  8. Pages with no H1 -> first content heading becomes the H1
  *  9. Duplicate landing pages and brand categories -> 301 to the main page
+ * 10. Old wishlist links (?add_to_wishlist=) -> 301 to the clean page
+ * 11. Shop pages past the last one -> 301 to the shop
  *
  * @package nss-laptop-parts
  */
@@ -81,6 +83,27 @@ function nss_seo_category_is_product( $slug ) {
     if ( function_exists( 'nss_rt_get' ) && nss_rt_get( $slug ) ) return null;
     $p = get_page_by_path( $slug, OBJECT, 'product' );
     return $p && 'publish' === $p->post_status ? $p : null;
+}
+
+/* 10-11. Google kept old wishlist links instead of the real page (it chose
+   /laptop-fan/?add_to_wishlist=... over /laptop-fan/), so they redirect rather
+   than being blocked in robots.txt, which would hide the redirect from Google.
+   Returns a path to go to, or '' to leave the address alone. */
+function nss_seo_leftover_target( $path, $query, $is_404 ) {
+    $path = trim( $path, '/' );
+    if ( $is_404 && preg_match( '#^shop/page/\d+$#', $path ) ) return '/shop/';
+    if ( ! isset( $query['add_to_wishlist'] ) ) return '';
+    $path = preg_replace( '#(^|/)page/1$#', '', $path );
+    return '' === $path ? '/' : '/' . $path . '/';
+}
+
+add_action( 'template_redirect', 'nss_seo_leftover_redirect', 1 );
+function nss_seo_leftover_redirect() {
+    if ( is_admin() || wp_doing_ajax() || ! isset( $_SERVER['REQUEST_METHOD'] ) || ! in_array( $_SERVER['REQUEST_METHOD'], array( 'GET', 'HEAD' ), true ) ) return;
+    $to = nss_seo_leftover_target( (string) parse_url( $_SERVER['REQUEST_URI'], PHP_URL_PATH ), $_GET, is_404() );
+    if ( '' === $to ) return;
+    wp_safe_redirect( home_url( $to ), 301, 'NSS' );
+    exit;
 }
 
 add_action( 'template_redirect', 'nss_seo_redirects', 2 );
